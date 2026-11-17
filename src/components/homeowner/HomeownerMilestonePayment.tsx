@@ -43,7 +43,7 @@ export default function HomeownerMilestonePayment({ bookingId, bookingType, mile
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
         amount: data.razorpay.amount,
         currency: data.razorpay.currency,
-        name: 'HomeServe AI',
+        name: 'HomeServe',
         description: `Milestone ${milestone.milestone_number} — ${MILESTONE_LABELS[milestone.milestone_number - 1]}`,
         order_id: data.razorpay.order_id,
         handler: async (response) => {

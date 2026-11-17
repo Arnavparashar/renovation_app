@@ -195,7 +195,7 @@ git push origin main --tags
 
 ```bash
 cd homeserve-ai
-cp .env.local.example .env.local
+cp .env.example .env.local
 # Fill in your dev credentials
 
 npm install
@@ -246,7 +246,7 @@ homeserve-ai/
 │   ├── migrations/             # Full DB schema with RLS + triggers
 │   └── seeds/                  # Service catalog seed data
 ├── .github/workflows/ci.yml    # GitHub Actions CI
-├── .env.local.example
+├── .env.example
 ├── next.config.js
 └── vercel.json
 ```

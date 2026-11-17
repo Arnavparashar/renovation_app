@@ -33,7 +33,7 @@ Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
 
    ```bash
    npm install
-   cp .env.local.example .env.local   # then fill in the values (names below)
+   cp .env.example .env.local   # then fill in the values (names below)
    ```
 
 2. Apply every migration in `supabase/migrations/` **in numeric order (001 → 030)**, then `supabase/seeds/001_services.sql`.
@@ -88,6 +88,7 @@ CRON_SECRET
 ## Folder structure
 
 ```
+.github/workflows/   CI
 src/
   middleware.ts      rate limiting, role gate, admin MFA
   app/               routes: public pages, admin/, homeowner/, contractor/, api/

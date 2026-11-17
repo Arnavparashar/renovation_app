@@ -30,6 +30,8 @@ Scope and priorities are in [specs/PRD.md](specs/PRD.md).
 
 | Path | What lives there |
 |---|---|
+| `.github/workflows/ci.yml` | CI: install, type-check, lint, build on Node from `.nvmrc` |
+| `.husky/`, `.lintstagedrc.json`, `.prettierrc.json` | Pre-commit hook (inactive), lint-staged, Prettier config |
 | `src/middleware.ts` | POST rate limiting, role gate for `/admin` `/homeowner` `/contractor`, admin MFA (aal2) |
 | `src/app/` | Routes. Public pages at the top level; portals in `admin/`, `homeowner/`, `contractor/`; route handlers in `api/` |
 | `src/components/` | UI by domain (`home`, `maintenance`, `themes`, `support`, …); primitives in `ui/` |
@@ -68,7 +70,7 @@ Most route handlers use the service-role client, so **authorization is enforced 
 
 ## Env variables (names only)
 
-Template: `.env.local.example`.
+Template: `.env.example` (names only).
 
 | Name | Scope | Used for |
 |---|---|---|
@@ -82,7 +84,6 @@ Template: `.env.local.example`.
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | server | SMS / WhatsApp |
 | `NEXT_PUBLIC_APP_URL` | public | Absolute URLs, SEO, server-action allowed origin |
 | `CRON_SECRET` | server secret | Bearer token for `/api/cron/memberships` |
-| `AUTH_SECRET`, `NEXT_PUBLIC_APP_NAME` | n/a | In the template, but **not read by any code**. To be dropped in Phase 3 (owner decision) |
 | `LEADS_NOTIFY_EMAIL` | server | **Planned (T4.1):** the single inbox that receives new-lead emails (Q11) |
 
 ## Commands
@@ -94,6 +95,7 @@ Template: `.env.local.example`.
 | `npm run build` | Production build |
 | `npm run lint` | ESLint (`next/core-web-vitals`, `next/typescript`) |
 | `npx tsc --noEmit` | Type-check |
+| `npx prettier --check .` | Formatting check (reformat pending) |
 | `node scripts/set-role.mjs <email> <admin\|contractor> ["Full Name" "Password"]` | Create or promote an internal account |
 
 There is no test command yet ([BUILD-PLAN M3](docs/BUILD-PLAN.md)).
@@ -103,7 +105,7 @@ There is no test command yet ([BUILD-PLAN M3](docs/BUILD-PLAN.md)).
 These describe how the existing code is written:
 
 - **TypeScript:** `strict`. Import with `@/…` (alias for `src/`). `any` is allowed by lint config but avoid it.
-- **Formatting:** single quotes, no semicolons, 2-space indent. No formatter is enforced yet; Prettier arrives in Phase 3.
+- **Formatting:** Prettier (`.prettierrc.json`: single quotes, no semicolons, trailing commas, width 120); `eslint-config-prettier` turns off conflicting lint rules. The one-time reformat of existing code is pending (Phase 3 group E). The pre-commit hook (`.husky/pre-commit` → lint-staged) is committed but **not active** until the owner enables it.
 - **Components:** Server Components by default; add `'use client'` only for interactivity. Page-specific client pieces sit next to their `page.tsx` (e.g. `QuotationBuilder.tsx`); shared ones go in `src/components/<domain>/`.
 - **Styling:** Tailwind utility classes. Merge with `cn()` from `src/lib/utils.ts`.
 - **Route handlers:**
@@ -125,18 +127,18 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 1. **Local Node is 24** on the owner's machine while the project pins 22. Verify on Node 22.
 2. **npm audit:** 19 vulnerabilities (1 critical, 9 high).
 3. **`src/lib/supabase/admin.ts`** lacks `import 'server-only'`.
-4. **CI** workflow sits outside the repo and has never run; it also targets Node 20.
+4. **CI** (`.github/workflows/ci.yml`) is in the repo now but has not run on GitHub yet (branch not pushed).
 5. **Migration 026** re-creates policy `admin_audit_log: admin select` (already created in 016), so fresh replays fail. Live DB state is UNVERIFIED.
 6. **Rate limiting** is in memory, i.e. per serverless instance.
 7. **14 route handlers** lack Zod schemas. `POST /api/quotations` trusts client-computed totals.
 8. **Services content** exists twice: static `src/lib/services/data.ts` (public pages, the source of truth per Q2) and DB `services` (admin catalogue, bookings). Public pages must not show DB-only fields.
 9. **`/projects` gallery** uses stock images.
 10. **Overlapping code:** three auth-helper modules (`lib/api-auth.ts`, `lib/maintenance/auth.ts`, `lib/maintenance/page-auth.ts`).
-11. **No tests, no Prettier, no Husky.**
+11. **No tests.** Prettier reformat and hook activation pending (Phase 3).
 12. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
 13. **Stale docs:** `docs/DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
 14. **Quote accept** (`src/app/api/quotations/[id]/accept/route.ts`) ignores the milestone-insert result. Its fallback split is 30/40/30 vs 20/40/40 in the DB trigger.
-15. **Legacy name "HomeServe AI"** remains in the Razorpay checkout name, the env template (sender name and domain) and some comments. List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
+15. **Legacy name "HomeServe AI"** remains only in code comments and in the sender domain `homeserveai.com` (kept until PRD Q12). List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
 
 ## Decision log
 
@@ -164,6 +166,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 | 2026-11-17 | **T1.1a:** regenerated the lockfile on Node 22.23.5 / npm 10.9.9 with `npm install --package-lock-only` (owner-approved). +29/−15 lines: adds `@emnapi/core` and `@emnapi/runtime` 1.11.3, records root `engines`, and adjusts the `peer` metadata flag on 15 packages. **No package version changed.** Verified: clean `npm ci` OK, build, tsc and lint pass | Makes `npm ci` (and therefore CI) work |
 | 2026-11-17 | **Phase 3 group B:** deleted the 3 one-off theme scripts and `src/components/motion/Magnetic.tsx`; moved `DEPLOYMENT.md`, `INCIDENT_RESPONSE.md`, `DPA_INVESTIGATION.md`, `SUPABASE_AUDIT.md` to `docs/`; merged the two identical `MarkRead.tsx` files into `src/components/notifications/MarkRead.tsx` | Approved Phase 3 rows 6–9 |
 | 2026-11-17 | **Phase 3 group C:** uninstalled 12 unused packages (`@radix-ui/react-{avatar,dialog,dropdown-menu,label,select,separator,slot,tabs,toast}`, `react-hook-form`, `@hookform/resolvers`, `date-fns`); 51 packages left the tree; no other package version changed. npm audit unchanged at 19 (1 critical, 9 high, 9 moderate) | Approved Phase 3 row 10; none were referenced anywhere |
+| 2026-11-17 | **Phase 3 group D:** CI moved into `.github/workflows/ci.yml` (no `working-directory`, Node from `.nvmrc`; jobs, triggers and `NEXT_PUBLIC_APP_URL` unchanged). `.env.local.example` → `.env.example` (names only; `AUTH_SECRET` and `NEXT_PUBLIC_APP_NAME` dropped; `RESEND_FROM_NAME=HomeServe`; `RESEND_FROM_EMAIL` kept as-is per Q12). `.gitignore` ignores `.env` and `.env.*` except `.env.example`. Razorpay checkout name → 'HomeServe' (T4.7). New dev deps: `prettier` ^3.9.6 (pinned to the version `resend` already used, so no existing package changed), `eslint-config-prettier` ^10.1.8, `husky` ^9.1.7, `lint-staged` ^17.6.1 (needs Node ≥ 22.22.1). Prettier style chosen to match the existing code. Hook files added but not activated | Approved Phase 3 rows 11–13 + naming |
 
 ## Rules for agents
 

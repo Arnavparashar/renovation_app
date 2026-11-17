@@ -21,7 +21,7 @@ Phase 3 (cleanup & restructure) runs under its own approval on branch `chore/pha
 | T1.1a | Bring `package-lock.json` back in sync so `npm ci` works | `package-lock.json` | `npm ci` exits 0 on Node 22; only lockfile changes; green | Done (2026-11-17: no version changes; clean `npm ci`, build, tsc, lint pass on Node 22.23.5) |
 | T1.2 | Analyse `npm audit` and fix all critical/high findings | `package.json`, `package-lock.json` | Report of each critical/high (package, path, fix) in the Decision log; `npm audit --audit-level=high` exits 0, or every remaining finding has an owner-accepted reason; green | Todo |
 | T1.3 | Add `import 'server-only'` to the service-role client | `src/lib/supabase/admin.ts`, `package.json` (add `server-only`) | Importing `admin.ts` from a `'use client'` file fails the build; green; new dependency logged in Decision log | Todo |
-| T1.4 | Move CI into the repo | `../.github/workflows/ci.yml` → `.github/workflows/ci.yml` | Workflow at repo root with no `working-directory: homeserve-ai`; uses `node-version-file: .nvmrc`; runs install, lint, type-check and build; passes on GitHub for a push to `main` | Todo |
+| T1.4 | Move CI into the repo | `../.github/workflows/ci.yml` → `.github/workflows/ci.yml` | Workflow at repo root with no `working-directory: homeserve-ai`; uses `node-version-file: .nvmrc`; runs install, lint, type-check and build; passes on GitHub for a push to `main` | In progress (2026-11-17: workflow in repo, verified locally; first GitHub run pending — branch not pushed) |
 
 ## M2: Correctness & security
 
@@ -53,7 +53,7 @@ Phase 3 (cleanup & restructure) runs under its own approval on branch `chore/pha
 | T4.4 | Vercel Web Analytics (F-09, Q3) | `src/app/layout.tsx`, `package.json` | Page views and lead submissions tracked; owner confirms the DPDP consent requirement before deploy (consent banner added if required); new dependency logged | Todo |
 | T4.5 | Single source for services content (F-02, Q2) | n/a | Decision: keep `src/lib/services/data.ts`. Verified 2026-11-17: no public page reads the DB `services` table (only admin pages and `/api/bookings` do) | Done |
 | T4.6 | Confirm contact details (F-12) | `src/app/contact/page.tsx`, footer | Details match owner-confirmed values | Blocked (Q1) |
-| T4.7 | Remove the legacy "HomeServe AI" name from user-visible text | `src/components/homeowner/HomeownerMilestonePayment.tsx` (Razorpay checkout `name: 'HomeServe'`). `RESEND_FROM_NAME=HomeServe` is done in Phase 3 with `.env.example` | Razorpay checkout shows "HomeServe"; sender domain and site URL **unchanged** until Q12 | Todo |
+| T4.7 | Remove the legacy "HomeServe AI" name from user-visible text | `src/components/homeowner/HomeownerMilestonePayment.tsx` (Razorpay checkout `name: 'HomeServe'`). `RESEND_FROM_NAME=HomeServe` is done in Phase 3 with `.env.example` | Razorpay checkout shows "HomeServe"; sender domain and site URL **unchanged** until Q12 | Done (2026-11-17, Phase 3 group D) |
 
 ## M5: P1 operations
 
@@ -71,6 +71,6 @@ Approved proposal (2026-11-17). Gate after every group: `npm ci`, build, type-ch
 | A | 1–5 | Delete `__MACOSX/`, `.DS_Store` ×3, empty `../.claude/`, `tsconfig.tsbuildinfo`; move `screenshot_*.png` ×5 to `../../homeserve-planning/screenshots/`. None of these were tracked by git | Done |
 | B | 6–9 | Delete theme scripts; move 4 root docs to `docs/` (fix links); delete `Magnetic.tsx`; merge duplicate `MarkRead.tsx` | Done |
 | C | 10 | Uninstall 12 unused packages | Done |
-| D | 11–13 + naming | CI into repo (T1.4); `.env.example`; `.gitignore`; Razorpay name (T4.7); Prettier config + `eslint-config-prettier`; Husky/lint-staged files (hook **not** activated) | Todo |
+| D | 11–13 + naming | CI into repo (T1.4); `.env.example`; `.gitignore`; Razorpay name (T4.7); Prettier config + `eslint-config-prettier`; Husky/lint-staged files (hook **not** activated) | Done |
 | E | — | One-time Prettier reformat, own commit, no logic changes | Todo (after owner OK) |
 | F | 14 | Rename folder `homeserve-ai/` → `homeserve/` | Owner does it personally after E |
