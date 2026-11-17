@@ -35,7 +35,7 @@ Scope and priorities are in [specs/PRD.md](specs/PRD.md).
 | `src/middleware.ts`                                                           | POST rate limiting, role gate for `/admin` `/homeowner` `/contractor`, admin MFA (aal2)                                                                          |
 | `src/app/`                                                                    | Routes. Public pages at the top level; portals in `admin/`, `homeowner/`, `contractor/`; route handlers in `api/`                                                |
 | `src/components/`                                                             | UI by domain (`home`, `maintenance`, `themes`, `support`, …); primitives in `ui/`                                                                                |
-| `src/lib/supabase/`                                                           | `client.ts` (browser, anon), `server.ts` (SSR, anon + cookies), `admin.ts` (**service role, server-only**)                                                       |
+| `src/lib/supabase/`                                                           | `client.ts` (browser, anon), `server.ts` (SSR, anon + cookies), `admin.ts` (**service role; `import 'server-only'` makes a client import fail the build**)       |
 | `src/lib/<domain>/`                                                           | Domain logic: `maintenance`, `support`, `notifications`, `payments`, `razorpay`, `themes`, `blog`, `services`, `contractor-applications`, `contractor`           |
 | `src/lib/api-auth.ts`                                                         | `requireAuthApi()` / `requireAdminApi()` for route handlers                                                                                                      |
 | `src/lib/validations/`                                                        | Shared Zod schemas (domain schemas live in `src/lib/<domain>/schemas.ts`)                                                                                        |
@@ -127,19 +127,18 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 
 1. **Local Node is 24** on the owner's machine while the project pins 22. Verify on Node 22.
 2. **npm audit:** 9 vulnerabilities (1 critical, 5 high, 3 moderate). Every remaining critical/high needs a major upgrade: T1.2c (Next 15: `next`, Next's `postcss`, `eslint-config-next`, `@next/eslint-plugin-next`, `glob`) and T1.2d (zod 4).
-3. **`src/lib/supabase/admin.ts`** lacks `import 'server-only'`.
-4. **CI** (`.github/workflows/ci.yml`) is in the repo now but has not run on GitHub yet (branch not pushed).
-5. **Migration 026** re-creates policy `admin_audit_log: admin select` (already created in 016), so fresh replays fail. Live DB state is UNVERIFIED.
-6. **Rate limiting** is in memory, i.e. per serverless instance.
-7. **14 route handlers** lack Zod schemas. `POST /api/quotations` trusts client-computed totals.
-8. **Services content** exists twice: static `src/lib/services/data.ts` (public pages, the source of truth per Q2) and DB `services` (admin catalogue, bookings). Public pages must not show DB-only fields.
-9. **`/projects` gallery** uses stock images.
-10. **Overlapping code:** three auth-helper modules (`lib/api-auth.ts`, `lib/maintenance/auth.ts`, `lib/maintenance/page-auth.ts`).
-11. **No tests** (BUILD-PLAN M3).
-12. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
-13. **Stale docs:** `docs/DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
-14. **Quote accept** (`src/app/api/quotations/[id]/accept/route.ts`) ignores the milestone-insert result. Its fallback split is 30/40/30 vs 20/40/40 in the DB trigger.
-15. **Legacy name "HomeServe AI"** remains only in code comments and in the sender domain `homeserveai.com` (kept until PRD Q12). List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
+3. **CI** (`.github/workflows/ci.yml`) is in the repo now but has not run on GitHub yet (branch not pushed).
+4. **Migration 026** re-creates policy `admin_audit_log: admin select` (already created in 016), so fresh replays fail. Live DB state is UNVERIFIED.
+5. **Rate limiting** is in memory, i.e. per serverless instance.
+6. **14 route handlers** lack Zod schemas. `POST /api/quotations` trusts client-computed totals.
+7. **Services content** exists twice: static `src/lib/services/data.ts` (public pages, the source of truth per Q2) and DB `services` (admin catalogue, bookings). Public pages must not show DB-only fields.
+8. **`/projects` gallery** uses stock images.
+9. **Overlapping code:** three auth-helper modules (`lib/api-auth.ts`, `lib/maintenance/auth.ts`, `lib/maintenance/page-auth.ts`).
+10. **No tests** (BUILD-PLAN M3).
+11. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
+12. **Stale docs:** `docs/DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
+13. **Quote accept** (`src/app/api/quotations/[id]/accept/route.ts`) ignores the milestone-insert result. Its fallback split is 30/40/30 vs 20/40/40 in the DB trigger.
+14. **Legacy name "HomeServe AI"** remains only in code comments and in the sender domain `homeserveai.com` (kept until PRD Q12). List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
 
 ## Decision log
 
@@ -173,6 +172,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 | 2026-11-17 | **T1.2a:** `npm audit fix` (no `--force`), lockfile only. axios 1.19.0→1.21.1, follow-redirects 1.16.0→1.16.3, source-map-js 1.2.1→1.2.2, qs 6.16.0→6.17.1, postcss-selector-parser 6.1.4→6.1.6, nested brace-expansion 2.1.4→2.1.8 and 5.0.9→5.0.13, @typescript-eslint/* 8.66.0→8.73.0; nested minimatch 10.2.6→11.0.9 under @typescript-eslint/typescript-estree (major, dev-only, within its parent's range; owner-accepted) plus new dep @isaacs/nonrecursive-glob-match 1.1.0. Audit 19 → 10 (1 critical, 6 high, 3 moderate). Top-level brace-expansion 1.1.18 (via eslint → minimatch@3) was **not** updated: no npm config blocks it and `npm update brace-expansion` would take it to 1.1.22 within range, but `npm audit fix` does not select it (exact cause UNVERIFIED) | Fix every critical/high reachable without a major                                                                                                                                                     |
 | 2026-11-17 | **T1.2b:** removed `images.remotePatterns` (`*.supabase.co`, `lh3.googleusercontent.com`) from `next.config.js`: nothing imports `next/image`/`next/legacy/image` or uses `getImageProps`, and the wildcard let the Next 14 image optimizer fetch attacker-hosted AVIF/SVG files (critical GHSA-2xp9-vwfh-vxw4, GHSA-2464-fhr4-w9xw). `npm run dev` is now `next dev -H 127.0.0.1` (Windows-host RCE GHSA-p293-qw3h-jr36; dev server was reachable from the LAN). Verified: `/` and `/login` 200; port 3000 listens on 127.0.0.1 only and the LAN IP gets no response. The `next` advisories themselves remain until T1.2c; whether Vercel's managed image optimizer is affected is UNVERIFIED                                                                                       | Reduce critical exposure without a major upgrade                                                                                                                                                      |
 | 2026-11-17 | **brace-expansion:** `npm update brace-expansion` moved the top-level copy (eslint → minimatch@3) 1.1.18 → 1.1.22, the only lockfile change. Audit 10 → 9 (1 critical, 5 high, 3 moderate)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Owner-approved patch for the copy `npm audit fix` did not select                                                                                                                                      |
+| 2026-11-17 | **T1.3:** `src/lib/supabase/admin.ts` starts with `import 'server-only'`; new dependency `server-only` ^0.0.1. Proof: a temporary `'use client'` component importing `admin.ts` made `next build` fail ("You're importing a component that needs server-only", trace admin.ts ← the client file); the same test **without** the guard built successfully. Test files removed                                                                                                                                                                                                                                                                                                                                                                                                         | Make it impossible to bundle the service-role client for the browser                                                                                                                                  |
 
 ## Rules for agents
 
