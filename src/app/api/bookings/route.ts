@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
-import { createRazorpayOrder, calculateMilestoneAmounts } from '@/lib/razorpay'
+import { createRazorpayOrder } from '@/lib/razorpay'
 import { bookingSchema } from '@/lib/validations'
 import { sendNotification } from '@/lib/notifications'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -75,9 +75,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 })
     }
 
-    // Create Razorpay order for first payment
-    // Instant: 100% upfront | Project: 20% first milestone
-    const paymentAmount = booking_type === 'instant' ? total_amount : calculateMilestoneAmounts(total_amount).milestone1
+    // First payment. Instant: 100% upfront. Project: the STORED amount of milestone 1, created by the
+    // database trigger `create_project_milestones` during the insert above. Never recalculate it here:
+    // the stored milestones are what the customer is shown and later charged.
+    let paymentAmount = total_amount
+    if (booking_type === 'project') {
+      const { data: firstMilestone } = await adminSupabase
+        .from('milestones')
+        .select('id, amount')
+        .eq('booking_id', booking.id)
+        .eq('milestone_number', 1)
+        .maybeSingle()
+      const storedAmount = Number(firstMilestone?.amount)
+      if (!firstMilestone || firstMilestone.amount == null || !Number.isFinite(storedAmount) || storedAmount <= 0) {
+        console.error('[bookings/create] project has no stored first milestone', booking.id)
+        // Remove the half-created booking (milestones cascade) so nothing is left behind.
+        const { error: delErr } = await adminSupabase.from('bookings').delete().eq('id', booking.id)
+        if (delErr) console.error('[bookings/create] CLEANUP FAILED: booking not deleted', booking.id, delErr.code)
+        return NextResponse.json(
+          { error: "Could not set up the project's first payment. Nothing was saved. Please try again." },
+          { status: 500 },
+        )
+      }
+      paymentAmount = storedAmount
+    }
 
     const rzpOrder = await createRazorpayOrder({
       amount: paymentAmount,

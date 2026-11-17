@@ -55,17 +55,6 @@ export function verifyWebhookSignature(body: string, signature: string): boolean
 }
 
 /**
- * Calculate milestone amounts for a project booking
- * Returns: { milestone1: number, milestone2: number, milestone3: number }
- */
-export function calculateMilestoneAmounts(totalAmount: number) {
-  const m1 = Math.round(totalAmount * 0.2 * 100) / 100
-  const m2 = Math.round(totalAmount * 0.4 * 100) / 100
-  const m3 = Math.round((totalAmount - m1 - m2) * 100) / 100 // remainder to avoid rounding issues
-  return { milestone1: m1, milestone2: m2, milestone3: m3 }
-}
-
-/**
  * Refund a captured payment (full by default). The refund.processed webhook and the
  * caller's own settlement RPC are both idempotent, so either may run first.
  */

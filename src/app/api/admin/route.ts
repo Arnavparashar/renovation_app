@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/api-auth'
-import { createRazorpayOrder, calculateMilestoneAmounts } from '@/lib/razorpay'
+import { createRazorpayOrder } from '@/lib/razorpay'
 import { sendNotification } from '@/lib/notifications'
 import { formatCurrency, formatDate } from '@/lib/utils'
 
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 }
 
 /**
- * POST /api/admin/milestone-next
+ * PUT /api/admin (milestone-next)
  * Admin or contractor triggers next milestone payment request
  */
 export async function PUT(req: Request) {
@@ -119,21 +119,44 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Forbidden. You are not assigned to this booking.' }, { status: 403 })
     }
 
-    // Mark milestone as completed
+    // Load the STORED milestone first. Its amount is what gets charged: never recalculate it from the
+    // total (a quotation may set its own split; older projects were created with 20/40/40).
     const { data: milestone } = await adminSupabase
       .from('milestones')
-      .update({ status: 'completed', completed_at: new Date().toISOString(), notes: notes ?? null })
+      .select('*')
       .eq('booking_id', booking_id)
       .eq('milestone_number', milestone_number)
-      .select()
-      .single()
+      .maybeSingle()
 
     if (!milestone) return NextResponse.json({ error: 'Milestone not found' }, { status: 404 })
 
-    // Create Razorpay order for this milestone payment
-    const amounts = calculateMilestoneAmounts(booking.total_amount)
-    const amountMap: Record<number, number> = { 1: amounts.milestone1, 2: amounts.milestone2, 3: amounts.milestone3 }
-    const milestoneAmount = amountMap[milestone_number]
+    const milestoneAmount = Number(milestone.amount)
+    if (
+      milestone.amount === null ||
+      milestone.amount === undefined ||
+      !Number.isFinite(milestoneAmount) ||
+      milestoneAmount <= 0
+    ) {
+      console.error('[admin/milestone-next] milestone has no stored amount', booking_id, milestone_number)
+      return NextResponse.json(
+        {
+          error: `Milestone ${milestone_number} has no stored amount, so no payment can be requested. Nothing was changed. Please fix the project's milestones first.`,
+        },
+        { status: 422 },
+      )
+    }
+
+    // Mark milestone as completed
+    const { error: completeErr } = await adminSupabase
+      .from('milestones')
+      .update({ status: 'completed', completed_at: new Date().toISOString(), notes: notes ?? null })
+      .eq('id', milestone.id)
+    if (completeErr) {
+      console.error('[admin/milestone-next] could not mark milestone completed', completeErr.code)
+      return NextResponse.json({ error: 'Could not update the milestone. Please try again.' }, { status: 500 })
+    }
+
+    // Create Razorpay order for this milestone payment (stored amount)
     const paymentType = `milestone_${milestone_number}` as 'milestone_1' | 'milestone_2' | 'milestone_3'
 
     const rzpOrder = await createRazorpayOrder({
