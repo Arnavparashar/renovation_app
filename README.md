@@ -36,7 +36,7 @@ Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
    cp .env.example .env.local   # then fill in the values (names below)
    ```
 
-2. Apply every migration in `supabase/migrations/` **in numeric order (001 → 030)**, then `supabase/seeds/001_services.sql`.
+2. Apply every migration in `supabase/migrations/` **in numeric order (001 → 031)**, then `supabase/seeds/001_services.sql`.
    - Known issue: 026 re-creates a policy from 016 (BUILD-PLAN T2.6).
 3. In the Supabase dashboard, enable Email auth (and Google if used), and set the Auth redirect URL to `<APP_URL>/auth/callback`.
 4. Create an admin account. Public signup only ever creates homeowners.
@@ -97,7 +97,7 @@ src/
   lib/               supabase clients, domain logic, validation, SEO
   types/
 supabase/
-  migrations/        001–030, applied in order
+  migrations/        001–031, applied in order
   seeds/
 scripts/             set-role.mjs
 docs/                AUDIT, BUILD-PLAN, DEPLOYMENT, INCIDENT_RESPONSE, DPA_INVESTIGATION, SUPABASE_AUDIT
