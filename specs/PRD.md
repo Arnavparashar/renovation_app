@@ -39,7 +39,7 @@ There is no public contractor signup. Applicants use `/careers`, and an admin ap
 - wallet, coupons and referrals
 - Hindi or regional languages
 - cities outside Delhi NCR
-- auto-debit or monthly membership billing (`DEPLOYMENT.md` §12: intentionally not enabled)
+- auto-debit or monthly membership billing (`docs/DEPLOYMENT.md` §12: intentionally not enabled)
 
 ## 4. Features
 

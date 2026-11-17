@@ -5,7 +5,7 @@ import { Bell, CheckCircle, Clock, Wrench, Hammer } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { EmptyState } from '@/components/ui/shared'
-import { MarkRead } from './MarkRead'
+import { MarkRead } from '@/components/notifications/MarkRead'
 import { dedupeFeed } from '@/lib/notifications/feed'
 
 export const metadata: Metadata = { title: 'Notifications' }

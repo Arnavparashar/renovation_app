@@ -16,8 +16,9 @@ Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
 | [specs/PRD.md](specs/PRD.md) | Product requirements and priorities |
 | [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) | Ordered task list |
 | [docs/AUDIT.md](docs/AUDIT.md) | Repository audit + column-level schema |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale: BUILD-PLAN T2.5) |
-| [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md) | Data-breach runbook |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale: BUILD-PLAN T2.5) |
+| [docs/INCIDENT_RESPONSE.md](docs/INCIDENT_RESPONSE.md) | Data-breach runbook |
+| [docs/DPA_INVESTIGATION.md](docs/DPA_INVESTIGATION.md), [docs/SUPABASE_AUDIT.md](docs/SUPABASE_AUDIT.md) | Vendor DPA status; Supabase dashboard settings to verify |
 
 
 ## Setup
@@ -96,8 +97,8 @@ src/
 supabase/
   migrations/        001–030, applied in order
   seeds/
-scripts/             set-role.mjs (+ one-off theme scripts)
-docs/                AUDIT.md, BUILD-PLAN.md
+scripts/             set-role.mjs
+docs/                AUDIT, BUILD-PLAN, DEPLOYMENT, INCIDENT_RESPONSE, DPA_INVESTIGATION, SUPABASE_AUDIT
 specs/               PRD.md
 ```
 

@@ -31,7 +31,7 @@ Phase 3 (cleanup & restructure) runs under its own approval on branch `chore/pha
 | T2.2 | Recompute quotation totals on the server | `src/app/api/quotations/route.ts`, `src/app/api/quotations/[id]/route.ts` | Subtotal, GST and total derived from line items, GST rate and discount server-side; client-sent totals ignored; Zod schema added | Todo |
 | T2.3 | Zod schemas for the remaining body-reading routes | The 13 routes listed in [AUDIT §5](AUDIT.md#5-security) other than `quotations` (covered by T2.2) | Every listed route parses its body with a Zod schema and returns 400 on invalid input; green | Todo |
 | T2.4 | Fix 3 `react-hooks/exhaustive-deps` warnings | `AdminProjectMessages.tsx`, `AdminProjectUpdates.tsx`, `ProjectMessagesSection.tsx` | `npm run lint` reports 0 warnings; behaviour unchanged | Todo |
-| T2.5 | Correct stale setup docs | `DEPLOYMENT.md` | Lists migrations 001–030 and `scripts/set-role.mjs` for admin; no step contradicts the code | Todo |
+| T2.5 | Correct stale setup docs | `docs/DEPLOYMENT.md` | Lists migrations 001–030 and `scripts/set-role.mjs` for admin; no step contradicts the code | Todo |
 | T2.6 | Make migration 026's duplicate policy safe for fresh replays | `supabase/migrations/026_admin_mfa.sql` or a new migration | Fresh replay of 001–030 succeeds on a **local** Supabase; no change to the live DB (agents never touch it) | Blocked (Q6: owner runs the read-only check) |
 | T2.7 | Distributed rate limiting with Upstash Redis + `@upstash/ratelimit` (free tier, Q7) | `src/lib/rate-limit.ts`, `src/middleware.ts`, `package.json`, `.env.example` | Same limits as today, enforced across instances; falls back to the in-memory limiter if Upstash env vars are missing or the store errors; owner creates the Upstash database and sets its env vars in Vercel; new dependency and env names logged in AGENTS.md; green | Todo |
 
@@ -69,7 +69,7 @@ Approved proposal (2026-11-17). Gate after every group: `npm ci`, build, type-ch
 | Group | Rows | Scope | Status |
 |---|---|---|---|
 | A | 1–5 | Delete `__MACOSX/`, `.DS_Store` ×3, empty `../.claude/`, `tsconfig.tsbuildinfo`; move `screenshot_*.png` ×5 to `../../homeserve-planning/screenshots/`. None of these were tracked by git | Done |
-| B | 6–9 | Delete theme scripts; move 4 root docs to `docs/` (fix links); delete `Magnetic.tsx`; merge duplicate `MarkRead.tsx` | Todo |
+| B | 6–9 | Delete theme scripts; move 4 root docs to `docs/` (fix links); delete `Magnetic.tsx`; merge duplicate `MarkRead.tsx` | Done |
 | C | 10 | Uninstall 12 unused packages | Todo |
 | D | 11–13 + naming | CI into repo (T1.4); `.env.example`; `.gitignore`; Razorpay name (T4.7); Prettier config + `eslint-config-prettier`; Husky/lint-staged files (hook **not** activated) | Todo |
 | E | — | One-time Prettier reformat, own commit, no logic changes | Todo (after owner OK) |
