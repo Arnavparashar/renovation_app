@@ -70,7 +70,7 @@ Approved proposal (2026-11-17). Gate after every group: `npm ci`, build, type-ch
 |---|---|---|---|
 | A | 1–5 | Delete `__MACOSX/`, `.DS_Store` ×3, empty `../.claude/`, `tsconfig.tsbuildinfo`; move `screenshot_*.png` ×5 to `../../homeserve-planning/screenshots/`. None of these were tracked by git | Done |
 | B | 6–9 | Delete theme scripts; move 4 root docs to `docs/` (fix links); delete `Magnetic.tsx`; merge duplicate `MarkRead.tsx` | Done |
-| C | 10 | Uninstall 12 unused packages | Todo |
+| C | 10 | Uninstall 12 unused packages | Done |
 | D | 11–13 + naming | CI into repo (T1.4); `.env.example`; `.gitignore`; Razorpay name (T4.7); Prettier config + `eslint-config-prettier`; Husky/lint-staged files (hook **not** activated) | Todo |
 | E | — | One-time Prettier reformat, own commit, no logic changes | Todo (after owner OK) |
 | F | 14 | Rename folder `homeserve-ai/` → `homeserve/` | Owner does it personally after E |

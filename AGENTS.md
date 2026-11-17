@@ -131,7 +131,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 7. **14 route handlers** lack Zod schemas. `POST /api/quotations` trusts client-computed totals.
 8. **Services content** exists twice: static `src/lib/services/data.ts` (public pages, the source of truth per Q2) and DB `services` (admin catalogue, bookings). Public pages must not show DB-only fields.
 9. **`/projects` gallery** uses stock images.
-10. **Unused code:** 12 unused dependencies (removal: Phase 3 group C); three overlapping auth-helper modules.
+10. **Overlapping code:** three auth-helper modules (`lib/api-auth.ts`, `lib/maintenance/auth.ts`, `lib/maintenance/page-auth.ts`).
 11. **No tests, no Prettier, no Husky.**
 12. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
 13. **Stale docs:** `docs/DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
@@ -163,6 +163,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 | 2026-11-17 | Found: the committed `package-lock.json` is out of sync (`npm ci` fails: missing `@emnapi/core`, `@emnapi/runtime`). Not fixed; awaiting approval (T1.1a) | The owner previously chose to keep the lockfile as committed |
 | 2026-11-17 | **T1.1a:** regenerated the lockfile on Node 22.23.5 / npm 10.9.9 with `npm install --package-lock-only` (owner-approved). +29/−15 lines: adds `@emnapi/core` and `@emnapi/runtime` 1.11.3, records root `engines`, and adjusts the `peer` metadata flag on 15 packages. **No package version changed.** Verified: clean `npm ci` OK, build, tsc and lint pass | Makes `npm ci` (and therefore CI) work |
 | 2026-11-17 | **Phase 3 group B:** deleted the 3 one-off theme scripts and `src/components/motion/Magnetic.tsx`; moved `DEPLOYMENT.md`, `INCIDENT_RESPONSE.md`, `DPA_INVESTIGATION.md`, `SUPABASE_AUDIT.md` to `docs/`; merged the two identical `MarkRead.tsx` files into `src/components/notifications/MarkRead.tsx` | Approved Phase 3 rows 6–9 |
+| 2026-11-17 | **Phase 3 group C:** uninstalled 12 unused packages (`@radix-ui/react-{avatar,dialog,dropdown-menu,label,select,separator,slot,tabs,toast}`, `react-hook-form`, `@hookform/resolvers`, `date-fns`); 51 packages left the tree; no other package version changed. npm audit unchanged at 19 (1 critical, 9 high, 9 moderate) | Approved Phase 3 row 10; none were referenced anywhere |
 
 ## Rules for agents
 
