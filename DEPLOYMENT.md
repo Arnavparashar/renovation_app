@@ -1,4 +1,4 @@
-# HomeServe AI — Deployment Guide
+# HomeServe — Deployment Guide
 
 ## Prerequisites
 

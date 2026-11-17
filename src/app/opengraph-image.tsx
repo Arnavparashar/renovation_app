@@ -1,5 +1,8 @@
 import { ImageResponse } from 'next/og'
 
+// Edge runtime: the Node build of @vercel/og (bundled in Next 14.2.x) calls path.join() on a
+// file:// URL, which yields an invalid URL on Windows and fails `next build`. See AGENTS.md decision log.
+export const runtime = 'edge'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const alt = 'HomeServe — Home renovation & maintenance, Delhi NCR'

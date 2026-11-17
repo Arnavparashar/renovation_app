@@ -1,5 +1,7 @@
 import { ImageResponse } from 'next/og'
 
+// Edge runtime: avoids a Windows-only build failure in @vercel/og's Node build (see opengraph-image.tsx).
+export const runtime = 'edge'
 export const size = { width: 180, height: 180 }
 export const contentType = 'image/png'
 
