@@ -3,7 +3,11 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyWebhookSignature } from '@/lib/razorpay'
 import { settlePayment, failPayment, refundPayment, notifyHomeowner } from '@/lib/payments/settle'
 import {
-  isMaintenanceOrder, settleMaintenancePayment, failMaintenancePayment, refundMaintenancePayment, notifyMaintenancePayment,
+  isMaintenanceOrder,
+  settleMaintenancePayment,
+  failMaintenancePayment,
+  refundMaintenancePayment,
+  notifyMaintenancePayment,
 } from '@/lib/maintenance/payments'
 
 /**
@@ -35,7 +39,12 @@ export async function POST(req: Request) {
       if (await isMaintenanceOrder(admin, orderId)) {
         const m = await settleMaintenancePayment(admin, orderId, pay?.id ?? '', undefined, payload)
         if (m.ok && !m.already_settled) void notifyMaintenancePayment(admin, m, 'received')
-        return NextResponse.json({ received: true, settled: m.ok, already_settled: m.already_settled ?? false, ledger: 'maintenance' })
+        return NextResponse.json({
+          received: true,
+          settled: m.ok,
+          already_settled: m.already_settled ?? false,
+          ledger: 'maintenance',
+        })
       }
       const r = await settlePayment(admin, orderId, pay?.id ?? '', undefined, payload)
       if (r.ok && !r.already_settled) void notifyHomeowner(admin, r, 'payment_received')

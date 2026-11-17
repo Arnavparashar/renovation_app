@@ -13,13 +13,13 @@ interface AdminProfileFormProps {
 }
 
 export default function AdminProfileForm({ profile, email }: AdminProfileFormProps) {
-  const [editing, setEditing]     = useState(false)
-  const [saved, setSaved]         = useState(false)
-  const [error, setError]         = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
   const [fullName, setFullName] = useState(profile.full_name ?? '')
-  const [phone, setPhone]       = useState(profile.phone ?? '')
+  const [phone, setPhone] = useState(profile.phone ?? '')
 
   function handleCancel() {
     setFullName(profile.full_name ?? '')
@@ -52,7 +52,13 @@ export default function AdminProfileForm({ profile, email }: AdminProfileFormPro
           <p className="text-sm text-stone-600">{email}</p>
         </div>
         {!editing && (
-          <Button type="button" variant="secondary" size="sm" leftIcon={<Edit2 size={13} />} onClick={() => setEditing(true)}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            leftIcon={<Edit2 size={13} />}
+            onClick={() => setEditing(true)}
+          >
             Edit
           </Button>
         )}
@@ -64,7 +70,13 @@ export default function AdminProfileForm({ profile, email }: AdminProfileFormPro
           {editing ? (
             <>
               <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-              <Input label="Phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+              <Input
+                label="Phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+              />
             </>
           ) : (
             <>
@@ -94,8 +106,12 @@ export default function AdminProfileForm({ profile, email }: AdminProfileFormPro
 
         {editing && (
           <div className="flex gap-2 pt-1">
-            <Button type="submit" size="sm" loading={isPending}>Save changes</Button>
-            <Button type="button" variant="ghost" size="sm" leftIcon={<X size={13} />} onClick={handleCancel}>Cancel</Button>
+            <Button type="submit" size="sm" loading={isPending}>
+              Save changes
+            </Button>
+            <Button type="button" variant="ghost" size="sm" leftIcon={<X size={13} />} onClick={handleCancel}>
+              Cancel
+            </Button>
           </div>
         )}
       </div>

@@ -13,9 +13,7 @@ interface Props {
   projectTitle: string
 }
 
-export default function AdvancePaymentButton({
-  bookingId, milestoneNumber, amount, label, projectTitle,
-}: Props) {
+export default function AdvancePaymentButton({ bookingId, milestoneNumber, amount, label, projectTitle }: Props) {
   const router = useRouter()
   const [loaded, setLoaded] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -23,7 +21,10 @@ export default function AdvancePaymentButton({
   const [error, setError] = useState('')
 
   async function handlePay() {
-    if (!loaded) { setError('Payment gateway still loading, please wait a moment'); return }
+    if (!loaded) {
+      setError('Payment gateway still loading, please wait a moment')
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -85,10 +86,7 @@ export default function AdvancePaymentButton({
 
   return (
     <>
-      <Script
-        src="https://checkout.razorpay.com/v1/checkout.js"
-        onLoad={() => setLoaded(true)}
-      />
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" onLoad={() => setLoaded(true)} />
       <div className="space-y-4">
         {error && (
           <div className="flex items-start gap-2 p-3 bg-rose-50 border border-rose-100 text-sm text-rose-700">

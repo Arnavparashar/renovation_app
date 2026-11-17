@@ -12,7 +12,10 @@ export const createApplicationSchema = z.object({
   // Optional — phone is the primary contact method here (matches the form's own "optional"
   // label and the admin approval flow, which falls back to phone when there's no email).
   email: z.preprocess(empty, z.string().trim().email('Enter a valid email').nullish()),
-  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number'),
   city: z.preprocess(empty, z.string().trim().max(80).nullish()),
   experienceYears: z.coerce.number().int().min(0).max(60).default(0),
   specializations: z.array(z.enum(SERVICE_CATEGORIES)).min(1, 'Pick at least one specialisation').max(10),

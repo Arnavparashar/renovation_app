@@ -69,13 +69,10 @@ export function SavedThemesDrawer() {
         aria-label={`View saved themes moodboard (${savedThemes.length} saved)`}
         className={cn(
           'fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-ink-900 text-white font-mono text-xs font-semibold uppercase tracking-wider border-2 border-white shadow-2xl transition-all duration-300 hover:bg-cobalt-600 hover:scale-105 active:scale-95 coarse:min-h-12',
-          savedThemes.length === 0 && 'opacity-90 hover:opacity-100'
+          savedThemes.length === 0 && 'opacity-90 hover:opacity-100',
         )}
       >
-        <Bookmark
-          size={16}
-          className={savedThemes.length > 0 ? 'fill-rose-500 text-rose-500' : 'text-white'}
-        />
+        <Bookmark size={16} className={savedThemes.length > 0 ? 'fill-rose-500 text-rose-500' : 'text-white'} />
         <span>Moodboard</span>
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cobalt-400 text-[0.6875rem] font-bold text-ink-900">
           {savedThemes.length}
@@ -94,7 +91,7 @@ export function SavedThemesDrawer() {
       <div
         className={cn(
           'fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white border-l-2 border-ink-900 shadow-2xl transition-transform duration-300 ease-in-out',
-          isOpen ? 'translate-x-0' : 'translate-x-full'
+          isOpen ? 'translate-x-0' : 'translate-x-full',
         )}
       >
         {/* Drawer Header */}
@@ -104,9 +101,7 @@ export function SavedThemesDrawer() {
               <Sparkles size={16} />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-ink-900 leading-tight">
-                Your Design Moodboard
-              </h2>
+              <h2 className="font-display text-lg font-bold text-ink-900 leading-tight">Your Design Moodboard</h2>
               <p className="font-mono text-[0.6875rem] text-stone-500 uppercase tracking-wider">
                 {savedThemes.length} {savedThemes.length === 1 ? 'Theme Saved' : 'Themes Saved'}
               </p>
@@ -131,7 +126,8 @@ export function SavedThemesDrawer() {
               <div className="space-y-1.5 max-w-xs">
                 <p className="font-display font-bold text-stone-800">Your moodboard is empty</p>
                 <p className="text-xs text-stone-500 leading-relaxed">
-                  Browse our design themes and click the heart icon on any style to build your personal inspiration board.
+                  Browse our design themes and click the heart icon on any style to build your personal inspiration
+                  board.
                 </p>
               </div>
               <Link
@@ -185,9 +181,7 @@ export function SavedThemesDrawer() {
                         >
                           {theme.name}
                         </Link>
-                        <p className="text-[0.6875rem] text-stone-500 mt-0.5 font-mono">
-                          From {theme.budget.basic}
-                        </p>
+                        <p className="text-[0.6875rem] text-stone-500 mt-0.5 font-mono">From {theme.budget.basic}</p>
                       </div>
 
                       <div className="flex items-center gap-1.5 pt-1">
@@ -221,9 +215,7 @@ export function SavedThemesDrawer() {
           <div className="border-t-2 border-ink-900 bg-stone-50 p-5 space-y-3">
             <div className="flex items-start gap-2 text-xs text-stone-600">
               <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-              <span>
-                Your saved themes will be pre-attached to your HomeServe renovation consultation.
-              </span>
+              <span>Your saved themes will be pre-attached to your HomeServe renovation consultation.</span>
             </div>
 
             <Link

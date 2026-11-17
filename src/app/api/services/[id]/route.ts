@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
-interface RouteContext { params: Promise<{ id: string }> }
+interface RouteContext {
+  params: Promise<{ id: string }>
+}
 
 // GET /api/services/[id]
 export async function GET(_req: NextRequest, { params }: RouteContext) {
@@ -21,7 +23,16 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const { admin: adminSupabase } = auth
 
   const body = await request.json()
-  const allowed = ['name', 'category', 'description', 'base_price', 'price_unit', 'min_duration_hours', 'max_duration_hours', 'is_active']
+  const allowed = [
+    'name',
+    'category',
+    'description',
+    'base_price',
+    'price_unit',
+    'min_duration_hours',
+    'max_duration_hours',
+    'is_active',
+  ]
   const updates: Record<string, unknown> = {}
   for (const key of allowed) {
     if (key in body) updates[key] = body[key]

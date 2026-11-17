@@ -13,18 +13,23 @@ import { ChevronLeft, MapPin, Phone } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Maintenance visit' }
 
-const VISIT_STATUS: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }> = {
-  scheduled:   { label: 'Scheduled',   variant: 'accent' },
+const VISIT_STATUS: Record<
+  string,
+  { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }
+> = {
+  scheduled: { label: 'Scheduled', variant: 'accent' },
   rescheduled: { label: 'Rescheduled', variant: 'warning' },
-  completed:   { label: 'Completed',   variant: 'success' },
-  missed:      { label: 'Missed',      variant: 'danger' },
-  cancelled:   { label: 'Cancelled',   variant: 'default' },
+  completed: { label: 'Completed', variant: 'success' },
+  missed: { label: 'Missed', variant: 'danger' },
+  cancelled: { label: 'Cancelled', variant: 'default' },
 }
 
 export default async function ContractorVisitDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect(`/login?redirect=/contractor/visits/${id}`)
 
   const admin = createAdminClient()
@@ -35,13 +40,16 @@ export default async function ContractorVisitDetail({ params }: { params: Promis
   const { data: visit } = await admin
     .from('maintenance_visits')
     .select('id, scheduled_date, time_window, status, notes, request_id')
-    .eq('id', id).eq('technician_id', user.id).maybeSingle()
+    .eq('id', id)
+    .eq('technician_id', user.id)
+    .maybeSingle()
   if (!visit) notFound()
 
   const { data: request } = await admin
     .from('maintenance_requests')
     .select('request_number, description, address_snapshot, city, category, urgency, user_id, service_id')
-    .eq('id', visit.request_id).maybeSingle()
+    .eq('id', visit.request_id)
+    .maybeSingle()
   if (!request) notFound()
 
   const [{ data: service }, { data: customer }] = await Promise.all([
@@ -53,7 +61,12 @@ export default async function ContractorVisitDetail({ params }: { params: Promis
 
   return (
     <div className="mx-auto max-w-2xl p-5 sm:p-8">
-      <Link href="/contractor/jobs" className="coarse:min-h-11 inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-ink-900"><ChevronLeft size={14} /> My jobs</Link>
+      <Link
+        href="/contractor/jobs"
+        className="coarse:min-h-11 inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-ink-900"
+      >
+        <ChevronLeft size={14} /> My jobs
+      </Link>
 
       <PageHeader
         className="mt-4"
@@ -65,19 +78,44 @@ export default async function ContractorVisitDetail({ params }: { params: Promis
 
       <div className="mt-6 space-y-5">
         <Card>
-          <CardHeader><CardTitle>Visit details</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Visit details</CardTitle>
+          </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 text-sm min-[480px]:grid-cols-2">
-            <div><p className="mb-1 text-xs text-stone-500">Customer</p><p className="font-medium text-ink-900">{customer?.full_name ?? '—'}</p></div>
+            <div>
+              <p className="mb-1 text-xs text-stone-500">Customer</p>
+              <p className="font-medium text-ink-900">{customer?.full_name ?? '—'}</p>
+            </div>
             <div>
               <p className="mb-1 text-xs text-stone-500">Phone</p>
-              {customer?.phone ? <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1.5 font-medium text-cobalt-600 hover:text-cobalt-700"><Phone size={13} />{customer.phone}</a> : <p className="text-ink-900">—</p>}
+              {customer?.phone ? (
+                <a
+                  href={`tel:${customer.phone}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-cobalt-600 hover:text-cobalt-700"
+                >
+                  <Phone size={13} />
+                  {customer.phone}
+                </a>
+              ) : (
+                <p className="text-ink-900">—</p>
+              )}
             </div>
             <div className="min-[480px]:col-span-2">
               <p className="mb-1 text-xs text-stone-500">Address</p>
-              <p className="flex items-start gap-1.5 font-medium text-ink-900"><MapPin size={14} className="mt-0.5 shrink-0 text-stone-500" />{request.address_snapshot}{request.city ? `, ${request.city}` : ''}</p>
+              <p className="flex items-start gap-1.5 font-medium text-ink-900">
+                <MapPin size={14} className="mt-0.5 shrink-0 text-stone-500" />
+                {request.address_snapshot}
+                {request.city ? `, ${request.city}` : ''}
+              </p>
             </div>
-            <div><p className="mb-1 text-xs text-stone-500">Date</p><p className="font-medium text-ink-900">{formatDate(visit.scheduled_date)}</p></div>
-            <div><p className="mb-1 text-xs text-stone-500">Time window</p><p className="font-medium text-ink-900">{slotLabel(visit.time_window)}</p></div>
+            <div>
+              <p className="mb-1 text-xs text-stone-500">Date</p>
+              <p className="font-medium text-ink-900">{formatDate(visit.scheduled_date)}</p>
+            </div>
+            <div>
+              <p className="mb-1 text-xs text-stone-500">Time window</p>
+              <p className="font-medium text-ink-900">{slotLabel(visit.time_window)}</p>
+            </div>
             <div className="min-[480px]:col-span-2">
               <p className="mb-1 text-xs text-stone-500">What the customer described</p>
               <p className="text-ink-900">{request.description}</p>
@@ -90,7 +128,10 @@ export default async function ContractorVisitDetail({ params }: { params: Promis
             )}
           </CardContent>
         </Card>
-        <p className="text-sm text-stone-600">To reschedule, mark this visit done, or record what was needed, contact HomeServe — visit status is updated from the office for now.</p>
+        <p className="text-sm text-stone-600">
+          To reschedule, mark this visit done, or record what was needed, contact HomeServe — visit status is updated
+          from the office for now.
+        </p>
       </div>
     </div>
   )

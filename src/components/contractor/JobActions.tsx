@@ -87,11 +87,15 @@ export default function ContractorJobActions({ job, milestones }: Props) {
     }
   }
 
-  const pendingMilestones = milestones.filter(m => m.status === 'in_progress' || (m.status === 'pending' && job.status === 'in_progress'))
+  const pendingMilestones = milestones.filter(
+    (m) => m.status === 'in_progress' || (m.status === 'pending' && job.status === 'in_progress'),
+  )
 
   return (
     <Card>
-      <CardHeader><CardTitle>Actions</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Actions</CardTitle>
+      </CardHeader>
       <CardContent className="space-y-4">
         {error && <p className="text-sm text-rose-700">{error}</p>}
 

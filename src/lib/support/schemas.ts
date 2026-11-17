@@ -8,7 +8,14 @@ const CATEGORY = z.enum(['general', 'renovation', 'maintenance', 'billing', 'acc
 export const createTicketSchema = z.object({
   name: z.string().trim().min(2, 'Enter your name').max(120),
   email: z.string().trim().email('Enter a valid email'),
-  phone: z.preprocess(empty, z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number').nullish()),
+  phone: z.preprocess(
+    empty,
+    z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number')
+      .nullish(),
+  ),
   subject: z.string().trim().min(3, 'Tell us what it is about').max(150),
   category: CATEGORY.default('general'),
   message: z.string().trim().min(10, 'Give us a few more details').max(3000),

@@ -37,10 +37,23 @@ export const renovationRequestSchema = z.object({
   approximateArea: z.preprocess(emptyToNull, z.string().max(50).nullish()),
   isNewProperty: z.boolean().optional().default(false),
   scope: z
-    .array(z.enum([
-      'full_home', 'kitchen', 'bathroom', 'living_room', 'bedroom', 'painting', 'flooring',
-      'false_ceiling', 'electrical', 'plumbing', 'carpentry', 'civil_work', 'other',
-    ]))
+    .array(
+      z.enum([
+        'full_home',
+        'kitchen',
+        'bathroom',
+        'living_room',
+        'bedroom',
+        'painting',
+        'flooring',
+        'false_ceiling',
+        'electrical',
+        'plumbing',
+        'carpentry',
+        'civil_work',
+        'other',
+      ]),
+    )
     .min(1, 'Please select at least one scope of work'),
   scopeOther: z.preprocess(emptyToNull, z.string().max(500).nullish()),
   budget: z.preprocess(
@@ -65,11 +78,13 @@ export const renovationRequestSchema = z.object({
   sizeMode: z.enum(['bhk_preset', 'total_area', 'room_wise']).nullish(),
   areaSqft: z.number().positive().max(100000).nullish(),
   rooms: z
-    .array(z.object({
-      name: z.string().trim().min(1).max(60),
-      length_ft: z.number().min(1).max(200),
-      width_ft: z.number().min(1).max(200),
-    }))
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(60),
+        length_ft: z.number().min(1).max(200),
+        width_ft: z.number().min(1).max(200),
+      }),
+    )
     .max(30)
     .default([]),
   // Indicative range the visitor saw in the estimator (informational only).

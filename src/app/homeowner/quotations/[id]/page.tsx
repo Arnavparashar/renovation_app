@@ -25,42 +25,36 @@ interface PaymentItem {
   description: string
 }
 
-const STATUS_CONFIG: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }> = {
-  draft:              { label: 'Pending',            variant: 'default' },
-  sent:               { label: 'Ready for Review',   variant: 'accent' },
-  viewed:             { label: 'Under Review',        variant: 'accent' },
-  accepted:           { label: 'Accepted',            variant: 'success' },
-  rejected:           { label: 'Rejected',            variant: 'danger' },
-  revision_requested: { label: 'Revision Requested',  variant: 'warning' },
-  expired:            { label: 'Expired',             variant: 'default' },
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }
+> = {
+  draft: { label: 'Pending', variant: 'default' },
+  sent: { label: 'Ready for Review', variant: 'accent' },
+  viewed: { label: 'Under Review', variant: 'accent' },
+  accepted: { label: 'Accepted', variant: 'success' },
+  rejected: { label: 'Rejected', variant: 'danger' },
+  revision_requested: { label: 'Revision Requested', variant: 'warning' },
+  expired: { label: 'Expired', variant: 'default' },
 }
 
-export default async function CustomerQuotationPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+export default async function CustomerQuotationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect(`/login?redirect=/homeowner/quotations/${id}`)
 
   // Fetch quotation — RLS ensures customer can only see their own
-  const { data: q, error } = await supabase
-    .from('quotations')
-    .select('*')
-    .eq('id', id)
-    .single()
+  const { data: q, error } = await supabase.from('quotations').select('*').eq('id', id).single()
 
   if (error || !q) notFound()
 
   // Auto-mark as viewed when customer opens a sent quotation
   if (q.status === 'sent') {
-    await supabase
-      .from('quotations')
-      .update({ status: 'viewed', viewed_at: new Date().toISOString() })
-      .eq('id', id)
+    await supabase.from('quotations').update({ status: 'viewed', viewed_at: new Date().toISOString() }).eq('id', id)
     q.status = 'viewed'
   }
 
@@ -70,13 +64,13 @@ export default async function CustomerQuotationPage({
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl space-y-6">
-
       {/* Header */}
       <div className="flex items-start justify-between gap-4 print:hidden">
         <div className="flex items-center gap-3">
           <Link
             href="/homeowner/requests"
-            aria-label="Back" className="inline-flex items-center justify-center p-2 coarse:min-h-11 coarse:min-w-11 hover:bg-stone-100 transition-colors"
+            aria-label="Back"
+            className="inline-flex items-center justify-center p-2 coarse:min-h-11 coarse:min-w-11 hover:bg-stone-100 transition-colors"
           >
             <ArrowLeft size={16} className="text-stone-500" />
           </Link>
@@ -86,13 +80,14 @@ export default async function CustomerQuotationPage({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant={cfg.variant} dot>{cfg.label}</Badge>
+          <Badge variant={cfg.variant} dot>
+            {cfg.label}
+          </Badge>
         </div>
       </div>
 
       {/* Quotation document */}
       <div id="quotation-document" className="bg-white border border-ink-900/15 p-6 sm:p-8 space-y-6">
-
         {/* Letterhead */}
         <div className="flex items-start justify-between pb-6 border-b border-stone-100">
           <div>
@@ -121,13 +116,20 @@ export default async function CustomerQuotationPage({
           <div>
             <p className="panel-title mb-2">Project</p>
             <p className="text-sm font-semibold text-stone-900">{q.project_title}</p>
-            {q.project_scope && (
-              <p className="text-sm text-stone-500 mt-1 leading-relaxed">{q.project_scope}</p>
-            )}
+            {q.project_scope && <p className="text-sm text-stone-500 mt-1 leading-relaxed">{q.project_scope}</p>}
             {q.project_area_sqft && (
               <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-wider text-stone-500">
-                Project area · <strong className="text-stone-800">{Math.round(Number(q.project_area_sqft)).toLocaleString('en-IN')} sq ft</strong>
-                {Number(q.subtotal) > 0 && <> · ₹{Math.round(Number(q.subtotal) / Number(q.project_area_sqft)).toLocaleString('en-IN')} / sq ft (before GST)</>}
+                Project area ·{' '}
+                <strong className="text-stone-800">
+                  {Math.round(Number(q.project_area_sqft)).toLocaleString('en-IN')} sq ft
+                </strong>
+                {Number(q.subtotal) > 0 && (
+                  <>
+                    {' '}
+                    · ₹{Math.round(Number(q.subtotal) / Number(q.project_area_sqft)).toLocaleString('en-IN')} / sq ft
+                    (before GST)
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -136,9 +138,7 @@ export default async function CustomerQuotationPage({
         {/* Line Items */}
         {lineItems.length > 0 && (
           <div>
-            <p className="panel-title mb-3">
-              Scope &amp; Bill of Quantities
-            </p>
+            <p className="panel-title mb-3">Scope &amp; Bill of Quantities</p>
             <div className="table-scroll panel" tabIndex={0} role="region" aria-label="Scrollable table">
               <table className="w-full text-sm min-w-[540px]">
                 <thead>
@@ -225,9 +225,7 @@ export default async function CustomerQuotationPage({
         {/* Terms */}
         {q.terms_and_conditions && (
           <div className="pt-4 border-t border-stone-100">
-            <p className="panel-title mb-2">
-              Terms &amp; Conditions
-            </p>
+            <p className="panel-title mb-2">Terms &amp; Conditions</p>
             <pre className="text-xs text-stone-500 font-sans whitespace-pre-wrap leading-relaxed">
               {q.terms_and_conditions}
             </pre>
@@ -244,14 +242,14 @@ export default async function CustomerQuotationPage({
 
       {/* Indicative estimate disclaimer */}
       <p className="text-xs text-stone-400 print:hidden">
-        This quotation is based on the agreed scope and site measurements. Any variation in scope or materials will be covered by a separate change order with your approval before execution.
+        This quotation is based on the agreed scope and site measurements. Any variation in scope or materials will be
+        covered by a separate change order with your approval before execution.
       </p>
 
       {/* Accept / Reject / Request Changes */}
       <div className="print:hidden">
         <QuotationAccept quotationId={id} status={q.status} />
       </div>
-
     </div>
   )
 }

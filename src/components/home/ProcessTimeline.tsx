@@ -10,12 +10,36 @@ import { SectionHeading } from './SectionHeading'
 import { Hl } from './Hl'
 
 const STEPS = [
-  { title: 'Tell us what you need', desc: 'Share your property details, scope, budget and timeline online. It takes about three minutes.', tag: 'You · 3 min' },
-  { title: 'Free site visit', desc: 'Our team visits, takes measurements and understands the space — at no charge and no obligation.', tag: 'Us · Free' },
-  { title: 'Transparent quotation', desc: 'An itemised BOQ with material specifications. No hidden costs, no vague lump sums.', tag: 'Itemised BOQ' },
-  { title: 'You approve the plan', desc: 'Review at your own pace. Ask questions or request changes before you commit to anything.', tag: 'Your call' },
-  { title: 'We execute', desc: 'A supervised crew handles procurement, labour and quality control, with progress updates as work moves.', tag: 'Supervised' },
-  { title: 'Handover & support', desc: 'Final walkthrough, snag resolution, documentation and warranty support after we hand over the keys.', tag: 'Warranty' },
+  {
+    title: 'Tell us what you need',
+    desc: 'Share your property details, scope, budget and timeline online. It takes about three minutes.',
+    tag: 'You · 3 min',
+  },
+  {
+    title: 'Free site visit',
+    desc: 'Our team visits, takes measurements and understands the space — at no charge and no obligation.',
+    tag: 'Us · Free',
+  },
+  {
+    title: 'Transparent quotation',
+    desc: 'An itemised BOQ with material specifications. No hidden costs, no vague lump sums.',
+    tag: 'Itemised BOQ',
+  },
+  {
+    title: 'You approve the plan',
+    desc: 'Review at your own pace. Ask questions or request changes before you commit to anything.',
+    tag: 'Your call',
+  },
+  {
+    title: 'We execute',
+    desc: 'A supervised crew handles procurement, labour and quality control, with progress updates as work moves.',
+    tag: 'Supervised',
+  },
+  {
+    title: 'Handover & support',
+    desc: 'Final walkthrough, snag resolution, documentation and warranty support after we hand over the keys.',
+    tag: 'Warranty',
+  },
 ]
 
 export function ProcessTimeline() {
@@ -29,7 +53,8 @@ export function ProcessTimeline() {
   useEffect(() => {
     const items = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-step]') ?? [])
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.step))),
+      (entries) =>
+        entries.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.step))),
       { rootMargin: '-45% 0px -45% 0px' },
     )
     items.forEach((el) => io.observe(el))
@@ -44,7 +69,11 @@ export function ProcessTimeline() {
             tone="dark"
             index="A-03"
             eyebrow="Construction sequence"
-            title={<>From enquiry to <Hl>handover.</Hl></>}
+            title={
+              <>
+                From enquiry to <Hl>handover.</Hl>
+              </>
+            }
             body="You tell us what you want. We handle everything between the first conversation and the final walkthrough."
           />
           <div className="mt-10 hidden items-end gap-4 lg:flex" aria-hidden>
@@ -88,7 +117,9 @@ export function ProcessTimeline() {
                   aria-hidden
                   className={cn(
                     'absolute -left-9 top-8 flex h-6 w-6 items-center justify-center border-2 font-mono text-[0.6875rem] font-semibold transition-all duration-500 sm:-left-14 sm:h-8 sm:w-8 sm:text-xs',
-                    on ? 'border-cobalt-400 bg-cobalt-400 text-white' : 'border-paper-100/25 bg-ink-950 text-paper-100/60',
+                    on
+                      ? 'border-cobalt-400 bg-cobalt-400 text-white'
+                      : 'border-paper-100/25 bg-ink-950 text-paper-100/60',
                   )}
                 >
                   {i + 1}
@@ -99,11 +130,10 @@ export function ProcessTimeline() {
                     i === active ? 'opacity-100' : 'opacity-35',
                   )}
                 >
-                  <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-300">Stage {String(i + 1).padStart(2, '0')} · {s.tag}</span>
-                  <h3
-                    className="mt-2 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] font-bold leading-[1.08] tracking-[-0.02em] text-paper-100"
-                    
-                  >
+                  <span className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-300">
+                    Stage {String(i + 1).padStart(2, '0')} · {s.tag}
+                  </span>
+                  <h3 className="mt-2 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] font-bold leading-[1.08] tracking-[-0.02em] text-paper-100">
                     {s.title}
                   </h3>
                   <p className="mt-3 max-w-md text-base leading-snug text-paper-100/60">{s.desc}</p>

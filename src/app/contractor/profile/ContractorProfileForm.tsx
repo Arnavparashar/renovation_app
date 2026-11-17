@@ -24,18 +24,18 @@ interface ContractorProfileFormProps {
 }
 
 export default function ContractorProfileForm({ profile, contractorProfile, email }: ContractorProfileFormProps) {
-  const [editing, setEditing]     = useState(false)
-  const [saved, setSaved]         = useState(false)
-  const [error, setError]         = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  const [fullName, setFullName]           = useState(profile.full_name ?? '')
-  const [phone, setPhone]                 = useState(profile.phone ?? '')
-  const [city, setCity]                   = useState(profile.city ?? '')
-  const [state, setState]                 = useState(profile.state ?? '')
-  const [bio, setBio]                     = useState(contractorProfile?.bio ?? '')
-  const [expYears, setExpYears]           = useState(contractorProfile?.experience_years ?? 0)
-  const [isAvailable, setIsAvailable]     = useState(contractorProfile?.is_available ?? true)
+  const [fullName, setFullName] = useState(profile.full_name ?? '')
+  const [phone, setPhone] = useState(profile.phone ?? '')
+  const [city, setCity] = useState(profile.city ?? '')
+  const [state, setState] = useState(profile.state ?? '')
+  const [bio, setBio] = useState(contractorProfile?.bio ?? '')
+  const [expYears, setExpYears] = useState(contractorProfile?.experience_years ?? 0)
+  const [isAvailable, setIsAvailable] = useState(contractorProfile?.is_available ?? true)
   const [specializations] = useState<string[]>(contractorProfile?.specializations ?? [])
 
   function handleCancel() {
@@ -76,13 +76,18 @@ export default function ContractorProfileForm({ profile, contractorProfile, emai
 
   return (
     <form onSubmit={handleSave} className="space-y-4">
-
       {/* Personal info card */}
       <div className="panel space-y-4 p-5">
         <div className="flex items-center justify-between">
           <p className="panel-title">Contact details</p>
           {!editing && (
-            <Button type="button" variant="secondary" size="sm" leftIcon={<Edit2 size={13} />} onClick={() => setEditing(true)}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              leftIcon={<Edit2 size={13} />}
+              onClick={() => setEditing(true)}
+            >
               Edit
             </Button>
           )}
@@ -92,16 +97,36 @@ export default function ContractorProfileForm({ profile, contractorProfile, emai
           {editing ? (
             <>
               <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-              <Input label="Phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+              <Input
+                label="Phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+              />
               <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Delhi" />
               <Input label="State" value={state} onChange={(e) => setState(e.target.value)} placeholder="Delhi" />
             </>
           ) : (
             <>
-              <div><p className="text-xs text-stone-500 mb-1">Full Name</p><p className="text-sm font-medium text-ink-900">{fullName || '—'}</p></div>
-              <div><p className="text-xs text-stone-500 mb-1">Email</p><p className="text-sm font-medium text-ink-900">{email}</p></div>
-              <div><p className="text-xs text-stone-500 mb-1">Phone</p><p className="text-sm font-medium text-ink-900">{phone || '—'}</p></div>
-              <div><p className="text-xs text-stone-500 mb-1">City</p><p className="text-sm font-medium text-ink-900">{city || '—'}</p></div>
+              <div>
+                <p className="text-xs text-stone-500 mb-1">Full Name</p>
+                <p className="text-sm font-medium text-ink-900">{fullName || '—'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-stone-500 mb-1">Email</p>
+                <p className="text-sm font-medium text-ink-900">{email}</p>
+              </div>
+              <div>
+                <p className="text-xs text-stone-500 mb-1">Phone</p>
+                <p className="text-sm font-medium text-ink-900">{phone || '—'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-stone-500 mb-1">City</p>
+                <p className="text-sm font-medium text-ink-900">{city || '—'}</p>
+              </div>
             </>
           )}
         </div>
@@ -146,7 +171,6 @@ export default function ContractorProfileForm({ profile, contractorProfile, emai
                   </button>
                 </div>
               </div>
-
             </>
           ) : (
             <>
@@ -157,10 +181,15 @@ export default function ContractorProfileForm({ profile, contractorProfile, emai
                 </div>
               )}
               <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
-                <div><p className="text-xs text-stone-500 mb-1">Experience</p><p className="text-sm font-medium text-ink-900">{expYears} years</p></div>
+                <div>
+                  <p className="text-xs text-stone-500 mb-1">Experience</p>
+                  <p className="text-sm font-medium text-ink-900">{expYears} years</p>
+                </div>
                 <div>
                   <p className="text-xs text-stone-500 mb-1">Availability</p>
-                  <span className={`font-mono text-[0.6875rem] uppercase tracking-wider px-2 py-0.5 border ${isAvailable ? 'border-sage-500/50 bg-sage-50 text-sage-900' : 'border-ink-900/20 bg-paper-50 text-stone-700'}`}>
+                  <span
+                    className={`font-mono text-[0.6875rem] uppercase tracking-wider px-2 py-0.5 border ${isAvailable ? 'border-sage-500/50 bg-sage-50 text-sage-900' : 'border-ink-900/20 bg-paper-50 text-stone-700'}`}
+                  >
                     {isAvailable ? '● Available' : '○ Unavailable'}
                   </span>
                 </div>
@@ -186,7 +215,9 @@ export default function ContractorProfileForm({ profile, contractorProfile, emai
       {/* Action buttons */}
       {editing && (
         <div className="flex gap-2">
-          <Button type="submit" size="sm" loading={isPending}>Save changes</Button>
+          <Button type="submit" size="sm" loading={isPending}>
+            Save changes
+          </Button>
           <Button type="button" variant="ghost" size="sm" leftIcon={<X size={13} />} onClick={handleCancel}>
             Cancel
           </Button>

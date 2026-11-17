@@ -3,10 +3,7 @@ import Link from 'next/link'
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import {
-  ArrowLeft, CheckCircle, TrendingUp,
-  CreditCard, FileText, ShieldCheck, ChevronRight,
-} from 'lucide-react'
+import { ArrowLeft, CheckCircle, TrendingUp, CreditCard, FileText, ShieldCheck, ChevronRight } from 'lucide-react'
 import { Badge } from '@/components/ui/shared'
 import type { Milestone, Payment } from '@/types'
 import MilestonePaymentPanel from './MilestonePaymentPanel'
@@ -16,26 +13,29 @@ import { ProjectCare } from '@/components/maintenance/ProjectCare'
 
 export const metadata: Metadata = { title: 'My Project' }
 
-const BOOKING_STATUS: Record<string, { label: string; variant: 'success' | 'warning' | 'accent' | 'default' | 'danger' }> = {
-  payment_pending: { label: 'Awaiting Advance',   variant: 'warning' },
-  confirmed:       { label: 'Confirmed',           variant: 'accent' },
-  assigned:        { label: 'Team Assigned',        variant: 'accent' },
-  in_progress:     { label: 'In Progress',          variant: 'accent' },
-  milestone_1_done:{ label: 'Milestone 1 Done',     variant: 'accent' },
-  milestone_2_done:{ label: 'Milestone 2 Done',     variant: 'accent' },
-  completed:       { label: 'Completed',            variant: 'success' },
-  cancelled:       { label: 'Cancelled',            variant: 'danger' },
+const BOOKING_STATUS: Record<
+  string,
+  { label: string; variant: 'success' | 'warning' | 'accent' | 'default' | 'danger' }
+> = {
+  payment_pending: { label: 'Awaiting Advance', variant: 'warning' },
+  confirmed: { label: 'Confirmed', variant: 'accent' },
+  assigned: { label: 'Team Assigned', variant: 'accent' },
+  in_progress: { label: 'In Progress', variant: 'accent' },
+  milestone_1_done: { label: 'Milestone 1 Done', variant: 'accent' },
+  milestone_2_done: { label: 'Milestone 2 Done', variant: 'accent' },
+  completed: { label: 'Completed', variant: 'success' },
+  cancelled: { label: 'Cancelled', variant: 'danger' },
 }
 
 // Maps booking status to a step index (0-based) in the project timeline
 const STATUS_STEP: Record<string, number> = {
-  payment_pending:  0,
-  confirmed:        1,
-  assigned:         2,
-  in_progress:      3,
+  payment_pending: 0,
+  confirmed: 1,
+  assigned: 2,
+  in_progress: 3,
   milestone_1_done: 4,
   milestone_2_done: 5,
-  completed:        6,
+  completed: 6,
 }
 
 const TIMELINE_STEPS = [
@@ -48,13 +48,17 @@ const TIMELINE_STEPS = [
   'Handover',
 ]
 
-interface Props { params: Promise<{ id: string }> }
+interface Props {
+  params: Promise<{ id: string }>
+}
 
 export default async function CustomerProjectPage({ params }: Props) {
   const { id } = await params
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect(`/login?redirect=/homeowner/projects/${id}`)
 
   const admin = createAdminClient()
@@ -67,8 +71,7 @@ export default async function CustomerProjectPage({ params }: Props) {
 
   if (!booking) notFound()
 
-  const milestones = ((booking.milestones as Milestone[]) ?? [])
-    .sort((a, b) => a.milestone_number - b.milestone_number)
+  const milestones = ((booking.milestones as Milestone[]) ?? []).sort((a, b) => a.milestone_number - b.milestone_number)
   const payments = (booking.payments as Payment[]) ?? []
 
   const outstanding = Number(booking.total_amount) - Number(booking.paid_amount)
@@ -78,26 +81,29 @@ export default async function CustomerProjectPage({ params }: Props) {
   // Find advance milestone
   const advanceMilestone = milestones[0]
   const advancePaid = advanceMilestone
-    ? payments.some(p => p.payment_type === 'milestone_1' && p.status === 'captured')
+    ? payments.some((p) => p.payment_type === 'milestone_1' && p.status === 'captured')
     : false
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl space-y-6">
-
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/homeowner/requests" aria-label="Back" className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors">
+          <Link
+            href="/homeowner/requests"
+            aria-label="Back"
+            className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors"
+          >
             <ArrowLeft size={16} className="text-stone-500" />
           </Link>
           <div>
-            <h1 className="page-title">
-              {booking.project_title ?? booking.booking_number}
-            </h1>
+            <h1 className="page-title">{booking.project_title ?? booking.booking_number}</h1>
             <p className="text-xs text-stone-400 font-mono mt-0.5">{booking.booking_number}</p>
           </div>
         </div>
-        <Badge variant={cfg.variant} dot>{cfg.label}</Badge>
+        <Badge variant={cfg.variant} dot>
+          {cfg.label}
+        </Badge>
       </div>
 
       {/* Advance payment CTA — shown until paid */}
@@ -107,8 +113,8 @@ export default async function CustomerProjectPage({ params }: Props) {
             <p className="text-sm font-semibold text-amber-900 mb-1">Advance payment required to start</p>
             <p className="text-xs text-amber-700">
               Pay the advance of{' '}
-              <span className="font-semibold">₹{Number(advanceMilestone.amount).toLocaleString('en-IN')}</span>{' '}
-              to confirm your project and get a start date.
+              <span className="font-semibold">₹{Number(advanceMilestone.amount).toLocaleString('en-IN')}</span> to
+              confirm your project and get a start date.
             </p>
           </div>
           <Link
@@ -121,10 +127,8 @@ export default async function CustomerProjectPage({ params }: Props) {
       )}
 
       <div className="grid lg:grid-cols-3 gap-6">
-
         {/* Main col */}
         <div className="lg:col-span-2 space-y-5">
-
           {/* Project timeline */}
           <div className="p-5 border border-ink-900/15 bg-white">
             <h2 className="panel-title mb-5">Project Timeline</h2>
@@ -137,19 +141,27 @@ export default async function CustomerProjectPage({ params }: Props) {
                   const active = i === currentStep
                   return (
                     <div key={label} className="flex items-start gap-4 relative">
-                      <div className={`h-7 w-7 rounded-full border-2 flex items-center justify-center shrink-0 z-10 transition-all ${
-                        done   ? 'bg-sage-500 border-sage-500 text-white' :
-                        active ? 'bg-cobalt-500 border-cobalt-500 text-white' :
-                                 'bg-white border-stone-200'
-                      }`}>
-                        {done
-                          ? <CheckCircle size={13} />
-                          : active
-                          ? <TrendingUp size={12} />
-                          : <span className="text-[0.6875rem] font-bold text-stone-400">{i + 1}</span>}
+                      <div
+                        className={`h-7 w-7 rounded-full border-2 flex items-center justify-center shrink-0 z-10 transition-all ${
+                          done
+                            ? 'bg-sage-500 border-sage-500 text-white'
+                            : active
+                              ? 'bg-cobalt-500 border-cobalt-500 text-white'
+                              : 'bg-white border-stone-200'
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle size={13} />
+                        ) : active ? (
+                          <TrendingUp size={12} />
+                        ) : (
+                          <span className="text-[0.6875rem] font-bold text-stone-400">{i + 1}</span>
+                        )}
                       </div>
                       <div className="pt-0.5">
-                        <p className={`text-sm font-medium ${done ? 'text-sage-700' : active ? 'text-cobalt-700' : 'text-stone-400'}`}>
+                        <p
+                          className={`text-sm font-medium ${done ? 'text-sage-700' : active ? 'text-cobalt-700' : 'text-stone-400'}`}
+                        >
                           {label}
                         </p>
                       </div>
@@ -175,7 +187,15 @@ export default async function CustomerProjectPage({ params }: Props) {
           <ProjectUpdatesSection bookingId={id} />
 
           {/* Warranty, and (separately) optional upkeep — shown from handover */}
-          <ProjectCare booking={{ id, status: booking.status, handover_date: booking.handover_date, warranty_months: booking.warranty_months, warranty_terms: booking.warranty_terms }} />
+          <ProjectCare
+            booking={{
+              id,
+              status: booking.status,
+              handover_date: booking.handover_date,
+              warranty_months: booking.warranty_months,
+              warranty_terms: booking.warranty_terms,
+            }}
+          />
 
           {/* Communication */}
           <ProjectMessagesSection bookingId={id} />
@@ -204,7 +224,6 @@ export default async function CustomerProjectPage({ params }: Props) {
 
         {/* Sidebar */}
         <div className="space-y-4">
-
           {/* Payment summary */}
           <div className="p-5 border border-ink-900/15 bg-white">
             <h2 className="panel-title mb-3">Payments</h2>
@@ -212,16 +231,22 @@ export default async function CustomerProjectPage({ params }: Props) {
               {booking.area_sqft && (
                 <div className="flex justify-between">
                   <span className="text-stone-500">Project area</span>
-                  <span className="font-medium text-stone-800">{Math.round(Number(booking.area_sqft)).toLocaleString('en-IN')} sq ft</span>
+                  <span className="font-medium text-stone-800">
+                    {Math.round(Number(booking.area_sqft)).toLocaleString('en-IN')} sq ft
+                  </span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-stone-500">Total</span>
-                <span className="font-bold text-stone-900">₹{Number(booking.total_amount).toLocaleString('en-IN')}</span>
+                <span className="font-bold text-stone-900">
+                  ₹{Number(booking.total_amount).toLocaleString('en-IN')}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-500">Paid</span>
-                <span className="font-semibold text-sage-700">₹{Number(booking.paid_amount).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-sage-700">
+                  ₹{Number(booking.paid_amount).toLocaleString('en-IN')}
+                </span>
               </div>
               {outstanding > 0 && (
                 <div className="flex justify-between border-t border-stone-100 pt-2">
@@ -241,12 +266,14 @@ export default async function CustomerProjectPage({ params }: Props) {
               <div className="mt-4 pt-4 border-t border-stone-100">
                 <p className="panel-title mb-2">History</p>
                 <div className="space-y-1.5">
-                  {payments.filter(p => p.status === 'captured').map(p => (
-                    <div key={p.id} className="flex justify-between text-xs">
-                      <span className="text-stone-500 capitalize">{p.payment_type.replace(/_/g, ' ')}</span>
-                      <span className="font-medium text-stone-700">₹{Number(p.amount).toLocaleString('en-IN')}</span>
-                    </div>
-                  ))}
+                  {payments
+                    .filter((p) => p.status === 'captured')
+                    .map((p) => (
+                      <div key={p.id} className="flex justify-between text-xs">
+                        <span className="text-stone-500 capitalize">{p.payment_type.replace(/_/g, ' ')}</span>
+                        <span className="font-medium text-stone-700">₹{Number(p.amount).toLocaleString('en-IN')}</span>
+                      </div>
+                    ))}
                 </div>
               </div>
             )}
@@ -257,17 +284,25 @@ export default async function CustomerProjectPage({ params }: Props) {
             <p className="panel-title mb-3">Links</p>
             <div className="space-y-1.5">
               {[
-                { icon: <FileText size={13} />, label: 'View Quotation', href: booking.quotation_id ? `/homeowner/quotations/${booking.quotation_id}` : null },
+                {
+                  icon: <FileText size={13} />,
+                  label: 'View Quotation',
+                  href: booking.quotation_id ? `/homeowner/quotations/${booking.quotation_id}` : null,
+                },
                 { icon: <CreditCard size={13} />, label: 'Payment history', href: '/homeowner/payments' },
                 { icon: <ShieldCheck size={13} />, label: 'Warranty & Support', href: '/homeowner/warranty' },
                 { icon: <FileText size={13} />, label: 'Home maintenance', href: '/homeowner/maintenance' },
-              ].filter(l => l.href).map(({ icon, label, href }) => (
-                <Link key={label} href={href!}
-                  className="flex items-center gap-2.5 text-xs text-stone-600 hover:text-cobalt-600 transition-colors py-1"
-                >
-                  {icon} {label}
-                </Link>
-              ))}
+              ]
+                .filter((l) => l.href)
+                .map(({ icon, label, href }) => (
+                  <Link
+                    key={label}
+                    href={href!}
+                    className="flex items-center gap-2.5 text-xs text-stone-600 hover:text-cobalt-600 transition-colors py-1"
+                  >
+                    {icon} {label}
+                  </Link>
+                ))}
             </div>
           </div>
 

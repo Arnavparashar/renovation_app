@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminApi, requireAuthApi } from '@/lib/api-auth'
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const auth = await requireAdminApi()
   if (!auth.ok) return auth.response
@@ -17,10 +14,7 @@ export async function PATCH(
     if (key in body) updateData[key] = body[key]
   }
 
-  const { error } = await supabase
-    .from('renovation_requests')
-    .update(updateData)
-    .eq('id', id)
+  const { error } = await supabase.from('renovation_requests').update(updateData).eq('id', id)
 
   if (error) {
     console.error('[renovation-requests/update]', error.code, error.hint)
@@ -30,10 +24,7 @@ export async function PATCH(
   return NextResponse.json({ success: true })
 }
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const auth = await requireAuthApi()
   if (!auth.ok) return auth.response
@@ -41,10 +32,7 @@ export async function GET(
 
   const isAdmin = role === 'admin'
 
-  let query = supabase
-    .from('renovation_requests')
-    .select('*')
-    .eq('id', id)
+  let query = supabase.from('renovation_requests').select('*').eq('id', id)
 
   if (!isAdmin) {
     // Scope to the authenticated user's own submissions only.

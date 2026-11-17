@@ -31,27 +31,41 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { userId: adminId, admin } = auth
 
   const parsed = reviewApplicationSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 })
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 })
   const act = parsed.data
 
-  const { data: application } = await admin.from('contractor_applications').select('*').eq('id', params.id).maybeSingle()
+  const { data: application } = await admin
+    .from('contractor_applications')
+    .select('*')
+    .eq('id', params.id)
+    .maybeSingle()
   if (!application) return NextResponse.json({ error: 'Application not found' }, { status: 404 })
   if (application.status !== 'pending') {
     return NextResponse.json({ error: `This application is already ${application.status}.` }, { status: 409 })
   }
 
   if (act.action === 'reject') {
-    await admin.from('contractor_applications').update({
-      status: 'rejected', rejection_reason: act.rejectionReason,
-      reviewed_by: adminId, reviewed_at: new Date().toISOString(),
-    }).eq('id', application.id)
+    await admin
+      .from('contractor_applications')
+      .update({
+        status: 'rejected',
+        rejection_reason: act.rejectionReason,
+        reviewed_by: adminId,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq('id', application.id)
 
     await logAdmin(admin, adminId, {
-      action: 'contractor_application.reject', entity_type: 'contractor_application', entity_id: application.id,
-      summary: `Rejected application from ${application.full_name}`, details: { reason: act.rejectionReason },
+      action: 'contractor_application.reject',
+      entity_type: 'contractor_application',
+      entity_id: application.id,
+      summary: `Rejected application from ${application.full_name}`,
+      details: { reason: act.rejectionReason },
     })
 
-    if (application.email) void notifyApplicantRejected({ ...application, email: application.email }, act.rejectionReason)
+    if (application.email)
+      void notifyApplicantRejected({ ...application, email: application.email }, act.rejectionReason)
     return NextResponse.json({ ok: true, status: 'rejected' })
   }
 
@@ -61,7 +75,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   // supplied in the approval form; if there's genuinely neither, this can't proceed.
   const accountEmail = application.email ?? act.email
   if (!accountEmail) {
-    return NextResponse.json({ error: 'This application has no email on file — enter one to create the account.' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'This application has no email on file — enter one to create the account.' },
+      { status: 400 },
+    )
   }
 
   const { data: existingProfile } = application.email
@@ -94,33 +111,47 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: 'Account exists but the role could not be set. Try again.' }, { status: 500 })
   }
 
-  const { error: profileErr } = await admin.from('contractor_profiles').upsert({
-    user_id: userId,
-    specializations: application.specializations,
-    experience_years: application.experience_years,
-    bio: application.message,
-    city: application.city,
-    is_verified: true,
-    contractor_type: 'employed',
-  }, { onConflict: 'user_id' })
+  const { error: profileErr } = await admin.from('contractor_profiles').upsert(
+    {
+      user_id: userId,
+      specializations: application.specializations,
+      experience_years: application.experience_years,
+      bio: application.message,
+      city: application.city,
+      is_verified: true,
+      contractor_type: 'employed',
+    },
+    { onConflict: 'user_id' },
+  )
   if (profileErr) {
     console.error('[admin/contractor-applications] contractor_profiles upsert', profileErr.code, profileErr.hint)
     return NextResponse.json({ error: 'Role was set, but the contractor profile could not be saved.' }, { status: 500 })
   }
 
-  await admin.from('contractor_applications').update({
-    status: 'approved', admin_notes: act.adminNotes ?? null,
-    reviewed_by: adminId, reviewed_at: new Date().toISOString(), approved_user_id: userId,
-  }).eq('id', application.id)
+  await admin
+    .from('contractor_applications')
+    .update({
+      status: 'approved',
+      admin_notes: act.adminNotes ?? null,
+      reviewed_by: adminId,
+      reviewed_at: new Date().toISOString(),
+      approved_user_id: userId,
+    })
+    .eq('id', application.id)
 
   await logAdmin(admin, adminId, {
-    action: 'contractor_application.approve', entity_type: 'contractor_application', entity_id: application.id,
+    action: 'contractor_application.approve',
+    entity_type: 'contractor_application',
+    entity_id: application.id,
     summary: `Approved ${application.full_name} as a contractor${createdNewAccount ? ' (new account)' : ' (existing account promoted)'}`,
     details: { user_id: userId, created_new_account: createdNewAccount },
   })
 
   return NextResponse.json({
-    ok: true, status: 'approved', userId, createdNewAccount,
+    ok: true,
+    status: 'approved',
+    userId,
+    createdNewAccount,
     // accountEmail may differ from the application's own email field — it's whatever the
     // account was actually created with, including an admin-supplied override.
     accountEmail,

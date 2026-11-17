@@ -79,7 +79,7 @@ export default function HomeownerMilestonePayment({ bookingId, bookingType, mile
           .sort((a, b) => a.milestone_number - b.milestone_number)
           .map((m) => {
             const paid = payments.find(
-              (p) => p.payment_type === `milestone_${m.milestone_number}` && p.status === 'captured'
+              (p) => p.payment_type === `milestone_${m.milestone_number}` && p.status === 'captured',
             )
             const isPayable = m.status === 'completed' && !paid
 
@@ -97,7 +97,15 @@ export default function HomeownerMilestonePayment({ bookingId, bookingType, mile
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-bold text-ink-900">{formatCurrency(m.amount)}</span>
-                    <Badge className={paid ? 'bg-sage-100 text-sage-800' : isPayable ? 'bg-cobalt-100 text-cobalt-800' : 'bg-paper-100 text-stone-600'}>
+                    <Badge
+                      className={
+                        paid
+                          ? 'bg-sage-100 text-sage-800'
+                          : isPayable
+                            ? 'bg-cobalt-100 text-cobalt-800'
+                            : 'bg-paper-100 text-stone-600'
+                      }
+                    >
                       {paid ? '✓ Paid' : isPayable ? 'Pay Now' : m.status === 'pending' ? 'Pending' : m.status}
                     </Badge>
                   </div>

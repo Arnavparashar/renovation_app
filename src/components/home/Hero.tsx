@@ -53,7 +53,10 @@ export function Hero() {
               [ Delhi NCR · Architecture &amp; turnkey renovation ]
             </motion.p>
 
-            <h1 className="font-display font-bold leading-[0.98] tracking-[-0.03em] text-ink-900" style={{ fontSize: 'clamp(2.5rem, 5.6vw, 5rem)' }}>
+            <h1
+              className="font-display font-bold leading-[0.98] tracking-[-0.03em] text-ink-900"
+              style={{ fontSize: 'clamp(2.5rem, 5.6vw, 5rem)' }}
+            >
               <Line delay={0.2}>Renovation,</Line>
               <span className="block pb-[0.08em]">
                 <Line delay={0.3}>
@@ -73,8 +76,8 @@ export function Hero() {
             </h1>
 
             <motion.p {...fade(0.95)} className="mt-7 max-w-md text-lg leading-snug text-ink-900/70">
-              One team from first sketch to final snag. Measured drawings, itemised quotes, milestone
-              payments and a supervisor on your site every day.
+              One team from first sketch to final snag. Measured drawings, itemised quotes, milestone payments and a
+              supervisor on your site every day.
             </motion.p>
           </div>
 
@@ -139,7 +142,11 @@ export function Hero() {
           </div>
 
           <figcaption className="grid grid-cols-3 border-t-2 border-ink-900 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-900/70 sm:text-[0.6875rem]">
-            {[['Project', '3 BHK · Noida'], ['Scale', '1 : 50'], ['Status', 'Sample drawing']].map(([k, v], i) => (
+            {[
+              ['Project', '3 BHK · Noida'],
+              ['Scale', '1 : 50'],
+              ['Status', 'Sample drawing'],
+            ].map(([k, v], i) => (
               <div key={k} className={i < 2 ? 'border-r border-ink-900/30 px-3 py-2' : 'px-3 py-2'}>
                 <span className="block text-cobalt-500">{k}</span>
                 <span className="font-semibold text-ink-900">{v}</span>
@@ -151,7 +158,11 @@ export function Hero() {
 
       {/* structural grid markers */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[3.7rem] hidden lg:block">
-        {[['A', '3%'], ['B', '52%'], ['C', '97%']].map(([l, x]) => (
+        {[
+          ['A', '3%'],
+          ['B', '52%'],
+          ['C', '97%'],
+        ].map(([l, x]) => (
           <span
             key={l}
             className="absolute flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border border-ink-900/50 bg-paper-100 font-mono text-[0.6875rem] font-semibold text-ink-900/70"

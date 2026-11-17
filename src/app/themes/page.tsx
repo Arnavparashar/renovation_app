@@ -8,7 +8,11 @@ export const metadata: Metadata = {
   title: 'Interior design themes & inspiration — Delhi NCR',
   description: `Browse ${THEMES.length} curated interior design themes — Scandinavian, Japandi, contemporary Indian and more — with room-by-room galleries, colour palettes and indicative budgets.`,
   alternates: { canonical: '/themes' },
-  openGraph: { title: 'Interior design themes & inspiration', description: `${THEMES.length} curated design styles with room galleries, colour palettes and budgets.`, url: '/themes' },
+  openGraph: {
+    title: 'Interior design themes & inspiration',
+    description: `${THEMES.length} curated design styles with room galleries, colour palettes and budgets.`,
+    url: '/themes',
+  },
 }
 
 // The save counts come from the DB; without this the page would statically freeze them at build time

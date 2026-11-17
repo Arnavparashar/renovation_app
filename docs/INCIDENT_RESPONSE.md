@@ -2,7 +2,7 @@
 
 **Document version:** 1.0  
 **Last updated:** (fill in date when reviewed by business/legal)  
-**Owner:** HomeServe Data Fiduciary (Grievance Officer / Founder)  
+**Owner:** HomeServe Data Fiduciary (Grievance Officer / Founder)
 
 ---
 
@@ -14,29 +14,30 @@ This procedure applies to any event that may involve unauthorised access to, dis
 
 ## 2. Severity Classification
 
-| Severity | Description | Examples |
-|----------|-------------|---------|
-| **P0 — Critical** | Active breach, RCE, leaked service credentials, customer payment exposure | Service-role key leaked, database accessible from internet, RCE exploited |
-| **P1 — High** | Confirmed unauthorised data access, admin account compromised, mass data exposure | Admin account without MFA compromised, customer PII bulk-accessed |
-| **P2 — Medium** | Suspected breach, single-customer IDOR, credential rotation required | Single customer accessed another's data, API key discovered in logs |
-| **P3 — Low** | Security misconfiguration without confirmed exploitation | Public URL to a project photo, misconfigured CSP |
+| Severity          | Description                                                                       | Examples                                                                  |
+| ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **P0 — Critical** | Active breach, RCE, leaked service credentials, customer payment exposure         | Service-role key leaked, database accessible from internet, RCE exploited |
+| **P1 — High**     | Confirmed unauthorised data access, admin account compromised, mass data exposure | Admin account without MFA compromised, customer PII bulk-accessed         |
+| **P2 — Medium**   | Suspected breach, single-customer IDOR, credential rotation required              | Single customer accessed another's data, API key discovered in logs       |
+| **P3 — Low**      | Security misconfiguration without confirmed exploitation                          | Public URL to a project photo, misconfigured CSP                          |
 
 ---
 
 ## 3. Immediate Contacts (fill in before launch)
 
-| Role | Name | Contact |
-|------|------|---------|
-| Incident Owner (primary) | [Founder/Director name] | [Phone / Signal] |
-| Technical responder | [Developer name] | [Phone / Signal] |
-| Legal/compliance | [Lawyer name] | [Phone / Signal] |
-| Grievance Officer | [Name] | privacy@homeserve.in |
+| Role                     | Name                    | Contact              |
+| ------------------------ | ----------------------- | -------------------- |
+| Incident Owner (primary) | [Founder/Director name] | [Phone / Signal]     |
+| Technical responder      | [Developer name]        | [Phone / Signal]     |
+| Legal/compliance         | [Lawyer name]           | [Phone / Signal]     |
+| Grievance Officer        | [Name]                  | privacy@homeserve.in |
 
 ---
 
 ## 4. Phase 1 — Detection
 
 **Sources to monitor:**
+
 - Supabase Auth logs and anomaly alerts
 - Vercel function error logs
 - `admin_audit_log` table (admin actions)
@@ -46,6 +47,7 @@ This procedure applies to any event that may involve unauthorised access to, dis
 - Security researcher disclosure via privacy@homeserve.in
 
 **Upon suspicion:**
+
 1. Log the time of detection, who detected it, and what was observed.
 2. Do NOT attempt to silently fix it without escalating.
 3. Page the Incident Owner immediately.
@@ -72,10 +74,12 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 ## 7. Phase 4 — Containment
 
 ### For every incident:
+
 - [ ] Disable/block the attack vector (e.g. rate-limit IP, revoke credential, remove exposed file)
 - [ ] Preserve logs BEFORE rotating credentials or restarting services
 
 ### Supabase compromise / service-role key leaked:
+
 - [ ] Immediately rotate the service-role key in Supabase dashboard
 - [ ] Rotate `SUPABASE_SERVICE_ROLE_KEY` in Vercel environment
 - [ ] Redeploy Vercel functions to pick up the new key
@@ -83,22 +87,26 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 - [ ] Temporarily disable the project if active exploitation is confirmed (Supabase → Project Settings → Pause)
 
 ### Leaked Razorpay API key:
+
 - [ ] Immediately regenerate keys in Razorpay dashboard (Test → Live → Keys)
 - [ ] Update `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` in Vercel
 - [ ] Review Razorpay payment dashboard for unauthorised orders/refunds
 - [ ] Contact Razorpay support if any unauthorised transactions are found
 
 ### Leaked Resend API key:
+
 - [ ] Regenerate the key in Resend dashboard
 - [ ] Update `RESEND_API_KEY` in Vercel
 - [ ] Review Resend logs for unauthorised email sends
 
 ### Leaked Twilio credentials:
+
 - [ ] Rotate auth token in Twilio console
 - [ ] Update `TWILIO_AUTH_TOKEN` in Vercel
 - [ ] Review Twilio usage logs for unexpected SMS/WhatsApp messages
 
 ### Compromised admin account:
+
 - [ ] Revoke the admin's active Supabase session (Supabase → Authentication → Users → delete sessions)
 - [ ] Change the admin password
 - [ ] Verify the admin account's MFA TOTP factor is intact (or re-enroll)
@@ -106,23 +114,27 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 - [ ] Review Supabase Auth logs for all API calls made with this session
 
 ### Unauthorised customer data access (IDOR):
+
 - [ ] Identify the affected customers
 - [ ] Identify the attack vector and fix it
 - [ ] Check `admin_audit_log` and Supabase logs for the scope of access
 - [ ] Preserve logs before deployment
 
 ### Project-photo exposure (public URL discovered):
+
 - [ ] Identify which storage objects were exposed
 - [ ] If objects are in the `project-media` bucket, verify the bucket is private (it should be)
 - [ ] If objects are in `project_updates.photo_urls` (legacy plain-text URLs), audit and remove
 
 ### Vercel compromise:
+
 - [ ] Change Vercel account password and enable Vercel 2FA if not already enabled
 - [ ] Review Vercel deployment logs and environment variable access logs
 - [ ] Rotate ALL secrets in Vercel environment variables
 - [ ] Check git history for any accidental environment variable commits
 
 ### Database breach (direct Supabase DB access):
+
 - [ ] Rotate the Supabase database password (Settings → Database → Reset password)
 - [ ] Rotate all API keys that have DB access
 - [ ] Review pg_audit logs if enabled
@@ -133,6 +145,7 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 ## 8. Phase 5 — Evidence Preservation
 
 **PRESERVE before rotating, deleting or patching:**
+
 - Supabase Auth logs (export to file)
 - Vercel function logs (export to file)
 - `admin_audit_log` table snapshot
@@ -140,6 +153,7 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 - Any HTTP access logs from Vercel/Supabase
 
 **Do not:**
+
 - Delete attacker accounts before logging their user_id and activity
 - Wipe database tables before forensic review
 - Rotate credentials without documenting the old key's last access time
@@ -160,27 +174,27 @@ Assign a severity level (P0–P3) based on the classification table above. **P0 
 
 Answer these questions before moving to notification:
 
-| Question | Answer |
-|----------|--------|
-| How many customers are affected? | |
-| What categories of personal data? | |
-| Was payment data involved? | |
-| Were project photos accessed? | |
-| Was admin data (internal notes, all leads) accessed? | |
-| Is the breach still ongoing? | |
-| Has the vulnerability been fixed? | |
+| Question                                             | Answer |
+| ---------------------------------------------------- | ------ |
+| How many customers are affected?                     |        |
+| What categories of personal data?                    |        |
+| Was payment data involved?                           |        |
+| Were project photos accessed?                        |        |
+| Was admin data (internal notes, all leads) accessed? |        |
+| Is the breach still ongoing?                         |        |
+| Has the vulnerability been fixed?                    |        |
 
 ---
 
 ## 11. Phase 8 — Vendor Escalation
 
-| Vendor | When to escalate | How |
-|--------|-----------------|-----|
-| **Supabase** | DB breach, Auth compromise, storage policy failure | support@supabase.io / security@supabase.io |
-| **Razorpay** | Unauthorised payment orders, refund manipulation | support@razorpay.com / security@razorpay.com; also contact your Razorpay account manager |
-| **Resend** | Unauthorised email sends, account compromise | hello@resend.com |
-| **Twilio** | Unauthorised SMS/WhatsApp, account compromise | support@twilio.com / security@twilio.com |
-| **Vercel** | Account compromise, leaked env vars, deployment manipulation | support@vercel.com / security@vercel.com |
+| Vendor       | When to escalate                                             | How                                                                                      |
+| ------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| **Supabase** | DB breach, Auth compromise, storage policy failure           | support@supabase.io / security@supabase.io                                               |
+| **Razorpay** | Unauthorised payment orders, refund manipulation             | support@razorpay.com / security@razorpay.com; also contact your Razorpay account manager |
+| **Resend**   | Unauthorised email sends, account compromise                 | hello@resend.com                                                                         |
+| **Twilio**   | Unauthorised SMS/WhatsApp, account compromise                | support@twilio.com / security@twilio.com                                                 |
+| **Vercel**   | Account compromise, leaked env vars, deployment manipulation | support@vercel.com / security@vercel.com                                                 |
 
 ---
 
@@ -235,24 +249,28 @@ Within 7 days of resolution:
 ## 16. Scenario-Specific Quick References
 
 ### Supabase service-role key leaked
+
 **Impact:** Full database read/write, Auth admin, Storage access  
 **Rotate:** `SUPABASE_SERVICE_ROLE_KEY` in Supabase + Vercel  
 **Evidence:** Supabase API logs, admin_audit_log  
 **Legal:** Likely a notifiable breach if customer data was accessed
 
 ### Razorpay webhook secret leaked
+
 **Impact:** Attacker could send fake webhook events to capture/fake payments  
 **Rotate:** `RAZORPAY_WEBHOOK_SECRET` in Razorpay + Vercel  
 **Evidence:** Review all payments created/settled since the suspected leak date  
 **Action:** Verify all captured payments via Razorpay dashboard independently
 
 ### Compromised admin account (no MFA)
+
 **Impact:** Full admin access to all leads, projects, customers, payments  
 **Rotate:** Admin password, MFA factor re-enrollment  
 **Evidence:** admin_audit_log, Supabase Auth session logs  
 **Action:** Review every admin action during the compromised period
 
 ### IDOR (customer A accessed customer B's data)
+
 **Impact:** Depends on data type — quotation/project/payment data  
 **Fix:** Patch the API route; add server-side ownership check  
 **Evidence:** Supabase Realtime logs, server function logs  
@@ -262,19 +280,19 @@ Within 7 days of resolution:
 
 ## 17. Credentials to Rotate in an Incident
 
-| Credential | Location | How to rotate |
-|------------|----------|---------------|
-| `SUPABASE_SERVICE_ROLE_KEY` | Vercel env | Supabase → Settings → API → Service role → Reveal → Reset |
-| `SUPABASE_ANON_KEY` | Vercel env | Supabase → Settings → API → Anon key → Reset |
-| `RAZORPAY_KEY_SECRET` | Vercel env | Razorpay dashboard → Settings → API Keys → Regenerate |
-| `RAZORPAY_WEBHOOK_SECRET` | Vercel env | Razorpay → Webhooks → edit → Regenerate secret |
-| `RESEND_API_KEY` | Vercel env | Resend → API Keys → Create new → Delete old |
-| `TWILIO_AUTH_TOKEN` | Vercel env | Twilio → Account → Auth Tokens → Rotate |
-| `CRON_SECRET` | Vercel env | Generate new random string → update Vercel |
-| `AUTH_SECRET` | Vercel env | Generate new random string → update Vercel |
-| Admin password | Supabase Auth | Supabase → Authentication → Users → Update password |
-| Admin TOTP factor | Supabase Auth + Admin device | Supabase → Users → Delete factor → Re-enroll on /admin/mfa/setup |
+| Credential                  | Location                     | How to rotate                                                    |
+| --------------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel env                   | Supabase → Settings → API → Service role → Reveal → Reset        |
+| `SUPABASE_ANON_KEY`         | Vercel env                   | Supabase → Settings → API → Anon key → Reset                     |
+| `RAZORPAY_KEY_SECRET`       | Vercel env                   | Razorpay dashboard → Settings → API Keys → Regenerate            |
+| `RAZORPAY_WEBHOOK_SECRET`   | Vercel env                   | Razorpay → Webhooks → edit → Regenerate secret                   |
+| `RESEND_API_KEY`            | Vercel env                   | Resend → API Keys → Create new → Delete old                      |
+| `TWILIO_AUTH_TOKEN`         | Vercel env                   | Twilio → Account → Auth Tokens → Rotate                          |
+| `CRON_SECRET`               | Vercel env                   | Generate new random string → update Vercel                       |
+| `AUTH_SECRET`               | Vercel env                   | Generate new random string → update Vercel                       |
+| Admin password              | Supabase Auth                | Supabase → Authentication → Users → Update password              |
+| Admin TOTP factor           | Supabase Auth + Admin device | Supabase → Users → Delete factor → Re-enroll on /admin/mfa/setup |
 
 ---
 
-*This document must be reviewed and approved by HomeServe's Grievance Officer before going live. Legal notification timelines are marked throughout as requiring legal confirmation.*
+_This document must be reviewed and approved by HomeServe's Grievance Officer before going live. Legal notification timelines are marked throughout as requiring legal confirmation._

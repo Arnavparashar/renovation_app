@@ -8,7 +8,7 @@ interface ProjectUpdate {
   category: string
   title: string | null
   description: string | null
-  photo_urls: string[]   // legacy — older updates may still carry photos this way
+  photo_urls: string[] // legacy — older updates may still carry photos this way
   created_at: string
 }
 
@@ -20,8 +20,11 @@ interface ProjectPhoto {
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
-  before: 'Before', progress: 'Progress', milestone: 'Milestone',
-  completion: 'Completion', general: 'Update',
+  before: 'Before',
+  progress: 'Progress',
+  milestone: 'Milestone',
+  completion: 'Completion',
+  general: 'Update',
 }
 
 export default function ProjectUpdatesSection({ bookingId }: { bookingId: string }) {
@@ -31,16 +34,20 @@ export default function ProjectUpdatesSection({ bookingId }: { bookingId: string
 
   useEffect(() => {
     Promise.all([
-      fetch(`/api/project-updates?booking_id=${bookingId}`).then(r => r.ok ? r.json() : []),
+      fetch(`/api/project-updates?booking_id=${bookingId}`).then((r) => (r.ok ? r.json() : [])),
       // Signed URLs (1hr) for photos uploaded through the private project-media bucket —
       // photo_urls on the update itself only ever holds older, directly-pasted links.
-      fetch(`/api/project-photos?booking_id=${bookingId}`).then(r => r.ok ? r.json() : { photos: [] }),
+      fetch(`/api/project-photos?booking_id=${bookingId}`).then((r) => (r.ok ? r.json() : { photos: [] })),
     ])
-      .then(([u, p]) => { setUpdates(u); setPhotos(p.photos ?? []); setLoading(false) })
+      .then(([u, p]) => {
+        setUpdates(u)
+        setPhotos(p.photos ?? [])
+        setLoading(false)
+      })
       .catch(() => setLoading(false))
   }, [bookingId])
 
-  const photosFor = (updateId: string) => photos.filter(p => p.update_id === updateId && p.signed_url)
+  const photosFor = (updateId: string) => photos.filter((p) => p.update_id === updateId && p.signed_url)
 
   if (loading) {
     return (
@@ -69,7 +76,7 @@ export default function ProjectUpdatesSection({ bookingId }: { bookingId: string
     <div className="p-5 bg-white border border-ink-900/15 ">
       <h2 className="panel-title mb-4">Project Photos</h2>
       <div className="space-y-5">
-        {updates.map(u => {
+        {updates.map((u) => {
           const linked = photosFor(u.id)
           return (
             <div key={u.id}>
@@ -79,7 +86,11 @@ export default function ProjectUpdatesSection({ bookingId }: { bookingId: string
                 </span>
                 {u.title && <span className="text-xs text-stone-600 font-medium">{u.title}</span>}
                 <span className="ml-auto text-[11px] text-stone-400">
-                  {new Date(u.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {new Date(u.created_at).toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
                 </span>
               </div>
               {u.description && <p className="text-xs text-stone-500 mb-2">{u.description}</p>}
@@ -92,23 +103,29 @@ export default function ProjectUpdatesSection({ bookingId }: { bookingId: string
                       src={p.signed_url!}
                       alt="Project photo"
                       className="aspect-square object-cover border border-stone-100 w-full"
-                      onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+                      onError={(e) => {
+                        ;(e.target as HTMLImageElement).style.display = 'none'
+                      }}
                     />
                   ))}
                 </div>
-              ) : u.photo_urls.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {u.photo_urls.map((url, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={i}
-                      src={url}
-                      alt={`Photo ${i + 1}`}
-                      className="aspect-square object-cover border border-stone-100 w-full"
-                      onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
-                    />
-                  ))}
-                </div>
+              ) : (
+                u.photo_urls.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {u.photo_urls.map((url, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={i}
+                        src={url}
+                        alt={`Photo ${i + 1}`}
+                        className="aspect-square object-cover border border-stone-100 w-full"
+                        onError={(e) => {
+                          ;(e.target as HTMLImageElement).style.display = 'none'
+                        }}
+                      />
+                    ))}
+                  </div>
+                )
               )}
             </div>
           )

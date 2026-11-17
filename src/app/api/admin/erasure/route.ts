@@ -52,22 +52,28 @@ export async function POST(req: NextRequest) {
   // ── Approve ─────────────────────────────────────────────────────────────────
   if (act.action === 'approve') {
     if (!['pending', 'in_review'].includes(erasureReq.status)) {
-      return NextResponse.json({ error: `Cannot approve a request with status '${erasureReq.status}'` }, { status: 409 })
+      return NextResponse.json(
+        { error: `Cannot approve a request with status '${erasureReq.status}'` },
+        { status: 409 },
+      )
     }
-    await admin.from('erasure_requests').update({
-      status:       'approved',
-      admin_notes:  act.admin_notes ?? null,
-      reviewed_at:  new Date().toISOString(),
-      reviewed_by:  adminId,
-      approved_at:  new Date().toISOString(),
-      approved_by:  adminId,
-    }).eq('id', requestId)
+    await admin
+      .from('erasure_requests')
+      .update({
+        status: 'approved',
+        admin_notes: act.admin_notes ?? null,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: adminId,
+        approved_at: new Date().toISOString(),
+        approved_by: adminId,
+      })
+      .eq('id', requestId)
 
     await admin.from('erasure_audit_log').insert({
       request_id: requestId,
-      actor_id:   adminId,
-      action:     'approved',
-      details:    { admin_notes: act.admin_notes ?? null },
+      actor_id: adminId,
+      action: 'approved',
+      details: { admin_notes: act.admin_notes ?? null },
     })
 
     return NextResponse.json({ ok: true, status: 'approved' })
@@ -78,18 +84,21 @@ export async function POST(req: NextRequest) {
     if (!['pending', 'in_review'].includes(erasureReq.status)) {
       return NextResponse.json({ error: `Cannot reject a request with status '${erasureReq.status}'` }, { status: 409 })
     }
-    await admin.from('erasure_requests').update({
-      status:           'rejected',
-      rejection_reason: act.rejection_reason,
-      reviewed_at:      new Date().toISOString(),
-      reviewed_by:      adminId,
-    }).eq('id', requestId)
+    await admin
+      .from('erasure_requests')
+      .update({
+        status: 'rejected',
+        rejection_reason: act.rejection_reason,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: adminId,
+      })
+      .eq('id', requestId)
 
     await admin.from('erasure_audit_log').insert({
       request_id: requestId,
-      actor_id:   adminId,
-      action:     'rejected',
-      details:    { reason: act.rejection_reason },
+      actor_id: adminId,
+      action: 'rejected',
+      details: { reason: act.rejection_reason },
     })
 
     return NextResponse.json({ ok: true, status: 'rejected' })
@@ -98,7 +107,10 @@ export async function POST(req: NextRequest) {
   // ── Execute ──────────────────────────────────────────────────────────────────
   if (act.action === 'execute') {
     if (erasureReq.status !== 'approved') {
-      return NextResponse.json({ error: `Cannot execute a request with status '${erasureReq.status}'. Approve it first.` }, { status: 409 })
+      return NextResponse.json(
+        { error: `Cannot execute a request with status '${erasureReq.status}'. Approve it first.` },
+        { status: 409 },
+      )
     }
 
     const userId = erasureReq.user_id
@@ -107,7 +119,7 @@ export async function POST(req: NextRequest) {
       // 1. Run the SQL erasure function (anonymise/delete personal data in DB)
       const { data: summary, error: fnErr } = await admin.rpc('execute_erasure', {
         p_request_id: requestId,
-        p_actor:      adminId,
+        p_actor: adminId,
       })
 
       if (fnErr) {
@@ -116,9 +128,7 @@ export async function POST(req: NextRequest) {
       }
 
       // 2. Delete storage objects: avatars/{userId}/…
-      const { data: avatarObjects } = await admin.storage
-        .from('avatars')
-        .list(userId)
+      const { data: avatarObjects } = await admin.storage.from('avatars').list(userId)
       if (avatarObjects?.length) {
         const paths = avatarObjects.map((o) => `${userId}/${o.name}`)
         await admin.storage.from('avatars').remove(paths)
@@ -126,15 +136,10 @@ export async function POST(req: NextRequest) {
 
       // 3. Delete project-media objects for all bookings of this user
       //    (maintenance-media is deleted via CASCADE on maintenance_request_media)
-      const { data: bookings } = await admin
-        .from('bookings')
-        .select('id')
-        .eq('homeowner_id', userId)
+      const { data: bookings } = await admin.from('bookings').select('id').eq('homeowner_id', userId)
       if (bookings?.length) {
         for (const booking of bookings) {
-          const { data: mediaObjects } = await admin.storage
-            .from('project-media')
-            .list(booking.id)
+          const { data: mediaObjects } = await admin.storage.from('project-media').list(booking.id)
           if (mediaObjects?.length) {
             const paths = mediaObjects.map((o) => `${booking.id}/${o.name}`)
             await admin.storage.from('project-media').remove(paths)
@@ -143,15 +148,10 @@ export async function POST(req: NextRequest) {
       }
 
       // 4. Delete maintenance-media for this user's requests
-      const { data: mReqs } = await admin
-        .from('maintenance_requests')
-        .select('id')
-        .eq('user_id', userId)
+      const { data: mReqs } = await admin.from('maintenance_requests').select('id').eq('user_id', userId)
       if (mReqs?.length) {
         for (const r of mReqs) {
-          const { data: mediaObjects } = await admin.storage
-            .from('maintenance-media')
-            .list(r.id)
+          const { data: mediaObjects } = await admin.storage.from('maintenance-media').list(r.id)
           if (mediaObjects?.length) {
             const paths = mediaObjects.map((o) => `${r.id}/${o.name}`)
             await admin.storage.from('maintenance-media').remove(paths)
@@ -164,13 +164,12 @@ export async function POST(req: NextRequest) {
 
       await admin.from('erasure_audit_log').insert({
         request_id: requestId,
-        actor_id:   adminId,
-        action:     'auth_user_deleted',
-        details:    { user_id: userId },
+        actor_id: adminId,
+        action: 'auth_user_deleted',
+        details: { user_id: userId },
       })
 
       return NextResponse.json({ ok: true, status: 'completed', summary })
-
     } catch (err) {
       console.error('[admin/erasure] execute', err instanceof Error ? err.message : 'unknown')
       return NextResponse.json({ error: 'Erasure execution failed. Check server logs.' }, { status: 500 })
@@ -192,7 +191,9 @@ export async function GET(req: NextRequest) {
 
   let query = admin
     .from('erasure_requests')
-    .select('id, request_number, user_id, email_at_request, name_at_request, status, created_at, completed_at, customer_notes, admin_notes')
+    .select(
+      'id, request_number, user_id, email_at_request, name_at_request, status, created_at, completed_at, customer_notes, admin_notes',
+    )
     .order('created_at', { ascending: false })
     .limit(100)
 

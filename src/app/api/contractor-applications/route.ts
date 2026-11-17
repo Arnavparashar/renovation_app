@@ -14,17 +14,29 @@ import type { ContractorApplication } from '@/lib/contractor-applications/types'
 export async function POST(req: NextRequest) {
   const parsed = createApplicationSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request', issues: parsed.error.issues }, { status: 400 })
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? 'Invalid request', issues: parsed.error.issues },
+      { status: 400 },
+    )
   }
   if (parsed.data.honeypot) return NextResponse.json({ ok: true }) // silently pretend to succeed
 
   const { fullName, email, phone, city, experienceYears, specializations, message } = parsed.data
   const admin = createAdminClient()
 
-  const { data: app, error } = await admin.from('contractor_applications').insert({
-    full_name: fullName, email: email ?? null, phone, city: city ?? null,
-    experience_years: experienceYears, specializations, message: message ?? null,
-  }).select('*').single()
+  const { data: app, error } = await admin
+    .from('contractor_applications')
+    .insert({
+      full_name: fullName,
+      email: email ?? null,
+      phone,
+      city: city ?? null,
+      experience_years: experienceYears,
+      specializations,
+      message: message ?? null,
+    })
+    .select('*')
+    .single()
 
   if (error || !app) {
     console.error('[contractor-applications] insert', error?.code, error?.hint)

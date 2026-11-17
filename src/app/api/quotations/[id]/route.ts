@@ -10,34 +10,27 @@ const patchSchema = z.object({
 
 async function getSupabase() {
   const cookieStore = cookies()
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() { return cookieStore.getAll() },
-        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
-          cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
-        },
+  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+        cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
       },
     },
-  )
+  })
 }
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { data, error } = await supabase
-    .from('quotations')
-    .select('*')
-    .eq('id', id)
-    .single()
+  const { data, error } = await supabase.from('quotations').select('*').eq('id', id).single()
 
   if (error || !data) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -46,7 +39,11 @@ export async function GET(
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   const isAdmin = profile?.role === 'admin'
   if (!isAdmin) {
-    const { data: lead } = await supabase.from('renovation_requests').select('user_id').eq('id', data.request_id).maybeSingle()
+    const { data: lead } = await supabase
+      .from('renovation_requests')
+      .select('user_id')
+      .eq('id', data.request_id)
+      .maybeSingle()
     if (lead?.user_id !== user.id) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
@@ -58,17 +55,17 @@ export async function GET(
   return NextResponse.json({ quotation: data })
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await getSupabase()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const parsed = patchSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 })
+  if (!parsed.success)
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 })
   const body = parsed.data
 
   // Customers can only accept or reject — and only their own quotation.
@@ -94,12 +91,7 @@ export async function PATCH(
   }
   if (body.status === 'sent') updateData.sent_at = new Date().toISOString()
 
-  const { data, error } = await supabase
-    .from('quotations')
-    .update(updateData)
-    .eq('id', id)
-    .select()
-    .single()
+  const { data, error } = await supabase.from('quotations').update(updateData).eq('id', id).select().single()
 
   if (error) {
     console.error('[quotations/update]', error.code, error.hint)
@@ -108,7 +100,10 @@ export async function PATCH(
 
   // If accepted — update lead status to won
   if (body.status === 'accepted' && data.request_id) {
-    await supabase.from('renovation_requests').update({ status: 'won', won_at: new Date().toISOString() }).eq('id', data.request_id)
+    await supabase
+      .from('renovation_requests')
+      .update({ status: 'won', won_at: new Date().toISOString() })
+      .eq('id', data.request_id)
   }
 
   return NextResponse.json({ quotation: data })

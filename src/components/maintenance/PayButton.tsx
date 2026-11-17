@@ -40,8 +40,14 @@ export function PayButton({
         body: JSON.stringify(createBody ?? {}),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) { setError(data.error ?? 'Could not start the payment'); return }
-      if (typeof window === 'undefined' || !window.Razorpay) { setError('The payment window could not load. Please refresh and try again.'); return }
+      if (!res.ok) {
+        setError(data.error ?? 'Could not start the payment')
+        return
+      }
+      if (typeof window === 'undefined' || !window.Razorpay) {
+        setError('The payment window could not load. Please refresh and try again.')
+        return
+      }
 
       const rzp = new window.Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
@@ -58,7 +64,10 @@ export function PayButton({
           })
           const out = await v.json().catch(() => ({}))
           if (out.success) router.refresh()
-          else setError('We could not confirm the payment yet. If money was deducted it will be reflected shortly; please contact HomeServe if it is not.')
+          else
+            setError(
+              'We could not confirm the payment yet. If money was deducted it will be reflected shortly; please contact HomeServe if it is not.',
+            )
         },
         theme: { color: '#111111' },
         modal: { ondismiss: () => setBusy(false) },
@@ -74,8 +83,14 @@ export function PayButton({
   return (
     <div className={fullWidth ? 'w-full' : undefined}>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <Button onClick={pay} loading={busy} variant={variant} size={size} fullWidth={fullWidth}>{label}</Button>
-      {error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}
+      <Button onClick={pay} loading={busy} variant={variant} size={size} fullWidth={fullWidth}>
+        {label}
+      </Button>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-rose-700">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

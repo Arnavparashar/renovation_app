@@ -10,9 +10,9 @@ function getRazorpayClient() {
 }
 
 export interface CreateOrderParams {
-  amount: number            // in INR (we convert to paise)
+  amount: number // in INR (we convert to paise)
   currency?: string
-  receipt: string           // booking_id or "booking_id:milestone_number"
+  receipt: string // booking_id or "booking_id:milestone_number"
   notes?: Record<string, string>
 }
 
@@ -49,10 +49,7 @@ export function verifyRazorpaySignature(params: {
  * Verify Razorpay webhook signature
  */
 export function verifyWebhookSignature(body: string, signature: string): boolean {
-  const expectedSignature = crypto
-    .createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET!)
-    .update(body)
-    .digest('hex')
+  const expectedSignature = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET!).update(body).digest('hex')
 
   return expectedSignature === signature
 }
@@ -62,8 +59,8 @@ export function verifyWebhookSignature(body: string, signature: string): boolean
  * Returns: { milestone1: number, milestone2: number, milestone3: number }
  */
 export function calculateMilestoneAmounts(totalAmount: number) {
-  const m1 = Math.round(totalAmount * 0.20 * 100) / 100
-  const m2 = Math.round(totalAmount * 0.40 * 100) / 100
+  const m1 = Math.round(totalAmount * 0.2 * 100) / 100
+  const m2 = Math.round(totalAmount * 0.4 * 100) / 100
   const m3 = Math.round((totalAmount - m1 - m2) * 100) / 100 // remainder to avoid rounding issues
   return { milestone1: m1, milestone2: m2, milestone3: m3 }
 }

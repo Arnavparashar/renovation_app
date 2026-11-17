@@ -4,8 +4,19 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { noIndex } from '@/lib/seo'
 import {
-  LayoutDashboard, CalendarDays, CreditCard, Bell,
-  User, Wrench, Star, ClipboardList, ShieldCheck, Hammer, BadgeCheck, History, LifeBuoy,
+  LayoutDashboard,
+  CalendarDays,
+  CreditCard,
+  Bell,
+  User,
+  Wrench,
+  Star,
+  ClipboardList,
+  ShieldCheck,
+  Hammer,
+  BadgeCheck,
+  History,
+  LifeBuoy,
 } from 'lucide-react'
 import { AppSidebar, AppTopBar } from '@/components/shared/Navigation'
 import { PageEnter } from '@/components/motion/PageEnter'
@@ -19,12 +30,18 @@ async function getUser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
-        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) { cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) },
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+          cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        },
       },
     },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login?redirect=/homeowner/dashboard')
   const { data: profile } = await supabase
     .from('user_profiles')
@@ -43,19 +60,19 @@ async function getUser() {
 }
 
 const NAV = [
-  { label: 'Dashboard',     href: '/homeowner/dashboard',     icon: <LayoutDashboard size={17} /> },
-  { label: 'My Requests',   href: '/homeowner/requests',      icon: <ClipboardList size={17} /> },
-  { label: 'My Projects',   href: '/homeowner/projects',      icon: <CalendarDays size={17} /> },
-  { label: 'Services',      href: '/services',                icon: <Wrench size={17} /> },
-  { label: 'Payments',      href: '/homeowner/payments',      icon: <CreditCard size={17} /> },
-  { label: 'Warranty',      href: '/homeowner/warranty',      icon: <ShieldCheck size={17} /> },
-  { label: 'Maintenance',   href: '/homeowner/maintenance',   icon: <Hammer size={17} /> },
-  { label: 'Membership',    href: '/homeowner/membership',    icon: <BadgeCheck size={17} /> },
-  { label: 'History',       href: '/homeowner/history',       icon: <History size={17} /> },
+  { label: 'Dashboard', href: '/homeowner/dashboard', icon: <LayoutDashboard size={17} /> },
+  { label: 'My Requests', href: '/homeowner/requests', icon: <ClipboardList size={17} /> },
+  { label: 'My Projects', href: '/homeowner/projects', icon: <CalendarDays size={17} /> },
+  { label: 'Services', href: '/services', icon: <Wrench size={17} /> },
+  { label: 'Payments', href: '/homeowner/payments', icon: <CreditCard size={17} /> },
+  { label: 'Warranty', href: '/homeowner/warranty', icon: <ShieldCheck size={17} /> },
+  { label: 'Maintenance', href: '/homeowner/maintenance', icon: <Hammer size={17} /> },
+  { label: 'Membership', href: '/homeowner/membership', icon: <BadgeCheck size={17} /> },
+  { label: 'History', href: '/homeowner/history', icon: <History size={17} /> },
   { label: 'Notifications', href: '/homeowner/notifications', icon: <Bell size={17} /> },
-  { label: 'Reviews',       href: '/homeowner/reviews',       icon: <Star size={17} /> },
-  { label: 'Profile',       href: '/homeowner/profile',       icon: <User size={17} /> },
-  { label: 'Support',       href: '/homeowner/support',       icon: <LifeBuoy size={17} /> },
+  { label: 'Reviews', href: '/homeowner/reviews', icon: <Star size={17} /> },
+  { label: 'Profile', href: '/homeowner/profile', icon: <User size={17} /> },
+  { label: 'Support', href: '/homeowner/support', icon: <LifeBuoy size={17} /> },
 ]
 
 export const metadata: Metadata = noIndex

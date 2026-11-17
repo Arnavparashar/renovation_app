@@ -6,10 +6,24 @@ import { PrivacyNotice } from '@/components/privacy/PrivacyNotice'
 import { SizeInput } from '@/components/size/SizeInput'
 import { DEFAULT_SIZE, computeSize, formatBoth, sizePayload, type SizeValue } from '@/lib/size'
 import {
-  ArrowRight, ArrowLeft, CheckCircle, Home,
-  MapPin, Calendar, Upload, User, Phone, Mail,
-  Wrench, Paintbrush, Layers, Droplets, Zap, TreePine,
-  Clock, DollarSign,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle,
+  Home,
+  MapPin,
+  Calendar,
+  Upload,
+  User,
+  Phone,
+  Mail,
+  Wrench,
+  Paintbrush,
+  Layers,
+  Droplets,
+  Zap,
+  TreePine,
+  Clock,
+  DollarSign,
 } from 'lucide-react'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -54,50 +68,45 @@ const LOCALITY_HINTS: Record<string, string> = {
 const PROPERTY_TYPES = ['1BHK', '2BHK', '3BHK', '4BHK', 'Villa', 'Independent House', 'Other']
 
 const SCOPE_OPTIONS = [
-  { id: 'full_home',    icon: Home,       label: 'Full Home Renovation' },
-  { id: 'kitchen',      icon: Layers,     label: 'Kitchen' },
-  { id: 'bathroom',     icon: Droplets,   label: 'Bathroom' },
-  { id: 'living_room',  icon: Wrench,     label: 'Living Room' },
-  { id: 'bedroom',      icon: Home,       label: 'Bedroom' },
-  { id: 'painting',     icon: Paintbrush, label: 'Painting' },
-  { id: 'flooring',     icon: Layers,     label: 'Flooring' },
-  { id: 'false_ceiling',icon: TreePine,   label: 'False Ceiling' },
-  { id: 'electrical',   icon: Zap,        label: 'Electrical' },
-  { id: 'plumbing',     icon: Droplets,   label: 'Plumbing' },
-  { id: 'carpentry',    icon: Wrench,     label: 'Carpentry & Wardrobes' },
-  { id: 'civil_work',   icon: Paintbrush, label: 'Civil & Masonry' },
-  { id: 'other',        icon: Wrench,     label: 'Other' },
+  { id: 'full_home', icon: Home, label: 'Full Home Renovation' },
+  { id: 'kitchen', icon: Layers, label: 'Kitchen' },
+  { id: 'bathroom', icon: Droplets, label: 'Bathroom' },
+  { id: 'living_room', icon: Wrench, label: 'Living Room' },
+  { id: 'bedroom', icon: Home, label: 'Bedroom' },
+  { id: 'painting', icon: Paintbrush, label: 'Painting' },
+  { id: 'flooring', icon: Layers, label: 'Flooring' },
+  { id: 'false_ceiling', icon: TreePine, label: 'False Ceiling' },
+  { id: 'electrical', icon: Zap, label: 'Electrical' },
+  { id: 'plumbing', icon: Droplets, label: 'Plumbing' },
+  { id: 'carpentry', icon: Wrench, label: 'Carpentry & Wardrobes' },
+  { id: 'civil_work', icon: Paintbrush, label: 'Civil & Masonry' },
+  { id: 'other', icon: Wrench, label: 'Other' },
 ]
 
 const BUDGET_OPTIONS = [
-  { id: 'under_5L',   label: 'Under ₹5 lakh' },
-  { id: '5_10L',      label: '₹5–10 lakh' },
-  { id: '10_20L',     label: '₹10–20 lakh' },
-  { id: '20_30L',     label: '₹20–30 lakh' },
-  { id: '30L_plus',   label: '₹30 lakh+' },
-  { id: 'not_sure',   label: 'Not sure yet' },
+  { id: 'under_5L', label: 'Under ₹5 lakh' },
+  { id: '5_10L', label: '₹5–10 lakh' },
+  { id: '10_20L', label: '₹10–20 lakh' },
+  { id: '20_30L', label: '₹20–30 lakh' },
+  { id: '30L_plus', label: '₹30 lakh+' },
+  { id: 'not_sure', label: 'Not sure yet' },
 ]
 
 const TIMELINE_OPTIONS = [
-  { id: 'immediately',     label: 'Immediately' },
-  { id: 'within_1_month',  label: 'Within 1 month' },
-  { id: '1_3_months',      label: '1–3 months' },
-  { id: '3_6_months',      label: '3–6 months' },
-  { id: 'just_exploring',  label: 'Just exploring' },
+  { id: 'immediately', label: 'Immediately' },
+  { id: 'within_1_month', label: 'Within 1 month' },
+  { id: '1_3_months', label: '1–3 months' },
+  { id: '3_6_months', label: '3–6 months' },
+  { id: 'just_exploring', label: 'Just exploring' },
 ]
 
-const CONTACT_TIMES = [
-  'Morning (9am–12pm)',
-  'Afternoon (12pm–5pm)',
-  'Evening (5pm–8pm)',
-  'Any time',
-]
+const CONTACT_TIMES = ['Morning (9am–12pm)', 'Afternoon (12pm–5pm)', 'Evening (5pm–8pm)', 'Any time']
 
 const STEPS = [
   { label: 'Property', icon: Home },
-  { label: 'Scope',    icon: Wrench },
-  { label: 'Budget',   icon: DollarSign },
-  { label: 'Contact',  icon: User },
+  { label: 'Scope', icon: Wrench },
+  { label: 'Budget', icon: DollarSign },
+  { label: 'Contact', icon: User },
 ]
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -108,7 +117,13 @@ interface Props {
   initial?: { size?: SizeValue | null; scope?: string[]; estimateLow?: number; estimateHigh?: number }
 }
 
-const BHK_TO_PROPERTY: Record<string, string> = { '1BHK': '1BHK', '2BHK': '2BHK', '3BHK': '3BHK', '4BHK': '4BHK', Villa: 'Villa' }
+const BHK_TO_PROPERTY: Record<string, string> = {
+  '1BHK': '1BHK',
+  '2BHK': '2BHK',
+  '3BHK': '3BHK',
+  '4BHK': '4BHK',
+  Villa: 'Villa',
+}
 
 export default function RenovationRequestForm({ defaultTheme, initial }: Props) {
   const [step, setStep] = useState(0)
@@ -124,7 +139,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
   const [form, setForm] = useState<FormData>({
     city: '',
     locality: '',
-    propertyType: initial?.size?.mode === 'bhk_preset' ? BHK_TO_PROPERTY[initial.size.bhk] ?? '' : '',
+    propertyType: initial?.size?.mode === 'bhk_preset' ? (BHK_TO_PROPERTY[initial.size.bhk] ?? '') : '',
     bhk: '',
     approximateArea: '',
     isNewProperty: false,
@@ -144,9 +159,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
     setForm((prev) => ({ ...prev, [key]: value }))
 
   const toggleScope = (id: string) => {
-    set('scope', form.scope.includes(id)
-      ? form.scope.filter((s) => s !== id)
-      : [...form.scope, id])
+    set('scope', form.scope.includes(id) ? form.scope.filter((s) => s !== id) : [...form.scope, id])
   }
 
   // Step validation
@@ -191,9 +204,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
           <div className="inline-flex items-center justify-center h-16 w-16 rounded-soft bg-sage-100 mb-6">
             <CheckCircle size={28} className="text-sage-700" />
           </div>
-          <h1 className="page-title">
-            Request submitted!
-          </h1>
+          <h1 className="page-title">Request submitted!</h1>
           <p className="text-stone-500 leading-relaxed mb-8">
             Thank you, {form.fullName.split(' ')[0]}. Our team will review your renovation requirements and call you on{' '}
             <strong className="text-stone-800">{form.mobile}</strong> to schedule a consultation and site visit.
@@ -214,7 +225,10 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
               </div>
             ))}
           </div>
-          <Link href="/" className="coarse:min-h-11 inline-flex items-center gap-2 text-sm text-cobalt-600 hover:text-cobalt-700 font-medium">
+          <Link
+            href="/"
+            className="coarse:min-h-11 inline-flex items-center gap-2 text-sm text-cobalt-600 hover:text-cobalt-700 font-medium"
+          >
             <ArrowLeft size={14} /> Back to homepage
           </Link>
         </div>
@@ -225,15 +239,12 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
   return (
     <div className="min-h-screen bg-stone-50 pt-20">
       <div className="container-site py-12 max-w-2xl">
-
         {/* Header */}
         <div className="mb-8">
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 mb-4">
             <ArrowLeft size={14} /> Back
           </Link>
-          <h1 className="page-title">
-            Start Your Renovation
-          </h1>
+          <h1 className="page-title">Start Your Renovation</h1>
           <p className="text-stone-500">
             Tell us about your project. Our team will contact you to schedule a consultation and site visit.
           </p>
@@ -244,11 +255,15 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
           {STEPS.map((s, i) => (
             <div key={s.label} className="flex items-center gap-2 flex-1">
               <div className={`flex items-center gap-1.5 ${i <= step ? 'text-cobalt-600' : 'text-stone-400'}`}>
-                <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                  i < step  ? 'bg-cobalt-500 text-white' :
-                  i === step ? 'bg-cobalt-100 text-cobalt-600 ring-2 ring-cobalt-300' :
-                  'bg-stone-150 text-stone-400'
-                }`}>
+                <div
+                  className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                    i < step
+                      ? 'bg-cobalt-500 text-white'
+                      : i === step
+                        ? 'bg-cobalt-100 text-cobalt-600 ring-2 ring-cobalt-300'
+                        : 'bg-stone-150 text-stone-400'
+                  }`}
+                >
                   {i < step ? <CheckCircle size={14} /> : i + 1}
                 </div>
                 <span className="text-xs font-medium hidden sm:block">{s.label}</span>
@@ -262,7 +277,6 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
 
         {/* Card */}
         <div className="bg-white border border-ink-900/15 p-7">
-
           {/* ── Step 0: Property ── */}
           {step === 0 && (
             <div className="space-y-5">
@@ -275,20 +289,25 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {NCR_CITIES.map((c) => (
-                    <button key={c} onClick={() => set('city', c)}
+                    <button
+                      key={c}
+                      onClick={() => set('city', c)}
                       className={`py-2.5 px-3 text-sm font-medium border transition-all ${
-                        form.city === c ? 'bg-cobalt-500 text-white border-cobalt-500' : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
+                        form.city === c
+                          ? 'bg-cobalt-500 text-white border-cobalt-500'
+                          : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
                       }`}
-                    >{c}</button>
+                    >
+                      {c}
+                    </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                  Locality / Sector / Area *
-                </label>
-                <input aria-label="Locality / Sector / Area"
+                <label className="block text-sm font-semibold text-stone-700 mb-1.5">Locality / Sector / Area *</label>
+                <input
+                  aria-label="Locality / Sector / Area"
                   type="text"
                   value={form.locality}
                   onChange={(e) => set('locality', e.target.value)}
@@ -301,18 +320,30 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                 <label className="block text-sm font-semibold text-stone-700 mb-2">Property type *</label>
                 <div className="grid grid-cols-2 min-[520px]:grid-cols-4 gap-2">
                   {PROPERTY_TYPES.map((t) => (
-                    <button key={t} onClick={() => set('propertyType', t)}
+                    <button
+                      key={t}
+                      onClick={() => set('propertyType', t)}
                       className={`py-2 px-2 coarse:min-h-11 text-xs font-medium border text-center transition-all ${
-                        form.propertyType === t ? 'bg-cobalt-500 text-white border-cobalt-500' : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
+                        form.propertyType === t
+                          ? 'bg-cobalt-500 text-white border-cobalt-500'
+                          : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
                       }`}
-                    >{t}</button>
+                    >
+                      {t}
+                    </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1">Property size <span className="font-normal text-stone-400">— optional, helps us prepare a better quote</span></label>
-                <p className="text-xs text-stone-400 mb-2">Pick a flat type, type the total area, or enter each room&apos;s length × width. Approximate is fine — we measure on the site visit.</p>
+                <label className="block text-sm font-semibold text-stone-700 mb-1">
+                  Property size{' '}
+                  <span className="font-normal text-stone-400">— optional, helps us prepare a better quote</span>
+                </label>
+                <p className="text-xs text-stone-400 mb-2">
+                  Pick a flat type, type the total area, or enter each room&apos;s length × width. Approximate is fine —
+                  we measure on the site visit.
+                </p>
                 <SizeInput
                   value={size}
                   onChange={(v) => {
@@ -341,17 +372,25 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
               <p className="text-sm text-stone-500">Select all that apply</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {SCOPE_OPTIONS.map(({ id, icon: Icon, label }) => (
-                  <button key={id} onClick={() => toggleScope(id)}
+                  <button
+                    key={id}
+                    onClick={() => toggleScope(id)}
                     className={`flex items-center gap-2.5 p-3 border text-left transition-all ${
-                      form.scope.includes(id) ? 'border-cobalt-400 bg-cobalt-50' : 'border-stone-200 bg-white hover:border-cobalt-200'
+                      form.scope.includes(id)
+                        ? 'border-cobalt-400 bg-cobalt-50'
+                        : 'border-stone-200 bg-white hover:border-cobalt-200'
                     }`}
                   >
-                    <div className={`h-7 w-7 flex items-center justify-center shrink-0 ${
-                      form.scope.includes(id) ? 'bg-cobalt-500 text-white' : 'bg-stone-100 text-stone-500'
-                    }`}>
+                    <div
+                      className={`h-7 w-7 flex items-center justify-center shrink-0 ${
+                        form.scope.includes(id) ? 'bg-cobalt-500 text-white' : 'bg-stone-100 text-stone-500'
+                      }`}
+                    >
                       <Icon size={14} />
                     </div>
-                    <span className={`text-xs font-medium ${form.scope.includes(id) ? 'text-cobalt-700' : 'text-stone-700'}`}>
+                    <span
+                      className={`text-xs font-medium ${form.scope.includes(id) ? 'text-cobalt-700' : 'text-stone-700'}`}
+                    >
                       {label}
                     </span>
                   </button>
@@ -360,7 +399,8 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
               {form.scope.includes('other') && (
                 <div>
                   <label className="block text-sm font-semibold text-stone-700 mb-1.5">Please describe</label>
-                  <textarea aria-label="Please describe"
+                  <textarea
+                    aria-label="Please describe"
                     value={form.scopeOther}
                     onChange={(e) => set('scopeOther', e.target.value)}
                     rows={2}
@@ -371,7 +411,8 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
               )}
               <div>
                 <label className="block text-sm font-semibold text-stone-700 mb-1.5">Additional notes (optional)</label>
-                <textarea aria-label="Additional notes (optional)"
+                <textarea
+                  aria-label="Additional notes (optional)"
                   value={form.notes}
                   onChange={(e) => set('notes', e.target.value)}
                   rows={3}
@@ -395,11 +436,17 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {BUDGET_OPTIONS.map((b) => (
-                    <button key={b.id} onClick={() => set('budget', form.budget === b.id ? '' : b.id)}
+                    <button
+                      key={b.id}
+                      onClick={() => set('budget', form.budget === b.id ? '' : b.id)}
                       className={`py-2.5 px-3 text-sm font-medium border text-center transition-all ${
-                        form.budget === b.id ? 'bg-cobalt-500 text-white border-cobalt-500' : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
+                        form.budget === b.id
+                          ? 'bg-cobalt-500 text-white border-cobalt-500'
+                          : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
                       }`}
-                    >{b.label}</button>
+                    >
+                      {b.label}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -411,11 +458,17 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {TIMELINE_OPTIONS.map((t) => (
-                    <button key={t.id} onClick={() => set('timeline', form.timeline === t.id ? '' : t.id)}
+                    <button
+                      key={t.id}
+                      onClick={() => set('timeline', form.timeline === t.id ? '' : t.id)}
                       className={`py-2.5 px-3 text-sm font-medium border text-left transition-all ${
-                        form.timeline === t.id ? 'bg-cobalt-500 text-white border-cobalt-500' : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
+                        form.timeline === t.id
+                          ? 'bg-cobalt-500 text-white border-cobalt-500'
+                          : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
                       }`}
-                    >{t.label}</button>
+                    >
+                      {t.label}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -464,7 +517,9 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                   placeholder="10-digit mobile number"
                   className="field w-full"
                 />
-                <p className="text-xs text-stone-400 mt-1">Our team will call you on this number to confirm the site visit.</p>
+                <p className="text-xs text-stone-400 mt-1">
+                  Our team will call you on this number to confirm the site visit.
+                </p>
               </div>
 
               <div>
@@ -486,45 +541,62 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {CONTACT_TIMES.map((t) => (
-                    <button key={t} onClick={() => set('preferredContactTime', form.preferredContactTime === t ? '' : t)}
+                    <button
+                      key={t}
+                      onClick={() => set('preferredContactTime', form.preferredContactTime === t ? '' : t)}
                       className={`py-2 px-3 text-sm border text-left transition-all ${
-                        form.preferredContactTime === t ? 'bg-cobalt-500 text-white border-cobalt-500' : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
+                        form.preferredContactTime === t
+                          ? 'bg-cobalt-500 text-white border-cobalt-500'
+                          : 'bg-white text-stone-600 border-stone-200 hover:border-cobalt-300'
                       }`}
-                    >{t}</button>
+                    >
+                      {t}
+                    </button>
                   ))}
                 </div>
               </div>
 
               {/* Privacy Notice — shown on final step before submission */}
-              <PrivacyNotice
-                accepted={privacyAccepted}
-                onAcceptChange={setPrivacyAccepted}
-                context="lead_form"
-              />
+              <PrivacyNotice accepted={privacyAccepted} onAcceptChange={setPrivacyAccepted} context="lead_form" />
 
               {/* Summary */}
               <div className="p-4 bg-stone-50 border border-ink-900/15 space-y-1.5">
                 <p className="panel-title mb-2">Your request summary</p>
-                <p className="text-sm text-stone-700"><span className="text-stone-400">Location:</span> {form.locality}, {form.city}</p>
-                <p className="text-sm text-stone-700"><span className="text-stone-400">Property:</span> {form.propertyType} {sizeRes.areaSqft > 0 ? `· ${formatBoth(sizeRes.areaSqft)}` : ''}</p>
-                <p className="text-sm text-stone-700"><span className="text-stone-400">Scope:</span> {form.scope.map(s => SCOPE_OPTIONS.find(o => o.id === s)?.label ?? s).join(', ')}</p>
-                {form.budget && <p className="text-sm text-stone-700"><span className="text-stone-400">Budget:</span> {BUDGET_OPTIONS.find(b => b.id === form.budget)?.label}</p>}
-                {form.timeline && <p className="text-sm text-stone-700"><span className="text-stone-400">Timeline:</span> {TIMELINE_OPTIONS.find(t => t.id === form.timeline)?.label}</p>}
+                <p className="text-sm text-stone-700">
+                  <span className="text-stone-400">Location:</span> {form.locality}, {form.city}
+                </p>
+                <p className="text-sm text-stone-700">
+                  <span className="text-stone-400">Property:</span> {form.propertyType}{' '}
+                  {sizeRes.areaSqft > 0 ? `· ${formatBoth(sizeRes.areaSqft)}` : ''}
+                </p>
+                <p className="text-sm text-stone-700">
+                  <span className="text-stone-400">Scope:</span>{' '}
+                  {form.scope.map((s) => SCOPE_OPTIONS.find((o) => o.id === s)?.label ?? s).join(', ')}
+                </p>
+                {form.budget && (
+                  <p className="text-sm text-stone-700">
+                    <span className="text-stone-400">Budget:</span>{' '}
+                    {BUDGET_OPTIONS.find((b) => b.id === form.budget)?.label}
+                  </p>
+                )}
+                {form.timeline && (
+                  <p className="text-sm text-stone-700">
+                    <span className="text-stone-400">Timeline:</span>{' '}
+                    {TIMELINE_OPTIONS.find((t) => t.id === form.timeline)?.label}
+                  </p>
+                )}
               </div>
             </div>
           )}
 
           {/* Error */}
-          {error && (
-            <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">
-              {error}
-            </div>
-          )}
+          {error && <div className="mt-4 p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">{error}</div>}
 
           {/* Navigation */}
           <div className="flex items-center justify-between mt-8 pt-6 border-t border-stone-100">
             {step > 0 ? (
-              <button onClick={() => setStep(s => s - 1)}
+              <button
+                onClick={() => setStep((s) => s - 1)}
                 className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-ink-900 border-2 border-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
               >
                 <ArrowLeft size={15} /> Back
@@ -535,7 +607,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
 
             {step < STEPS.length - 1 ? (
               <button
-                onClick={() => setStep(s => s + 1)}
+                onClick={() => setStep((s) => s + 1)}
                 disabled={!canProceed()}
                 className="coarse:min-h-11 flex items-center gap-2 px-6 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
@@ -558,8 +630,8 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
         <div className="flex flex-wrap justify-center gap-6 mt-6">
           {[
             { icon: <CheckCircle size={13} />, text: 'No obligation — consultation is free' },
-            { icon: <MapPin size={13} />,      text: 'Serving Delhi NCR only' },
-            { icon: <Clock size={13} />,        text: 'Response within 24 hours' },
+            { icon: <MapPin size={13} />, text: 'Serving Delhi NCR only' },
+            { icon: <Clock size={13} />, text: 'Response within 24 hours' },
           ].map(({ icon, text }) => (
             <div key={text} className="flex items-center gap-1.5 text-xs text-stone-400">
               <span className="text-cobalt-400">{icon}</span>

@@ -11,7 +11,8 @@ const MAX_CUSTOMER_PHOTOS = 6
 function looksLikeImage(buf: Buffer, type: string) {
   if (type === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8
   if (type === 'image/png') return buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
-  if (type === 'image/webp') return buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP'
+  if (type === 'image/webp')
+    return buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP'
   return false
 }
 
@@ -26,8 +27,13 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const { admin, user, role } = a
   const isAdmin = role === 'admin'
 
-  const { data: r } = await admin.from('maintenance_requests').select('id, user_id, status').eq('id', params.id).maybeSingle()
-  if (!r || (!isAdmin && r.user_id !== user.id)) return NextResponse.json({ error: 'Request not found' }, { status: 404 })
+  const { data: r } = await admin
+    .from('maintenance_requests')
+    .select('id, user_id, status')
+    .eq('id', params.id)
+    .maybeSingle()
+  if (!r || (!isAdmin && r.user_id !== user.id))
+    return NextResponse.json({ error: 'Request not found' }, { status: 404 })
   if (!isAdmin && ['closed', 'cancelled'].includes(r.status)) {
     return NextResponse.json({ error: 'This request is closed' }, { status: 409 })
   }
@@ -39,15 +45,22 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (files.length > 6) return NextResponse.json({ error: 'Up to 6 photos at a time' }, { status: 400 })
 
   const kindRaw = String(form.get('kind') ?? 'customer_photo')
-  const kind = isAdmin && ['before', 'after', 'completion', 'customer_photo'].includes(kindRaw) ? kindRaw : 'customer_photo'
+  const kind =
+    isAdmin && ['before', 'after', 'completion', 'customer_photo'].includes(kindRaw) ? kindRaw : 'customer_photo'
   const caption = String(form.get('caption') ?? '').slice(0, 200) || null
   const visible = isAdmin ? String(form.get('visible') ?? 'true') !== 'false' : true
 
   if (!isAdmin) {
-    const { count } = await admin.from('maintenance_request_media').select('id', { count: 'exact', head: true })
-      .eq('request_id', r.id).eq('kind', 'customer_photo')
+    const { count } = await admin
+      .from('maintenance_request_media')
+      .select('id', { count: 'exact', head: true })
+      .eq('request_id', r.id)
+      .eq('kind', 'customer_photo')
     if ((count ?? 0) + files.length > MAX_CUSTOMER_PHOTOS) {
-      return NextResponse.json({ error: `You can attach up to ${MAX_CUSTOMER_PHOTOS} photos per request` }, { status: 400 })
+      return NextResponse.json(
+        { error: `You can attach up to ${MAX_CUSTOMER_PHOTOS} photos per request` },
+        { status: 400 },
+      )
     }
   }
 
@@ -57,16 +70,24 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     if (!ext) return NextResponse.json({ error: 'Only JPG, PNG or WebP images are allowed' }, { status: 400 })
     if (f.size > MAX_BYTES) return NextResponse.json({ error: 'Each photo must be under 5 MB' }, { status: 400 })
     const buf = Buffer.from(await f.arrayBuffer())
-    if (!looksLikeImage(buf, f.type)) return NextResponse.json({ error: 'That file is not a valid image' }, { status: 400 })
+    if (!looksLikeImage(buf, f.type))
+      return NextResponse.json({ error: 'That file is not a valid image' }, { status: 400 })
 
     const path = `${r.id}/${randomUUID()}.${ext}`
-    const { error: upErr } = await admin.storage.from('maintenance-media').upload(path, buf, { contentType: f.type, upsert: false })
+    const { error: upErr } = await admin.storage
+      .from('maintenance-media')
+      .upload(path, buf, { contentType: f.type, upsert: false })
     if (upErr) {
       console.error('[maintenance/media] upload', upErr.message)
       return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
     }
     const { error: rowErr } = await admin.from('maintenance_request_media').insert({
-      request_id: r.id, storage_path: path, kind, caption, visible_to_customer: visible, uploaded_by: user.id,
+      request_id: r.id,
+      storage_path: path,
+      kind,
+      caption,
+      visible_to_customer: visible,
+      uploaded_by: user.id,
     })
     if (rowErr) {
       await admin.storage.from('maintenance-media').remove([path])
@@ -77,8 +98,13 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   }
 
   await addRequestEvent(admin, {
-    request_id: r.id, actor_id: user.id, actor_role: isAdmin ? 'homeserve' : 'customer', event_type: 'media',
-    body: `${files.length} photo${files.length > 1 ? 's' : ''} added`, visible_to_customer: visible, metadata: { kind },
+    request_id: r.id,
+    actor_id: user.id,
+    actor_role: isAdmin ? 'homeserve' : 'customer',
+    event_type: 'media',
+    body: `${files.length} photo${files.length > 1 ? 's' : ''} added`,
+    visible_to_customer: visible,
+    metadata: { kind },
   })
   return NextResponse.json({ ok: true, count: saved.length }, { status: 201 })
 }

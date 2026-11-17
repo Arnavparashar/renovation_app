@@ -16,12 +16,7 @@ const ISSUE_CATEGORIES = [
   'Other',
 ]
 
-const CONTACT_TIMES = [
-  'Morning (9am–12pm)',
-  'Afternoon (12pm–4pm)',
-  'Evening (4pm–7pm)',
-  'Any time',
-]
+const CONTACT_TIMES = ['Morning (9am–12pm)', 'Afternoon (12pm–4pm)', 'Evening (4pm–7pm)', 'Any time']
 
 export default function WarrantyRequestForm({ userId }: { userId: string }) {
   const router = useRouter()
@@ -37,17 +32,23 @@ export default function WarrantyRequestForm({ userId }: { userId: string }) {
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []).slice(0, 5)
-    setPhotos(prev => [...prev, ...files].slice(0, 5))
+    setPhotos((prev) => [...prev, ...files].slice(0, 5))
   }
 
   function removePhoto(i: number) {
-    setPhotos(prev => prev.filter((_, idx) => idx !== i))
+    setPhotos((prev) => prev.filter((_, idx) => idx !== i))
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!issueCategory) { setError('Please select an issue category'); return }
-    if (!description.trim()) { setError('Please describe the issue'); return }
+    if (!issueCategory) {
+      setError('Please select an issue category')
+      return
+    }
+    if (!description.trim()) {
+      setError('Please describe the issue')
+      return
+    }
 
     setSubmitting(true)
     setError('')
@@ -99,10 +100,11 @@ export default function WarrantyRequestForm({ userId }: { userId: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-
       {/* Issue category */}
       <div>
-        <label className="block text-sm font-medium text-stone-800 mb-2">Issue Category <span className="text-rose-700">*</span></label>
+        <label className="block text-sm font-medium text-stone-800 mb-2">
+          Issue Category <span className="text-rose-700">*</span>
+        </label>
         <div className="grid sm:grid-cols-2 gap-2">
           {ISSUE_CATEGORIES.map((cat) => (
             <button
@@ -123,10 +125,13 @@ export default function WarrantyRequestForm({ userId }: { userId: string }) {
 
       {/* Description */}
       <div>
-        <label className="block text-sm font-medium text-stone-800 mb-2">Describe the Issue <span className="text-rose-700">*</span></label>
-        <textarea aria-label="Describe the Issue"
+        <label className="block text-sm font-medium text-stone-800 mb-2">
+          Describe the Issue <span className="text-rose-700">*</span>
+        </label>
+        <textarea
+          aria-label="Describe the Issue"
           value={description}
-          onChange={e => setDescription(e.target.value)}
+          onChange={(e) => setDescription(e.target.value)}
           rows={4}
           placeholder="Please describe the problem in detail — when it started, the affected area, and any relevant context..."
           className="field w-full"
@@ -186,11 +191,7 @@ export default function WarrantyRequestForm({ userId }: { userId: string }) {
         </div>
       </div>
 
-      {error && (
-        <div className="p-3 bg-rose-50 border border-rose-100 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
+      {error && <div className="p-3 bg-rose-50 border border-rose-100 text-sm text-rose-700">{error}</div>}
 
       <button
         type="submit"

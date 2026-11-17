@@ -5,7 +5,9 @@ import { createAdminClient } from '@/lib/supabase/admin'
 // GET /api/notifications — in-app notification log for current user
 export async function GET() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const adminSupabase = createAdminClient()
@@ -28,7 +30,9 @@ export async function GET() {
 // and is strictly scoped to the authenticated user's own rows.
 export async function POST() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { error } = await createAdminClient()

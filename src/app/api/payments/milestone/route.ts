@@ -7,7 +7,9 @@ import { createRazorpayOrder } from '@/lib/razorpay'
 // Homeowner initiates payment for a specific milestone
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json()
@@ -48,7 +50,10 @@ export async function POST(request: NextRequest) {
   }
 
   if (milestone.status !== 'completed') {
-    return NextResponse.json({ error: 'Milestone must be marked completed by the contractor before payment' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'Milestone must be marked completed by the contractor before payment' },
+      { status: 400 },
+    )
   }
 
   // Check not already paid
@@ -72,9 +77,8 @@ export async function POST(request: NextRequest) {
   })
 
   // Upsert payment record
-  await adminSupabase
-    .from('payments')
-    .upsert({
+  await adminSupabase.from('payments').upsert(
+    {
       booking_id: booking_id,
       milestone_id: milestone.id,
       razorpay_order_id: order.id,
@@ -82,7 +86,9 @@ export async function POST(request: NextRequest) {
       currency: 'INR',
       status: 'created',
       payment_type: `milestone_${milestone_number}`,
-    }, { onConflict: 'booking_id,payment_type' })
+    },
+    { onConflict: 'booking_id,payment_type' },
+  )
 
   return NextResponse.json({
     success: true,

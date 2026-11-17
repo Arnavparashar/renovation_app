@@ -42,9 +42,19 @@ interface Props {
 
 const UNITS = ['sqft', 'unit', 'rft', 'set', 'lot', 'job', 'nos', 'kg']
 const CATEGORIES = [
-  'Civil Work', 'Flooring', 'Tiling', 'Painting', 'False Ceiling',
-  'Electrical', 'Plumbing', 'Carpentry', 'Modular Kitchen',
-  'Wardrobe', 'Furniture', 'Glass & Aluminium', 'Miscellaneous',
+  'Civil Work',
+  'Flooring',
+  'Tiling',
+  'Painting',
+  'False Ceiling',
+  'Electrical',
+  'Plumbing',
+  'Carpentry',
+  'Modular Kitchen',
+  'Wardrobe',
+  'Furniture',
+  'Glass & Aluminium',
+  'Miscellaneous',
 ]
 
 function uid() {
@@ -74,11 +84,11 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
   const [validityDays, setValidityDays] = useState(30)
   const [termsAndConditions, setTermsAndConditions] = useState(
     `1. This quotation is valid for ${validityDays} days from the date of issue.\n` +
-    `2. Prices are inclusive of labour, material (at selected specification) and project management.\n` +
-    `3. Any additional scope or changes in specification will be quoted separately.\n` +
-    `4. Payment terms as per the payment schedule agreed upon acceptance.\n` +
-    `5. GST at ${gstRate}% is applicable on all services.\n` +
-    `6. HomeServe's standard warranty terms apply.`
+      `2. Prices are inclusive of labour, material (at selected specification) and project management.\n` +
+      `3. Any additional scope or changes in specification will be quoted separately.\n` +
+      `4. Payment terms as per the payment schedule agreed upon acceptance.\n` +
+      `5. GST at ${gstRate}% is applicable on all services.\n` +
+      `6. HomeServe's standard warranty terms apply.`,
   )
   const [notes, setNotes] = useState('')
 
@@ -97,44 +107,53 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
   // ── Calculations ──────────────────────────────────────────────────────────
 
   const subtotal = lineItems.reduce((s, item) => s + (item.amount || 0), 0)
-  const gstAmount = Math.round(subtotal * gstRate / 100)
+  const gstAmount = Math.round((subtotal * gstRate) / 100)
   const totalAmount = subtotal + gstAmount - discountAmount
   const areaNum = parseFloat(projectArea)
   const validArea = Number.isFinite(areaNum) && areaNum > 0
   const ratePerSqft = validArea ? Math.round(subtotal / areaNum) : null
 
   const updatePaymentAmounts = useCallback((total: number, schedule: PaymentScheduleItem[]) => {
-    return schedule.map(item => ({
+    return schedule.map((item) => ({
       ...item,
-      amount: Math.round(total * item.percentage / 100),
+      amount: Math.round((total * item.percentage) / 100),
     }))
   }, [])
 
   // ── Line item operations ──────────────────────────────────────────────────
 
   const addLineItem = () => {
-    setLineItems(prev => [...prev, { id: uid(), category: 'Civil Work', description: '', qty: 1, unit: 'sqft', rate: 0, amount: 0 }])
+    setLineItems((prev) => [
+      ...prev,
+      { id: uid(), category: 'Civil Work', description: '', qty: 1, unit: 'sqft', rate: 0, amount: 0 },
+    ])
   }
 
   /** Set qty = project area on every line item priced per sq ft, and recompute amounts. */
   const applyAreaToSqftItems = () => {
     if (!validArea) return
-    setLineItems(prev => prev.map(item => item.unit === 'sqft' ? { ...item, qty: areaNum, amount: Math.round(areaNum * Number(item.rate)) } : item))
+    setLineItems((prev) =>
+      prev.map((item) =>
+        item.unit === 'sqft' ? { ...item, qty: areaNum, amount: Math.round(areaNum * Number(item.rate)) } : item,
+      ),
+    )
   }
 
   const removeLineItem = (id: string) => {
-    setLineItems(prev => prev.filter(item => item.id !== id))
+    setLineItems((prev) => prev.filter((item) => item.id !== id))
   }
 
   const updateLineItem = (id: string, key: keyof LineItem, value: string | number) => {
-    setLineItems(prev => prev.map(item => {
-      if (item.id !== id) return item
-      const updated = { ...item, [key]: value }
-      if (key === 'qty' || key === 'rate') {
-        updated.amount = Math.round(Number(updated.qty) * Number(updated.rate))
-      }
-      return updated
-    }))
+    setLineItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item
+        const updated = { ...item, [key]: value }
+        if (key === 'qty' || key === 'rate') {
+          updated.amount = Math.round(Number(updated.qty) * Number(updated.rate))
+        }
+        return updated
+      }),
+    )
   }
 
   // ── Submit ─────────────────────────────────────────────────────────────────
@@ -190,26 +209,34 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
 
   return (
     <div className="space-y-6">
-
       {/* Customer & Project details */}
       <div className="bg-white border border-ink-900/15 p-6 space-y-4">
         <h2 className="panel-title">Customer &amp; Project Details</h2>
 
         <div>
-          <label className="block text-xs font-semibold text-stone-600 mb-1.5">Link to Renovation Request (optional)</label>
-          <select aria-label="Link to Renovation Request (optional)" value={requestId} onChange={(e) => {
-            const req = requests.find(r => r.id === e.target.value)
-            setRequestId(e.target.value)
-            if (req) {
-              setCustomerName(req.full_name)
-              setCustomerMobile(req.mobile)
-              setCustomerEmail(req.email ?? '')
-              setProjectAddress(`${req.locality}, ${req.city}`)
-            }
-          }} className="field w-full">
+          <label className="block text-xs font-semibold text-stone-600 mb-1.5">
+            Link to Renovation Request (optional)
+          </label>
+          <select
+            aria-label="Link to Renovation Request (optional)"
+            value={requestId}
+            onChange={(e) => {
+              const req = requests.find((r) => r.id === e.target.value)
+              setRequestId(e.target.value)
+              if (req) {
+                setCustomerName(req.full_name)
+                setCustomerMobile(req.mobile)
+                setCustomerEmail(req.email ?? '')
+                setProjectAddress(`${req.locality}, ${req.city}`)
+              }
+            }}
+            className="field w-full"
+          >
             <option value="">— Not linked to a request —</option>
-            {requests.map(r => (
-              <option key={r.id} value={r.id}>{r.full_name} — {r.locality}, {r.city}</option>
+            {requests.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.full_name} — {r.locality}, {r.city}
+              </option>
             ))}
           </select>
         </div>
@@ -217,49 +244,94 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Customer Name *</label>
-            <input aria-label="Customer Name" type="text" value={customerName} onChange={e => setCustomerName(e.target.value)}
-              className="field w-full" />
+            <input
+              aria-label="Customer Name"
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className="field w-full"
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Mobile *</label>
-            <input aria-label="Mobile" type="tel" value={customerMobile} onChange={e => setCustomerMobile(e.target.value)}
-              className="field w-full" />
+            <input
+              aria-label="Mobile"
+              type="tel"
+              value={customerMobile}
+              onChange={(e) => setCustomerMobile(e.target.value)}
+              className="field w-full"
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Email</label>
-            <input aria-label="Email" type="email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)}
-              className="field w-full" />
+            <input
+              aria-label="Email"
+              type="email"
+              value={customerEmail}
+              onChange={(e) => setCustomerEmail(e.target.value)}
+              className="field w-full"
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Project Address *</label>
-            <input aria-label="Project Address" type="text" value={projectAddress} onChange={e => setProjectAddress(e.target.value)}
-              className="field w-full" />
+            <input
+              aria-label="Project Address"
+              type="text"
+              value={projectAddress}
+              onChange={(e) => setProjectAddress(e.target.value)}
+              className="field w-full"
+            />
           </div>
           <div className="col-span-2">
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Project Title *</label>
-            <input aria-label="Project Title" type="text" value={projectTitle} onChange={e => setProjectTitle(e.target.value)}
+            <input
+              aria-label="Project Title"
+              type="text"
+              value={projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
               placeholder="e.g. 3BHK Full Home Renovation — Sector 50, Noida"
-              className="field w-full" />
+              className="field w-full"
+            />
           </div>
           <div className="col-span-2 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1.5">
                 Project area (sq ft)
-                {defaultArea && <span className="ml-2 font-mono text-[0.6875rem] font-medium uppercase tracking-wider text-stone-400">prefilled · {defaultArea.source === 'measured' ? 'measured on site' : "customer's figure"}</span>}
+                {defaultArea && (
+                  <span className="ml-2 font-mono text-[0.6875rem] font-medium uppercase tracking-wider text-stone-400">
+                    prefilled · {defaultArea.source === 'measured' ? 'measured on site' : "customer's figure"}
+                  </span>
+                )}
               </label>
-              <input aria-label="Project area" type="number" min={0} value={projectArea} onChange={e => setProjectArea(e.target.value)} placeholder="e.g. 1350"
-                className="field w-full" />
+              <input
+                aria-label="Project area"
+                type="number"
+                min={0}
+                value={projectArea}
+                onChange={(e) => setProjectArea(e.target.value)}
+                placeholder="e.g. 1350"
+                className="field w-full"
+              />
             </div>
-            <button type="button" onClick={applyAreaToSqftItems} disabled={!validArea}
-              className="border-2 border-ink-900 px-4 py-2.5 text-xs font-semibold text-ink-900 transition-colors hover:bg-ink-900 hover:text-white disabled:opacity-40">
+            <button
+              type="button"
+              onClick={applyAreaToSqftItems}
+              disabled={!validArea}
+              className="border-2 border-ink-900 px-4 py-2.5 text-xs font-semibold text-ink-900 transition-colors hover:bg-ink-900 hover:text-white disabled:opacity-40"
+            >
               Apply to sq ft line items
             </button>
           </div>
           <div className="col-span-2">
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Project Scope Summary</label>
-            <textarea aria-label="Project Scope Summary" value={projectScope} onChange={e => setProjectScope(e.target.value)} rows={2}
+            <textarea
+              aria-label="Project Scope Summary"
+              value={projectScope}
+              onChange={(e) => setProjectScope(e.target.value)}
+              rows={2}
               placeholder="Brief description of scope and key inclusions/exclusions"
-              className="field w-full" />
+              className="field w-full"
+            />
           </div>
         </div>
       </div>
@@ -268,7 +340,10 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
       <div className="bg-white border border-ink-900/15 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="panel-title">Line Items (BOQ)</h2>
-          <button onClick={addLineItem} className="flex items-center gap-1.5 text-xs font-medium text-cobalt-500 hover:text-cobalt-700">
+          <button
+            onClick={addLineItem}
+            className="flex items-center gap-1.5 text-xs font-medium text-cobalt-500 hover:text-cobalt-700"
+          >
             <Plus size={13} /> Add Item
           </button>
         </div>
@@ -283,42 +358,82 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
                 <th className="text-left pb-2 text-xs font-semibold text-stone-500 pr-3 w-20">Unit</th>
                 <th className="text-left pb-2 text-xs font-semibold text-stone-500 pr-3 w-24">Rate (₹)</th>
                 <th className="text-left pb-2 text-xs font-semibold text-stone-500 pr-3 w-24">Amount (₹)</th>
-                <th className="w-8"><span className="sr-only">Actions</span></th>
+                <th className="w-8">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-50">
               {lineItems.map((item) => (
                 <tr key={item.id}>
                   <td className="py-2 pr-3">
-                    <select aria-label="Category" value={item.category} onChange={e => updateLineItem(item.id, 'category', e.target.value)}
-                      className="field w-full">
-                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    <select
+                      aria-label="Category"
+                      value={item.category}
+                      onChange={(e) => updateLineItem(item.id, 'category', e.target.value)}
+                      className="field w-full"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
                   </td>
                   <td className="py-2 pr-3">
-                    <input aria-label="Item description" type="text" value={item.description} onChange={e => updateLineItem(item.id, 'description', e.target.value)}
+                    <input
+                      aria-label="Item description"
+                      type="text"
+                      value={item.description}
+                      onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
                       placeholder="Description of work"
-                      className="field w-full" />
+                      className="field w-full"
+                    />
                   </td>
                   <td className="py-2 pr-3">
-                    <input aria-label="Quantity" type="number" value={item.qty} min={0} onChange={e => updateLineItem(item.id, 'qty', parseFloat(e.target.value) || 0)}
-                      className="field w-full text-right" />
+                    <input
+                      aria-label="Quantity"
+                      type="number"
+                      value={item.qty}
+                      min={0}
+                      onChange={(e) => updateLineItem(item.id, 'qty', parseFloat(e.target.value) || 0)}
+                      className="field w-full text-right"
+                    />
                   </td>
                   <td className="py-2 pr-3">
-                    <select aria-label="Unit" value={item.unit} onChange={e => updateLineItem(item.id, 'unit', e.target.value)}
-                      className="field w-full">
-                      {UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+                    <select
+                      aria-label="Unit"
+                      value={item.unit}
+                      onChange={(e) => updateLineItem(item.id, 'unit', e.target.value)}
+                      className="field w-full"
+                    >
+                      {UNITS.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
                     </select>
                   </td>
                   <td className="py-2 pr-3">
-                    <input aria-label="Rate" type="number" value={item.rate} min={0} onChange={e => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                      className="field w-full text-right" />
+                    <input
+                      aria-label="Rate"
+                      type="number"
+                      value={item.rate}
+                      min={0}
+                      onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
+                      className="field w-full text-right"
+                    />
                   </td>
                   <td className="py-2 pr-3 text-sm font-medium text-stone-700 text-right">
                     {item.amount.toLocaleString('en-IN')}
                   </td>
                   <td className="py-2">
-                    <button type="button" aria-label="Remove line item" onClick={() => removeLineItem(item.id)} className="inline-flex items-center justify-center p-1 coarse:h-11 coarse:w-11 text-stone-500 hover:text-rose-700 transition-colors">
+                    <button
+                      type="button"
+                      aria-label="Remove line item"
+                      onClick={() => removeLineItem(item.id)}
+                      className="inline-flex items-center justify-center p-1 coarse:h-11 coarse:w-11 text-stone-500 hover:text-rose-700 transition-colors"
+                    >
                       <Trash2 size={13} />
                     </button>
                   </td>
@@ -335,13 +450,26 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">GST Rate (%)</label>
-            <input aria-label="GST Rate (%)" type="number" value={gstRate} min={0} max={28} onChange={e => setGstRate(parseFloat(e.target.value) || 0)}
-              className="field w-full" />
+            <input
+              aria-label="GST Rate (%)"
+              type="number"
+              value={gstRate}
+              min={0}
+              max={28}
+              onChange={(e) => setGstRate(parseFloat(e.target.value) || 0)}
+              className="field w-full"
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-stone-600 mb-1.5">Discount (₹)</label>
-            <input aria-label="Discount (₹)" type="number" value={discountAmount} min={0} onChange={e => setDiscountAmount(parseFloat(e.target.value) || 0)}
-              className="field w-full" />
+            <input
+              aria-label="Discount (₹)"
+              type="number"
+              value={discountAmount}
+              min={0}
+              onChange={(e) => setDiscountAmount(parseFloat(e.target.value) || 0)}
+              className="field w-full"
+            />
           </div>
         </div>
         <div className="space-y-1.5 pt-2 border-t border-stone-100">
@@ -351,8 +479,12 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
           </div>
           {ratePerSqft !== null && subtotal > 0 && (
             <div className="flex justify-between text-xs">
-              <span className="text-stone-400">Effective rate on {Math.round(areaNum).toLocaleString('en-IN')} sq ft</span>
-              <span className="font-mono font-medium text-stone-600">₹{ratePerSqft.toLocaleString('en-IN')} / sq ft</span>
+              <span className="text-stone-400">
+                Effective rate on {Math.round(areaNum).toLocaleString('en-IN')} sq ft
+              </span>
+              <span className="font-mono font-medium text-stone-600">
+                ₹{ratePerSqft.toLocaleString('en-IN')} / sq ft
+              </span>
             </div>
           )}
           <div className="flex justify-between text-sm">
@@ -379,27 +511,57 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
           {paymentSchedule.map((item, idx) => (
             <div key={idx} className="grid grid-cols-12 gap-3 items-center">
               <div className="col-span-4">
-                <input aria-label="Milestone name" type="text" value={item.milestone} onChange={e => {
-                  const s = [...paymentSchedule]; s[idx] = { ...s[idx], milestone: e.target.value }; setPaymentSchedule(s)
-                }} placeholder="Milestone name"
-                  className="field w-full" />
+                <input
+                  aria-label="Milestone name"
+                  type="text"
+                  value={item.milestone}
+                  onChange={(e) => {
+                    const s = [...paymentSchedule]
+                    s[idx] = { ...s[idx], milestone: e.target.value }
+                    setPaymentSchedule(s)
+                  }}
+                  placeholder="Milestone name"
+                  className="field w-full"
+                />
               </div>
               <div className="col-span-2">
                 <div className="flex items-center gap-1">
-                  <input aria-label="Percentage" type="number" value={item.percentage} min={0} max={100} onChange={e => {
-                    const s = [...paymentSchedule]; s[idx] = { ...s[idx], percentage: parseInt(e.target.value) || 0, amount: Math.round(totalAmount * (parseInt(e.target.value) || 0) / 100) }; setPaymentSchedule(s)
-                  }} className="field w-full text-right" />
+                  <input
+                    aria-label="Percentage"
+                    type="number"
+                    value={item.percentage}
+                    min={0}
+                    max={100}
+                    onChange={(e) => {
+                      const s = [...paymentSchedule]
+                      s[idx] = {
+                        ...s[idx],
+                        percentage: parseInt(e.target.value) || 0,
+                        amount: Math.round((totalAmount * (parseInt(e.target.value) || 0)) / 100),
+                      }
+                      setPaymentSchedule(s)
+                    }}
+                    className="field w-full text-right"
+                  />
                   <span className="text-xs text-stone-400">%</span>
                 </div>
               </div>
               <div className="col-span-3 text-sm font-medium text-stone-700 text-right">
-                ₹{Math.round(totalAmount * item.percentage / 100).toLocaleString('en-IN')}
+                ₹{Math.round((totalAmount * item.percentage) / 100).toLocaleString('en-IN')}
               </div>
               <div className="col-span-3">
-                <input aria-label="Item description" type="text" value={item.description} onChange={e => {
-                  const s = [...paymentSchedule]; s[idx] = { ...s[idx], description: e.target.value }; setPaymentSchedule(s)
-                }} placeholder="Description"
-                  className="field w-full" />
+                <input
+                  aria-label="Item description"
+                  type="text"
+                  value={item.description}
+                  onChange={(e) => {
+                    const s = [...paymentSchedule]
+                    s[idx] = { ...s[idx], description: e.target.value }
+                    setPaymentSchedule(s)
+                  }}
+                  placeholder="Description"
+                  className="field w-full"
+                />
               </div>
             </div>
           ))}
@@ -411,7 +573,10 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
 
       {/* Terms */}
       <div className="bg-white border border-ink-900/15 p-6 space-y-3">
-        <button onClick={() => setShowTerms(t => !t)} className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+        <button
+          onClick={() => setShowTerms((t) => !t)}
+          className="flex items-center gap-2 text-sm font-semibold text-stone-900"
+        >
           Terms &amp; Conditions {showTerms ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
         {showTerms && (
@@ -419,35 +584,54 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-stone-600 mb-1.5">Validity (days)</label>
-                <input aria-label="Validity (days)" type="number" value={validityDays} onChange={e => setValidityDays(parseInt(e.target.value) || 30)}
-                  className="field w-full" />
+                <input
+                  aria-label="Validity (days)"
+                  type="number"
+                  value={validityDays}
+                  onChange={(e) => setValidityDays(parseInt(e.target.value) || 30)}
+                  className="field w-full"
+                />
               </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1.5">Terms &amp; Conditions</label>
-              <textarea aria-label="Terms &amp; Conditions" value={termsAndConditions} onChange={e => setTermsAndConditions(e.target.value)} rows={6}
-                className="field w-full font-mono" />
+              <textarea
+                aria-label="Terms &amp; Conditions"
+                value={termsAndConditions}
+                onChange={(e) => setTermsAndConditions(e.target.value)}
+                rows={6}
+                className="field w-full font-mono"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1.5">Additional Notes</label>
-              <textarea aria-label="Additional Notes" value={notes} onChange={e => setNotes(e.target.value)} rows={2}
-                className="field w-full" />
+              <textarea
+                aria-label="Additional Notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={2}
+                className="field w-full"
+              />
             </div>
           </>
         )}
       </div>
 
-      {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">{error}</div>
-      )}
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">{error}</div>}
 
       <div className="flex gap-3">
-        <button onClick={() => handleSave(false)} disabled={saving}
-          className="coarse:min-h-11 flex-1 py-3 text-sm font-semibold border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white disabled:opacity-50 transition-colors">
+        <button
+          onClick={() => handleSave(false)}
+          disabled={saving}
+          className="coarse:min-h-11 flex-1 py-3 text-sm font-semibold border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white disabled:opacity-50 transition-colors"
+        >
           {saving ? 'Saving…' : 'Save as Draft'}
         </button>
-        <button onClick={() => handleSave(true)} disabled={saving}
-          className="coarse:min-h-11 flex-1 py-3 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors">
+        <button
+          onClick={() => handleSave(true)}
+          disabled={saving}
+          className="coarse:min-h-11 flex-1 py-3 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
+        >
           {saving ? 'Saving…' : 'Save & Mark as Sent'}
         </button>
       </div>

@@ -8,7 +8,7 @@ interface ProjectUpdate {
   category: string
   title: string | null
   description: string | null
-  photo_urls: string[]   // legacy field — kept for backwards-compat display
+  photo_urls: string[] // legacy field — kept for backwards-compat display
   is_public: boolean
   created_at: string
 }
@@ -24,23 +24,23 @@ interface ProjectPhoto {
 }
 
 const CATEGORIES = [
-  { value: 'before',     label: 'Before' },
-  { value: 'progress',   label: 'Progress' },
-  { value: 'milestone',  label: 'Milestone' },
+  { value: 'before', label: 'Before' },
+  { value: 'progress', label: 'Progress' },
+  { value: 'milestone', label: 'Milestone' },
   { value: 'completion', label: 'Completion' },
-  { value: 'general',    label: 'General' },
+  { value: 'general', label: 'General' },
 ]
 
 export default function AdminProjectUpdates({ bookingId }: { bookingId: string }) {
-  const [updates, setUpdates]   = useState<ProjectUpdate[]>([])
-  const [photos,  setPhotos]    = useState<ProjectPhoto[]>([])
-  const [loading, setLoading]   = useState(true)
+  const [updates, setUpdates] = useState<ProjectUpdate[]>([])
+  const [photos, setPhotos] = useState<ProjectPhoto[]>([])
+  const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [saving,  setSaving]    = useState(false)
+  const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [form, setForm] = useState({
-    category:  'progress',
-    title:     '',
+    category: 'progress',
+    title: '',
     description: '',
     is_public: true,
   })
@@ -61,7 +61,9 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [bookingId])
+  useEffect(() => {
+    load()
+  }, [bookingId])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -70,15 +72,15 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
 
     // 1. Post the text update
     const res = await fetch('/api/project-updates', {
-      method:  'POST',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        booking_id:  bookingId,
-        category:    form.category,
-        title:       form.title || null,
+        booking_id: bookingId,
+        category: form.category,
+        title: form.title || null,
         description: form.description || null,
-        photo_urls:  [],   // no longer used; photos go through the secure upload
-        is_public:   form.is_public,
+        photo_urls: [], // no longer used; photos go through the secure upload
+        is_public: form.is_public,
       }),
     })
 
@@ -135,19 +137,29 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
       <div className="flex items-center justify-between mb-4">
         <h2 className="panel-title">Project Updates / Photos</h2>
         <button
-          onClick={() => setShowForm(v => !v)}
+          onClick={() => setShowForm((v) => !v)}
           className="flex items-center gap-1.5 text-xs font-semibold text-cobalt-600 hover:text-cobalt-700"
         >
-          {showForm ? <><ChevronUp size={13} /> Cancel</> : <><ImagePlus size={13} /> Add Update</>}
+          {showForm ? (
+            <>
+              <ChevronUp size={13} /> Cancel
+            </>
+          ) : (
+            <>
+              <ImagePlus size={13} /> Add Update
+            </>
+          )}
         </button>
       </div>
 
       {msg && (
-        <div className={`flex items-center gap-2 text-xs p-3 mb-4 ${
-          msg.type === 'ok'
-            ? 'bg-sage-50 text-sage-700 border border-sage-200'
-            : 'bg-rose-50 text-rose-700 border border-rose-200'
-        }`}>
+        <div
+          className={`flex items-center gap-2 text-xs p-3 mb-4 ${
+            msg.type === 'ok'
+              ? 'bg-sage-50 text-sage-700 border border-sage-200'
+              : 'bg-rose-50 text-rose-700 border border-rose-200'
+          }`}
+        >
           {msg.type === 'ok' ? <CheckCircle size={13} /> : <AlertCircle size={13} />}
           {msg.text}
         </div>
@@ -158,12 +170,17 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-medium text-stone-600 mb-1 block">Category</label>
-              <select aria-label="Category"
+              <select
+                aria-label="Category"
                 value={form.category}
-                onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                 className="field w-full"
               >
-                {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex items-end">
@@ -171,7 +188,7 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
                 <input
                   type="checkbox"
                   checked={form.is_public}
-                  onChange={e => setForm(f => ({ ...f, is_public: e.target.checked }))}
+                  onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
                   className="rounded"
                 />
                 Visible to customer
@@ -181,10 +198,11 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
 
           <div>
             <label className="text-xs font-medium text-stone-600 mb-1 block">Title (optional)</label>
-            <input aria-label="Title"
+            <input
+              aria-label="Title"
               type="text"
               value={form.title}
-              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               placeholder="e.g. Flooring complete"
               className="field w-full"
             />
@@ -192,9 +210,10 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
 
           <div>
             <label className="text-xs font-medium text-stone-600 mb-1 block">Description (optional)</label>
-            <textarea aria-label="Description"
+            <textarea
+              aria-label="Description"
               value={form.description}
-              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               rows={2}
               placeholder="Brief note about this update…"
               className="field w-full"
@@ -217,13 +236,16 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
                 accept="image/jpeg,image/png,image/webp"
                 multiple
                 className="sr-only"
-                onChange={e => setFiles(Array.from(e.target.files ?? []).slice(0, 10))}
+                onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 10))}
               />
             </label>
             {files.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">
                 {files.map((f, i) => (
-                  <span key={i} className="text-[11px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded truncate max-w-[150px]">
+                  <span
+                    key={i}
+                    className="text-[11px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded truncate max-w-[150px]"
+                  >
                     {f.name}
                   </span>
                 ))}
@@ -234,7 +256,9 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
             </p>
           </div>
 
-          <button type="submit" disabled={saving}
+          <button
+            type="submit"
+            disabled={saving}
             className="coarse:min-h-11 flex items-center gap-2 px-4 py-2 bg-ink-900 text-white text-xs font-semibold hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
           >
             {saving && <Loader2 size={12} className="animate-spin" />}
@@ -251,7 +275,7 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
         <p className="text-xs text-stone-400 py-4 text-center">No updates posted yet</p>
       ) : (
         <div className="space-y-4">
-          {updates.map(u => {
+          {updates.map((u) => {
             const updatePhotos = photosByUpdate.get(u.id) ?? []
             return (
               <div key={u.id} className="border border-stone-100 overflow-hidden">
@@ -269,20 +293,26 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
                     </span>
                   </div>
                 </div>
-                {u.description && (
-                  <p className="text-xs text-stone-600 px-3 py-2">{u.description}</p>
-                )}
+                {u.description && <p className="text-xs text-stone-600 px-3 py-2">{u.description}</p>}
 
                 {/* Secure project photos (new flow) */}
                 {updatePhotos.length > 0 && (
                   <div className="flex flex-wrap gap-2 p-3">
-                    {updatePhotos.map((p) => p.signed_url && (
-                      <a key={p.id} href={p.signed_url} target="_blank" rel="noreferrer"
-                        className="relative block h-20 w-28 border border-stone-200 overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.signed_url} alt={p.kind} className="h-full w-full object-cover" />
-                      </a>
-                    ))}
+                    {updatePhotos.map(
+                      (p) =>
+                        p.signed_url && (
+                          <a
+                            key={p.id}
+                            href={p.signed_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="relative block h-20 w-28 border border-stone-200 overflow-hidden"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={p.signed_url} alt={p.kind} className="h-full w-full object-cover" />
+                          </a>
+                        ),
+                    )}
                   </div>
                 )}
 
@@ -290,8 +320,8 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
                 {u.photo_urls.length > 0 && (
                   <div className="px-3 pb-3">
                     <p className="text-[11px] text-amber-600 mb-2 font-medium">
-                      ⚠ These photos use legacy URLs. Please re-upload via the new secure upload
-                      flow and remove these URLs from the database.
+                      ⚠ These photos use legacy URLs. Please re-upload via the new secure upload flow and remove these
+                      URLs from the database.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {u.photo_urls.map((url, i) => (
@@ -301,7 +331,9 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
                           src={url}
                           alt={`Legacy photo ${i + 1}`}
                           className="h-20 w-28 object-cover border border-amber-200 opacity-70"
-                          onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+                          onError={(e) => {
+                            ;(e.target as HTMLImageElement).style.display = 'none'
+                          }}
                         />
                       ))}
                     </div>

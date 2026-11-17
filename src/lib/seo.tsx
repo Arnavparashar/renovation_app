@@ -28,7 +28,8 @@ export const BUSINESS_PHONE = '+919205803868'
 export const BUSINESS = {
   name: 'HomeServe',
   url: siteUrl(),
-  description: 'HomeServe manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
+  description:
+    'HomeServe manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
   areaServed: NCR_CITIES,
   telephone: BUSINESS_PHONE,
 }

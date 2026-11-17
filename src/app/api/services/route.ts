@@ -23,11 +23,7 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get('q')
 
   const adminSupabase = createAdminClient()
-  let query = adminSupabase
-    .from('services')
-    .select('*')
-    .eq('is_active', true)
-    .order('base_price', { ascending: true })
+  let query = adminSupabase.from('services').select('*').eq('is_active', true).order('base_price', { ascending: true })
 
   if (category) query = query.eq('category', category)
   if (search) query = query.ilike('name', `%${search}%`)
@@ -58,7 +54,16 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await adminSupabase
     .from('services')
-    .insert({ name, category, description, base_price, price_unit, min_duration_hours, max_duration_hours, is_active: true })
+    .insert({
+      name,
+      category,
+      description,
+      base_price,
+      price_unit,
+      min_duration_hours,
+      max_duration_hours,
+      is_active: true,
+    })
     .select()
     .single()
 

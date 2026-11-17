@@ -7,9 +7,14 @@ import { ArrowRight, CheckCircle, MapPin, Users, ShieldCheck, Wrench } from 'luc
 
 export const metadata: Metadata = {
   title: 'About HomeServe — Home Renovation Company in Delhi NCR',
-  description: 'HomeServe is a trusted home renovation company in Delhi NCR. We manage your entire renovation — from consultation and design to execution and handover.',
+  description:
+    'HomeServe is a trusted home renovation company in Delhi NCR. We manage your entire renovation — from consultation and design to execution and handover.',
   alternates: { canonical: '/about' },
-  openGraph: { title: 'About HomeServe', description: 'A single accountable team managing your renovation from consultation to handover across Delhi NCR.', url: '/about' },
+  openGraph: {
+    title: 'About HomeServe',
+    description: 'A single accountable team managing your renovation from consultation to handover across Delhi NCR.',
+    url: '/about',
+  },
 }
 
 const VALUES = [
@@ -42,7 +47,6 @@ export default function AboutPage() {
     <>
       <MarketingNav />
       <main className="min-h-screen bg-paper-100 pt-20">
-
         {/* Hero */}
         <section className="py-20 lg:py-28 border-b-2 border-ink-900 bg-blueprint relative overflow-hidden">
           <PlanWatermark />
@@ -50,10 +54,14 @@ export default function AboutPage() {
             <SheetTag code="A-09" title="About" />
             <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-3">About HomeServe</p>
             <h1 className="font-display text-4xl lg:text-[3.6rem] font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] animate-fade-up mb-5">
-              A trusted home renovation<br />partner for Delhi NCR
+              A trusted home renovation
+              <br />
+              partner for Delhi NCR
             </h1>
             <p className="text-lg text-stone-500 leading-relaxed">
-              HomeServe is a turnkey home renovation company. We manage your entire renovation — from initial consultation and design inspiration to project execution, final handover and after-sales support. One team, one point of contact, one accountability.
+              HomeServe is a turnkey home renovation company. We manage your entire renovation — from initial
+              consultation and design inspiration to project execution, final handover and after-sales support. One
+              team, one point of contact, one accountability.
             </p>
           </div>
         </section>
@@ -64,15 +72,21 @@ export default function AboutPage() {
             <div className="grid lg:grid-cols-2 gap-12 items-start">
               <div>
                 <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-2">What we do</p>
-                <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-4">Full-service renovation management</h2>
+                <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-4">
+                  Full-service renovation management
+                </h2>
                 <p className="text-stone-600 leading-relaxed mb-4">
-                  We are not a marketplace or a contractor directory. There is no comparison shopping or bidding. HomeServe is the company that does the work.
+                  We are not a marketplace or a contractor directory. There is no comparison shopping or bidding.
+                  HomeServe is the company that does the work.
                 </p>
                 <p className="text-stone-600 leading-relaxed mb-4">
-                  Our team visits your home, understands your requirements, prepares a transparent quotation, procures materials and executes the renovation under direct supervision. We handle every aspect of the project so you do not have to.
+                  Our team visits your home, understands your requirements, prepares a transparent quotation, procures
+                  materials and executes the renovation under direct supervision. We handle every aspect of the project
+                  so you do not have to.
                 </p>
                 <p className="text-stone-600 leading-relaxed">
-                  From a single room renovation to a complete home transformation, we approach every project with the same care and rigour.
+                  From a single room renovation to a complete home transformation, we approach every project with the
+                  same care and rigour.
                 </p>
               </div>
               <div className="space-y-4">
@@ -123,8 +137,12 @@ export default function AboutPage() {
             <div className="flex items-start gap-3 mb-6">
               <MapPin size={20} className="text-cobalt-500 shrink-0 mt-1" />
               <div>
-                <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-2">Currently serving Delhi NCR</h2>
-                <p className="text-stone-500">We currently operate across the following areas. More locations coming soon.</p>
+                <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-2">
+                  Currently serving Delhi NCR
+                </h2>
+                <p className="text-stone-500">
+                  We currently operate across the following areas. More locations coming soon.
+                </p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -144,8 +162,12 @@ export default function AboutPage() {
         {/* CTA */}
         <section className="py-16 bg-stone-900">
           <div className="container-site text-center max-w-2xl">
-            <h2 className="text-2xl font-semibold text-white tracking-tight mb-3">Planning a renovation in Delhi NCR?</h2>
-            <p className="text-stone-300 mb-6">Tell us about your project and our team will be in touch within 24 hours.</p>
+            <h2 className="text-2xl font-semibold text-white tracking-tight mb-3">
+              Planning a renovation in Delhi NCR?
+            </h2>
+            <p className="text-stone-300 mb-6">
+              Tell us about your project and our team will be in touch within 24 hours.
+            </p>
             <Link
               href="/get-started"
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-cobalt-500 text-white text-sm font-semibold hover:bg-cobalt-400 transition-colors"
@@ -155,7 +177,6 @@ export default function AboutPage() {
             </Link>
           </div>
         </section>
-
       </main>
       <Footer />
     </>

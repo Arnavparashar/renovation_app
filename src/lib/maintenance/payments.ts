@@ -33,8 +33,19 @@ async function rpc(admin: SupabaseClient, fn: string, args: Record<string, unkno
   return data as MaintenanceSettleResult
 }
 
-export const settleMaintenancePayment = (admin: SupabaseClient, orderId: string, paymentId: string | null, signature?: string, payload?: unknown) =>
-  rpc(admin, 'settle_maintenance_payment', { p_order_id: orderId, p_payment_id: paymentId, p_signature: signature ?? null, p_payload: payload ?? null })
+export const settleMaintenancePayment = (
+  admin: SupabaseClient,
+  orderId: string,
+  paymentId: string | null,
+  signature?: string,
+  payload?: unknown,
+) =>
+  rpc(admin, 'settle_maintenance_payment', {
+    p_order_id: orderId,
+    p_payment_id: paymentId,
+    p_signature: signature ?? null,
+    p_payload: payload ?? null,
+  })
 
 export const failMaintenancePayment = (admin: SupabaseClient, orderId: string, payload?: unknown) =>
   rpc(admin, 'fail_maintenance_payment', { p_order_id: orderId, p_payload: payload ?? null })
@@ -95,11 +106,17 @@ export async function createMaintenanceOrder(
 }
 
 export class PaymentsNotConfigured extends Error {
-  constructor() { super('Online payments are not configured yet.') }
+  constructor() {
+    super('Online payments are not configured yet.')
+  }
 }
 
 /** Email the customer about a settled / failed maintenance payment. Never throws. */
-export async function notifyMaintenancePayment(admin: SupabaseClient, r: MaintenanceSettleResult, outcome: 'received' | 'failed') {
+export async function notifyMaintenancePayment(
+  admin: SupabaseClient,
+  r: MaintenanceSettleResult,
+  outcome: 'received' | 'failed',
+) {
   try {
     if (!r.user_id) return
     if (outcome === 'failed') return // failed payments are shown in-app; no email template for maintenance
@@ -110,20 +127,39 @@ export async function notifyMaintenancePayment(admin: SupabaseClient, r: Mainten
         .eq('id', r.subscription_id)
         .single()
       if (!sub) return
-      const prop = (Array.isArray(sub.property) ? sub.property[0] : sub.property) as { label?: string; address_line?: string } | null
-      await notifyCustomer(admin, r.user_id, 'membership_purchased', {
-        plan_name: (sub.plan_snapshot as { name?: string })?.name ?? 'Membership',
-        property: prop ? `${prop.label ?? 'your home'} (${prop.address_line ?? ''})` : 'your home',
-        start_date: fmtDate(sub.start_date),
-        end_date: fmtDate(sub.end_date),
-      }, { reference: { type: 'membership', id: sub.id } })
+      const prop = (Array.isArray(sub.property) ? sub.property[0] : sub.property) as {
+        label?: string
+        address_line?: string
+      } | null
+      await notifyCustomer(
+        admin,
+        r.user_id,
+        'membership_purchased',
+        {
+          plan_name: (sub.plan_snapshot as { name?: string })?.name ?? 'Membership',
+          property: prop ? `${prop.label ?? 'your home'} (${prop.address_line ?? ''})` : 'your home',
+          start_date: fmtDate(sub.start_date),
+          end_date: fmtDate(sub.end_date),
+        },
+        { reference: { type: 'membership', id: sub.id } },
+      )
     } else if (r.request_id) {
-      const { data: req } = await admin.from('maintenance_requests').select('id, request_number').eq('id', r.request_id).single()
-      await notifyCustomer(admin, r.user_id, 'maintenance_payment_received', {
-        amount: rupees(r.amount ?? 0),
-        request_number: req?.request_number ?? '',
-        request_id: r.request_id,
-      }, { reference: { type: 'maintenance_request', id: r.request_id } })
+      const { data: req } = await admin
+        .from('maintenance_requests')
+        .select('id, request_number')
+        .eq('id', r.request_id)
+        .single()
+      await notifyCustomer(
+        admin,
+        r.user_id,
+        'maintenance_payment_received',
+        {
+          amount: rupees(r.amount ?? 0),
+          request_number: req?.request_number ?? '',
+          request_id: r.request_id,
+        },
+        { reference: { type: 'maintenance_request', id: r.request_id } },
+      )
     }
   } catch (err) {
     console.error('[maintenance] payment notification failed', err instanceof Error ? err.message : 'unknown')

@@ -9,7 +9,9 @@ import { TrendingUp, Clock, XCircle } from 'lucide-react'
 
 export default async function AdminPaymentsPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const adminSupabase = createAdminClient()
@@ -18,27 +20,32 @@ export default async function AdminPaymentsPage() {
 
   const { data: payments } = await adminSupabase
     .from('payments')
-    .select(`*, booking:bookings(booking_number, total_amount, homeowner:user_profiles!bookings_homeowner_profile_fkey(full_name))`)
+    .select(
+      `*, booking:bookings(booking_number, total_amount, homeowner:user_profiles!bookings_homeowner_profile_fkey(full_name))`,
+    )
     .order('created_at', { ascending: false })
     .limit(200)
 
   const list = payments ?? []
   const totalCaptured = list.filter((p) => p.status === 'captured').reduce((sum, p) => sum + p.amount, 0)
-  const totalPending  = list.filter((p) => p.status === 'created').reduce((sum, p) => sum + p.amount, 0)
-  const totalFailed   = list.filter((p) => p.status === 'failed').reduce((sum, p) => sum + p.amount, 0)
+  const totalPending = list.filter((p) => p.status === 'created').reduce((sum, p) => sum + p.amount, 0)
+  const totalFailed = list.filter((p) => p.status === 'failed').reduce((sum, p) => sum + p.amount, 0)
 
   function statusBadgeVariant(status: string): 'emerald' | 'red' | 'purple' | 'outline' {
     switch (status) {
-      case 'captured': return 'emerald'
-      case 'failed':   return 'red'
-      case 'refunded': return 'purple'
-      default:         return 'outline'
+      case 'captured':
+        return 'emerald'
+      case 'failed':
+        return 'red'
+      case 'refunded':
+        return 'purple'
+      default:
+        return 'outline'
     }
   }
 
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-6xl">
-
       {/* Header */}
       <div>
         <h1 className="page-title">Payments</h1>
@@ -47,9 +54,14 @@ export default async function AdminPaymentsPage() {
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-3">
-        <StatCard label="Total Collected"   value={formatCurrency(totalCaptured)} icon={<TrendingUp size={18} />} positive />
+        <StatCard
+          label="Total Collected"
+          value={formatCurrency(totalCaptured)}
+          icon={<TrendingUp size={18} />}
+          positive
+        />
         <StatCard label="Pending / In-flight" value={formatCurrency(totalPending)} icon={<Clock size={18} />} />
-        <StatCard label="Failed"            value={formatCurrency(totalFailed)}   icon={<XCircle size={18} />} />
+        <StatCard label="Failed" value={formatCurrency(totalFailed)} icon={<XCircle size={18} />} />
       </div>
 
       {/* Table */}
@@ -70,7 +82,10 @@ export default async function AdminPaymentsPage() {
             {list.map((p) => (
               <tr key={p.id} className="hover:bg-paper-50 transition-colors">
                 <td className="px-4 py-3 font-mono text-xs">
-                  <Link href={`/admin/bookings/${p.booking_id}`} className="text-cobalt-500 hover:text-cobalt-700 hover:underline">
+                  <Link
+                    href={`/admin/bookings/${p.booking_id}`}
+                    className="text-cobalt-500 hover:text-cobalt-700 hover:underline"
+                  >
                     {(p.booking as any)?.booking_number ?? p.booking_id.slice(0, 8)}
                   </Link>
                 </td>
@@ -88,7 +103,9 @@ export default async function AdminPaymentsPage() {
             ))}
             {list.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center py-12 text-stone-500">No payments recorded yet.</td>
+                <td colSpan={7} className="text-center py-12 text-stone-500">
+                  No payments recorded yet.
+                </td>
               </tr>
             )}
           </tbody>

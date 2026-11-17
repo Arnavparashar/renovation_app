@@ -10,20 +10,20 @@ Website and operations platform for **HomeServe**, a home-renovation business in
 
 Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
 
-| Doc | Purpose |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Source of truth: stack, structure, schema summary, conventions, known issues, decisions |
-| [specs/PRD.md](specs/PRD.md) | Product requirements and priorities |
-| [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) | Ordered task list |
-| [docs/AUDIT.md](docs/AUDIT.md) | Repository audit + column-level schema |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale: BUILD-PLAN T2.5) |
-| [docs/INCIDENT_RESPONSE.md](docs/INCIDENT_RESPONSE.md) | Data-breach runbook |
-| [docs/DPA_INVESTIGATION.md](docs/DPA_INVESTIGATION.md), [docs/SUPABASE_AUDIT.md](docs/SUPABASE_AUDIT.md) | Vendor DPA status; Supabase dashboard settings to verify |
-
+| Doc                                                                                                      | Purpose                                                                                 |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                                                                                   | Source of truth: stack, structure, schema summary, conventions, known issues, decisions |
+| [specs/PRD.md](specs/PRD.md)                                                                             | Product requirements and priorities                                                     |
+| [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md)                                                                 | Ordered task list                                                                       |
+| [docs/AUDIT.md](docs/AUDIT.md)                                                                           | Repository audit + column-level schema                                                  |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                                                                 | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale: BUILD-PLAN T2.5)     |
+| [docs/INCIDENT_RESPONSE.md](docs/INCIDENT_RESPONSE.md)                                                   | Data-breach runbook                                                                     |
+| [docs/DPA_INVESTIGATION.md](docs/DPA_INVESTIGATION.md), [docs/SUPABASE_AUDIT.md](docs/SUPABASE_AUDIT.md) | Vendor DPA status; Supabase dashboard settings to verify                                |
 
 ## Setup
 
 **Prerequisites:**
+
 - Node **22.x** (`nvm use` reads `.nvmrc`)
 - npm
 - a Supabase project
@@ -46,6 +46,7 @@ Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
    ```
 
    On first visit to `/admin`, the admin must enrol TOTP MFA.
+
 5. Start the dev server:
 
    ```bash
@@ -77,12 +78,12 @@ CRON_SECRET
 
 ## Commands
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run build` / `npm start` | Production build / serve |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | Type-check |
+| Command                                                                     | Purpose                             |
+| --------------------------------------------------------------------------- | ----------------------------------- |
+| `npm run dev`                                                               | Dev server                          |
+| `npm run build` / `npm start`                                               | Production build / serve            |
+| `npm run lint`                                                              | ESLint                              |
+| `npx tsc --noEmit`                                                          | Type-check                          |
 | `node scripts/set-role.mjs <email> <admin\|contractor> ["Name" "Password"]` | Create or promote internal accounts |
 
 ## Folder structure

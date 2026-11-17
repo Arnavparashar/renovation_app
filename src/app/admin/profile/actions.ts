@@ -11,7 +11,9 @@ interface ProfileUpdate {
 
 export async function updateAdminProfile(data: ProfileUpdate): Promise<{ error?: string } | undefined> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const { error } = await supabase

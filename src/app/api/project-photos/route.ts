@@ -13,7 +13,9 @@ import { createAdminClient } from '@/lib/supabase/admin'
  */
 export async function GET(req: NextRequest) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
@@ -23,14 +25,17 @@ export async function GET(req: NextRequest) {
   const admin = createAdminClient()
 
   // Role check
-  const { data: profile } = await admin
-    .from('user_profiles').select('role').eq('user_id', user.id).single()
+  const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
   const isAdmin = profile?.role === 'admin'
 
   // For non-admin users, verify they own the booking
   if (!isAdmin) {
     const { data: booking } = await admin
-      .from('bookings').select('id').eq('id', bookingId).eq('homeowner_id', user.id).maybeSingle()
+      .from('bookings')
+      .select('id')
+      .eq('id', bookingId)
+      .eq('homeowner_id', user.id)
+      .maybeSingle()
     if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
   }
 
@@ -45,9 +50,7 @@ export async function GET(req: NextRequest) {
   if (!photos?.length) return NextResponse.json({ photos: [] })
 
   const paths = photos.map((p) => p.storage_path)
-  const { data: signed } = await admin.storage
-    .from('project-media')
-    .createSignedUrls(paths, 3600)
+  const { data: signed } = await admin.storage.from('project-media').createSignedUrls(paths, 3600)
 
   const signedMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 

@@ -23,30 +23,59 @@ export async function POST(req: Request) {
     admin.from('customer_properties').select('id').eq('id', property_id).eq('user_id', user.id).maybeSingle(),
   ])
   if (!prop) return NextResponse.json({ error: 'Property not found' }, { status: 404 })
-  if (!plan || !planPurchasable(plan)) return NextResponse.json({ error: 'This plan is not available to buy yet.' }, { status: 409 })
+  if (!plan || !planPurchasable(plan))
+    return NextResponse.json({ error: 'This plan is not available to buy yet.' }, { status: 409 })
 
   if (plan.requires_homeserve_project) {
-    const { count } = await admin.from('bookings').select('id', { count: 'exact', head: true })
-      .eq('homeowner_id', user.id).eq('booking_type', 'project').eq('status', 'completed')
+    const { count } = await admin
+      .from('bookings')
+      .select('id', { count: 'exact', head: true })
+      .eq('homeowner_id', user.id)
+      .eq('booking_type', 'project')
+      .eq('status', 'completed')
     if (!count) return NextResponse.json({ error: 'This plan is for homes renovated by HomeServe.' }, { status: 403 })
   }
 
-  const { data: live } = await admin.from('maintenance_subscriptions').select('id, status')
-    .eq('property_id', property_id).in('status', ['active', 'upcoming']).limit(1)
-  if (live && live.length) return NextResponse.json({ error: 'This home already has a membership. Renew it from your membership page.' }, { status: 409 })
+  const { data: live } = await admin
+    .from('maintenance_subscriptions')
+    .select('id, status')
+    .eq('property_id', property_id)
+    .in('status', ['active', 'upcoming'])
+    .limit(1)
+  if (live && live.length)
+    return NextResponse.json(
+      { error: 'This home already has a membership. Renew it from your membership page.' },
+      { status: 409 },
+    )
 
   const snapshot = snapshotOf(plan)
-  const { data: pending } = await admin.from('maintenance_subscriptions').select('id')
-    .eq('property_id', property_id).eq('status', 'pending_payment').maybeSingle()
+  const { data: pending } = await admin
+    .from('maintenance_subscriptions')
+    .select('id')
+    .eq('property_id', property_id)
+    .eq('status', 'pending_payment')
+    .maybeSingle()
 
   let subId = pending?.id as string | undefined
   if (subId) {
-    await admin.from('maintenance_subscriptions').update({ plan_id, plan_snapshot: snapshot, price_paid: plan.annual_price }).eq('id', subId)
+    await admin
+      .from('maintenance_subscriptions')
+      .update({ plan_id, plan_snapshot: snapshot, price_paid: plan.annual_price })
+      .eq('id', subId)
   } else {
-    const { data: created, error } = await admin.from('maintenance_subscriptions').insert({
-      user_id: user.id, plan_id, property_id, status: 'pending_payment', plan_snapshot: snapshot,
-      price_paid: plan.annual_price, created_by: user.id,
-    }).select('id').single()
+    const { data: created, error } = await admin
+      .from('maintenance_subscriptions')
+      .insert({
+        user_id: user.id,
+        plan_id,
+        property_id,
+        status: 'pending_payment',
+        plan_snapshot: snapshot,
+        price_paid: plan.annual_price,
+        created_by: user.id,
+      })
+      .select('id')
+      .single()
     if (error || !created) {
       console.error('[memberships] insert', error?.code, error?.hint)
       return NextResponse.json({ error: 'Could not start the membership' }, { status: 500 })
@@ -56,8 +85,12 @@ export async function POST(req: Request) {
 
   try {
     const razorpay = await createMaintenanceOrder(admin, {
-      userId: user.id, kind: 'membership', subscriptionId: subId, amount: Number(plan.annual_price),
-      description: `${plan.name} membership`, receipt: `mship_${subId!.replace(/-/g, '')}`,
+      userId: user.id,
+      kind: 'membership',
+      subscriptionId: subId,
+      amount: Number(plan.annual_price),
+      description: `${plan.name} membership`,
+      receipt: `mship_${subId!.replace(/-/g, '')}`,
     })
     return NextResponse.json({ success: true, subscription_id: subId, razorpay })
   } catch (err) {

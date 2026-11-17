@@ -10,12 +10,16 @@ import ContractorJobActions from '@/components/contractor/JobActions'
 import { ChevronLeft } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Job Detail' }
-interface Props { params: Promise<{ id: string }> }
+interface Props {
+  params: Promise<{ id: string }>
+}
 
 export default async function ContractorJobDetail({ params }: Props) {
   const { id } = await params
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect(`/login?redirect=/contractor/jobs/${id}`)
 
   const adminSupabase = createAdminClient()
@@ -31,7 +35,11 @@ export default async function ContractorJobDetail({ params }: Props) {
 
   if (!job) notFound()
   // bookings.homeowner_id references auth.users, not user_profiles, so PostgREST cannot embed the profile: look it up directly.
-  const { data: customer } = await adminSupabase.from('user_profiles').select('full_name, phone, city').eq('user_id', job.homeowner_id).maybeSingle()
+  const { data: customer } = await adminSupabase
+    .from('user_profiles')
+    .select('full_name, phone, city')
+    .eq('user_id', job.homeowner_id)
+    .maybeSingle()
 
   const milestones = (job.milestones as any[]) ?? []
 
@@ -43,10 +51,12 @@ export default async function ContractorJobDetail({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl p-5 sm:p-8">
-
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm mb-6">
-        <Link href="/contractor/jobs" className="flex items-center gap-1 text-stone-600 hover:text-ink-900 transition-colors">
+        <Link
+          href="/contractor/jobs"
+          className="flex items-center gap-1 text-stone-600 hover:text-ink-900 transition-colors"
+        >
           <ChevronLeft size={14} />
           My Jobs
         </Link>
@@ -69,21 +79,44 @@ export default async function ContractorJobDetail({ params }: Props) {
 
       <div className="space-y-5">
         <Card>
-          <CardHeader><CardTitle>Job Details</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Job Details</CardTitle>
+          </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 text-sm min-[480px]:grid-cols-2">
-            <div><p className="text-stone-500 text-xs mb-1">Customer</p><p className="font-medium text-ink-900">{customer?.full_name}</p></div>
-            <div><p className="text-stone-500 text-xs mb-1">Phone</p><p className="font-medium text-ink-900">{customer?.phone ?? '—'}</p></div>
-            <div className="min-[480px]:col-span-2"><p className="text-stone-500 text-xs mb-1">Address</p><p className="font-medium text-ink-900">{job.address}, {job.city}</p></div>
-            <div><p className="text-stone-500 text-xs mb-1">Date</p><p className="font-medium text-ink-900">{formatDate(job.scheduled_date)} at {job.scheduled_time}</p></div>
+            <div>
+              <p className="text-stone-500 text-xs mb-1">Customer</p>
+              <p className="font-medium text-ink-900">{customer?.full_name}</p>
+            </div>
+            <div>
+              <p className="text-stone-500 text-xs mb-1">Phone</p>
+              <p className="font-medium text-ink-900">{customer?.phone ?? '—'}</p>
+            </div>
+            <div className="min-[480px]:col-span-2">
+              <p className="text-stone-500 text-xs mb-1">Address</p>
+              <p className="font-medium text-ink-900">
+                {job.address}, {job.city}
+              </p>
+            </div>
+            <div>
+              <p className="text-stone-500 text-xs mb-1">Date</p>
+              <p className="font-medium text-ink-900">
+                {formatDate(job.scheduled_date)} at {job.scheduled_time}
+              </p>
+            </div>
             {job.description && (
-              <div className="min-[480px]:col-span-2"><p className="text-stone-500 text-xs mb-1">Description</p><p className="font-medium text-ink-900">{job.description}</p></div>
+              <div className="min-[480px]:col-span-2">
+                <p className="text-stone-500 text-xs mb-1">Description</p>
+                <p className="font-medium text-ink-900">{job.description}</p>
+              </div>
             )}
           </CardContent>
         </Card>
 
         {job.booking_type === 'project' && milestones.length > 0 && (
           <Card>
-            <CardHeader><CardTitle>Milestones</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle>Milestones</CardTitle>
+            </CardHeader>
             <CardContent className="space-y-3">
               {milestones
                 .sort((a: any, b: any) => a.milestone_number - b.milestone_number)

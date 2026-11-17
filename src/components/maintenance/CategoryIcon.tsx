@@ -1,6 +1,18 @@
 import {
-  Droplets, Zap, Hammer, Snowflake, Refrigerator, Bug, SprayCan, PaintRoller,
-  Umbrella, ShowerHead, CookingPot, ClipboardCheck, Wrench, type LucideIcon,
+  Droplets,
+  Zap,
+  Hammer,
+  Snowflake,
+  Refrigerator,
+  Bug,
+  SprayCan,
+  PaintRoller,
+  Umbrella,
+  ShowerHead,
+  CookingPot,
+  ClipboardCheck,
+  Wrench,
+  type LucideIcon,
 } from 'lucide-react'
 import type { MaintenanceCategory } from '@/lib/maintenance/config'
 
@@ -19,7 +31,15 @@ const ICONS: Record<MaintenanceCategory, LucideIcon> = {
   home_inspection: ClipboardCheck,
 }
 
-export function CategoryIcon({ category, size = 20, className }: { category: MaintenanceCategory; size?: number; className?: string }) {
+export function CategoryIcon({
+  category,
+  size = 20,
+  className,
+}: {
+  category: MaintenanceCategory
+  size?: number
+  className?: string
+}) {
   const Icon = ICONS[category] ?? Wrench
   return <Icon size={size} className={className} />
 }

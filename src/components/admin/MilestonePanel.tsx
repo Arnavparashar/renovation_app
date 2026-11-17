@@ -58,8 +58,12 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
   if (!milestones.length) {
     return (
       <Card>
-        <CardHeader><CardTitle>Milestones</CardTitle></CardHeader>
-        <CardContent><p className="text-sm text-stone-500">Milestones will appear here once the booking is confirmed.</p></CardContent>
+        <CardHeader>
+          <CardTitle>Milestones</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-stone-500">Milestones will appear here once the booking is confirmed.</p>
+        </CardContent>
       </Card>
     )
   }
@@ -68,18 +72,23 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
     <>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       <Card>
-        <CardHeader><CardTitle>Payment Milestones — 20 / 40 / 40</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Payment Milestones — 20 / 40 / 40</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-3">
           {error && <p className="text-sm text-rose-700 mb-2">{error}</p>}
           {milestones
             .sort((a, b) => a.milestone_number - b.milestone_number)
             .map((m) => {
-              const paymentForMilestone = payments.find(p => p.payment_type === `milestone_${m.milestone_number}`)
+              const paymentForMilestone = payments.find((p) => p.payment_type === `milestone_${m.milestone_number}`)
               const isPaid = paymentForMilestone?.status === 'captured'
               const canTrigger = m.milestone_number > 1 && m.status === 'pending' && !isPaid
 
               return (
-                <div key={m.id} className={`border p-4 ${isPaid ? 'border-sage-200 bg-sage-50' : m.status === 'completed' ? 'border-cobalt-200 bg-cobalt-50' : 'border-ink-900/15 bg-white'}`}>
+                <div
+                  key={m.id}
+                  className={`border p-4 ${isPaid ? 'border-sage-200 bg-sage-50' : m.status === 'completed' ? 'border-cobalt-200 bg-cobalt-50' : 'border-ink-900/15 bg-white'}`}
+                >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-ink-900">
@@ -88,7 +97,15 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-ink-900">{formatCurrency(m.amount)}</span>
-                      <Badge className={isPaid ? 'bg-sage-100 text-sage-800' : m.status === 'completed' ? 'bg-cobalt-100 text-cobalt-800' : 'bg-paper-100 text-stone-600'}>
+                      <Badge
+                        className={
+                          isPaid
+                            ? 'bg-sage-100 text-sage-800'
+                            : m.status === 'completed'
+                              ? 'bg-cobalt-100 text-cobalt-800'
+                              : 'bg-paper-100 text-stone-600'
+                        }
+                      >
                         {isPaid ? '✓ Paid' : m.status === 'completed' ? 'Awaiting Payment' : m.status}
                       </Badge>
                     </div>
@@ -96,7 +113,9 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
 
                   {m.notes && <p className="text-xs text-stone-500 mb-2">{m.notes}</p>}
                   {m.completed_at && (
-                    <p className="text-xs text-stone-500">Completed: {new Date(m.completed_at).toLocaleDateString('en-IN')}</p>
+                    <p className="text-xs text-stone-500">
+                      Completed: {new Date(m.completed_at).toLocaleDateString('en-IN')}
+                    </p>
                   )}
 
                   {canTrigger && (

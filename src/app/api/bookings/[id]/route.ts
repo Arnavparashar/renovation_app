@@ -10,30 +10,30 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
   const { id } = await params
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const adminSupabase = createAdminClient()
 
   // Verify profile
-  const { data: profile } = await adminSupabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await adminSupabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
   if (!profile) return NextResponse.json({ error: 'Profile not found' }, { status: 403 })
 
   let query = adminSupabase
     .from('bookings')
-    .select(`
+    .select(
+      `
       *,
       service:services(*),
       homeowner:user_profiles!bookings_homeowner_profile_fkey(full_name, phone, email),
       contractor:user_profiles!bookings_contractor_profile_fkey(full_name, phone),
       milestones(*),
       payments(*)
-    `)
+    `,
+    )
     .eq('id', id)
 
   // Scope by role — must reassign; query builder is immutable

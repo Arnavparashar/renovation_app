@@ -23,8 +23,19 @@ async function rpc(admin: SupabaseClient, fn: string, args: Record<string, unkno
   return data as SettleResult
 }
 
-export const settlePayment = (admin: SupabaseClient, orderId: string, paymentId: string, signature?: string, payload?: unknown) =>
-  rpc(admin, 'settle_payment', { p_order_id: orderId, p_payment_id: paymentId, p_signature: signature ?? null, p_payload: payload ?? null })
+export const settlePayment = (
+  admin: SupabaseClient,
+  orderId: string,
+  paymentId: string,
+  signature?: string,
+  payload?: unknown,
+) =>
+  rpc(admin, 'settle_payment', {
+    p_order_id: orderId,
+    p_payment_id: paymentId,
+    p_signature: signature ?? null,
+    p_payload: payload ?? null,
+  })
 
 export const failPayment = (admin: SupabaseClient, orderId: string, payload?: unknown) =>
   rpc(admin, 'fail_payment', { p_order_id: orderId, p_payload: payload ?? null })

@@ -7,61 +7,138 @@ import { SheetTag } from '@/components/arch/SheetTag'
 import { PlanWatermark } from '@/components/arch/PlanWatermark'
 import { JsonLd, breadcrumbJsonLd } from '@/lib/seo'
 
-const CITY_DATA: Record<string, {
-  name: string
-  fullName: string
-  description: string
-  areas: string[]
-  snippet: string
-}> = {
-  'delhi': {
+const CITY_DATA: Record<
+  string,
+  {
+    name: string
+    fullName: string
+    description: string
+    areas: string[]
+    snippet: string
+  }
+> = {
+  delhi: {
     name: 'Delhi',
     fullName: 'Delhi',
-    description: 'Home renovation services across Delhi — South Delhi, North Delhi, East Delhi, West Delhi, Dwarka, Rohini, Lajpat Nagar, Vasant Kunj and all localities.',
-    areas: ['South Delhi', 'North Delhi', 'Vasant Kunj', 'Lajpat Nagar', 'Dwarka', 'Rohini', 'Saket', 'Greater Kailash', 'Janakpuri', 'Pitampura'],
+    description:
+      'Home renovation services across Delhi — South Delhi, North Delhi, East Delhi, West Delhi, Dwarka, Rohini, Lajpat Nagar, Vasant Kunj and all localities.',
+    areas: [
+      'South Delhi',
+      'North Delhi',
+      'Vasant Kunj',
+      'Lajpat Nagar',
+      'Dwarka',
+      'Rohini',
+      'Saket',
+      'Greater Kailash',
+      'Janakpuri',
+      'Pitampura',
+    ],
     snippet: 'Delhi',
   },
-  'noida': {
+  noida: {
     name: 'Noida',
     fullName: 'Noida',
-    description: 'Home renovation services in Noida — Sector 50, Sector 62, Sector 137, Sector 143, Sector 150, Expressway sectors and all residential areas.',
-    areas: ['Sector 50', 'Sector 62', 'Sector 78', 'Sector 100', 'Sector 119', 'Sector 137', 'Sector 143', 'Sector 150', 'Sector 168'],
+    description:
+      'Home renovation services in Noida — Sector 50, Sector 62, Sector 137, Sector 143, Sector 150, Expressway sectors and all residential areas.',
+    areas: [
+      'Sector 50',
+      'Sector 62',
+      'Sector 78',
+      'Sector 100',
+      'Sector 119',
+      'Sector 137',
+      'Sector 143',
+      'Sector 150',
+      'Sector 168',
+    ],
     snippet: 'Noida',
   },
   'greater-noida': {
     name: 'Greater Noida',
     fullName: 'Greater Noida',
-    description: 'Home renovation services in Greater Noida — Knowledge Park, Gamma, Delta, Omicron, Zeta sectors and all residential societies.',
-    areas: ['Knowledge Park 1', 'Knowledge Park 2', 'Gamma 1 & 2', 'Delta 1 & 2', 'Omicron 1 & 2', 'Zeta 1 & 2', 'Alpha 1 & 2', 'Beta 1 & 2', 'Sector 1, 2, 3'],
+    description:
+      'Home renovation services in Greater Noida — Knowledge Park, Gamma, Delta, Omicron, Zeta sectors and all residential societies.',
+    areas: [
+      'Knowledge Park 1',
+      'Knowledge Park 2',
+      'Gamma 1 & 2',
+      'Delta 1 & 2',
+      'Omicron 1 & 2',
+      'Zeta 1 & 2',
+      'Alpha 1 & 2',
+      'Beta 1 & 2',
+      'Sector 1, 2, 3',
+    ],
     snippet: 'Greater Noida',
   },
-  'ghaziabad': {
+  ghaziabad: {
     name: 'Ghaziabad',
     fullName: 'Ghaziabad',
-    description: 'Home renovation services in Ghaziabad — Indirapuram, Vaishali, Raj Nagar Extension, Crossings Republik and all localities.',
-    areas: ['Indirapuram', 'Vaishali', 'Raj Nagar Extension', 'Crossings Republik', 'Kaushambi', 'Govindpuram', 'Pratap Vihar', 'Sahibabad', 'Loni'],
+    description:
+      'Home renovation services in Ghaziabad — Indirapuram, Vaishali, Raj Nagar Extension, Crossings Republik and all localities.',
+    areas: [
+      'Indirapuram',
+      'Vaishali',
+      'Raj Nagar Extension',
+      'Crossings Republik',
+      'Kaushambi',
+      'Govindpuram',
+      'Pratap Vihar',
+      'Sahibabad',
+      'Loni',
+    ],
     snippet: 'Ghaziabad',
   },
-  'gurugram': {
+  gurugram: {
     name: 'Gurugram',
     fullName: 'Gurugram (Gurgaon)',
-    description: 'Home renovation services in Gurugram — DLF Phases, Sohna Road, Golf Course Road, Sector 56, South City and all sectors.',
-    areas: ['DLF Phase 1–5', 'Sector 56', 'Sector 57', 'South City 1 & 2', 'Golf Course Road', 'Sohna Road', 'Palam Vihar', 'Sector 82', 'Sector 89'],
+    description:
+      'Home renovation services in Gurugram — DLF Phases, Sohna Road, Golf Course Road, Sector 56, South City and all sectors.',
+    areas: [
+      'DLF Phase 1–5',
+      'Sector 56',
+      'Sector 57',
+      'South City 1 & 2',
+      'Golf Course Road',
+      'Sohna Road',
+      'Palam Vihar',
+      'Sector 82',
+      'Sector 89',
+    ],
     snippet: 'Gurugram',
   },
-  'faridabad': {
+  faridabad: {
     name: 'Faridabad',
     fullName: 'Faridabad',
-    description: 'Home renovation services in Faridabad — NIT, Sector 15, Green Field Colony, Old Faridabad and all localities.',
-    areas: ['NIT Faridabad', 'Sector 15', 'Sector 21C', 'Green Field Colony', 'Old Faridabad', 'BPTP Parklands', 'Neharpar', 'Escorts Colony'],
+    description:
+      'Home renovation services in Faridabad — NIT, Sector 15, Green Field Colony, Old Faridabad and all localities.',
+    areas: [
+      'NIT Faridabad',
+      'Sector 15',
+      'Sector 21C',
+      'Green Field Colony',
+      'Old Faridabad',
+      'BPTP Parklands',
+      'Neharpar',
+      'Escorts Colony',
+    ],
     snippet: 'Faridabad',
   },
 }
 
 const SERVICES = [
-  'Full Home Renovation', 'Kitchen Renovation', 'Bathroom Renovation',
-  'Painting', 'Flooring', 'False Ceiling', 'Electrical', 'Plumbing',
-  'Carpentry & Wardrobes', 'Modular Kitchen', 'Civil Work',
+  'Full Home Renovation',
+  'Kitchen Renovation',
+  'Bathroom Renovation',
+  'Painting',
+  'Flooring',
+  'False Ceiling',
+  'Electrical',
+  'Plumbing',
+  'Carpentry & Wardrobes',
+  'Modular Kitchen',
+  'Civil Work',
 ]
 
 interface Props {
@@ -83,7 +160,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `painting services ${data.name}`,
     ],
     alternates: { canonical: `/locations/${city}` },
-    openGraph: { title: `Home Renovation in ${data.fullName}`, description: data.description, url: `/locations/${city}` },
+    openGraph: {
+      title: `Home Renovation in ${data.fullName}`,
+      description: data.description,
+      url: `/locations/${city}`,
+    },
   }
 }
 
@@ -98,10 +179,14 @@ export default async function LocationPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: data.fullName, path: `/locations/${city}` }])} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: data.fullName, path: `/locations/${city}` },
+        ])}
+      />
       <MarketingNav />
       <main className="min-h-screen bg-paper-100 pt-20">
-
         {/* Hero */}
         <section className="section bg-blueprint border-b-2 border-ink-900 relative overflow-hidden">
           <PlanWatermark />
@@ -127,14 +212,15 @@ export default async function LocationPage({ params }: Props) {
         {/* Services in this city */}
         <section className="section bg-white">
           <div className="container-site">
-            <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-6">
-              Our services in {data.name}
-            </h2>
+            <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-6">Our services in {data.name}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {SERVICES.map((s) => (
                 <Link
                   key={s}
-                  href={`/services/${s.toLowerCase().replace(/[&\s]+/g, '-').replace(/-+/g, '-')}`}
+                  href={`/services/${s
+                    .toLowerCase()
+                    .replace(/[&\s]+/g, '-')
+                    .replace(/-+/g, '-')}`}
                   className="flex items-center gap-2.5 p-4 border border-ink-900/15 hover:border-cobalt-300 hover:bg-cobalt-50 transition-all group"
                 >
                   <CheckCircle size={14} className="text-cobalt-400 group-hover:text-cobalt-600 shrink-0" />
@@ -148,12 +234,13 @@ export default async function LocationPage({ params }: Props) {
         {/* Areas */}
         <section className="section bg-stone-50">
           <div className="container-site max-w-3xl">
-            <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-4">
-              Areas we serve in {data.name}
-            </h2>
+            <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-4">Areas we serve in {data.name}</h2>
             <div className="flex flex-wrap gap-2">
               {data.areas.map((area) => (
-                <span key={area} className="flex items-center gap-1.5 px-3 py-1.5 border border-stone-200 bg-white text-sm text-stone-600">
+                <span
+                  key={area}
+                  className="flex items-center gap-1.5 px-3 py-1.5 border border-stone-200 bg-white text-sm text-stone-600"
+                >
                   <MapPin size={12} className="text-cobalt-400" />
                   {area}
                 </span>
@@ -185,7 +272,6 @@ export default async function LocationPage({ params }: Props) {
             </div>
           </div>
         </section>
-
       </main>
       <Footer />
     </>

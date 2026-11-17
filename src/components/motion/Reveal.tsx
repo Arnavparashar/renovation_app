@@ -53,8 +53,7 @@ export function SplitWords({
         <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]" aria-hidden>
           <motion.span
             className={
-              'inline-block ' +
-              (emphasisFrom !== undefined && i >= emphasisFrom ? 'italic text-cream-200' : '')
+              'inline-block ' + (emphasisFrom !== undefined && i >= emphasisFrom ? 'italic text-cream-200' : '')
             }
             initial={reduce ? false : { y: '110%' }}
             animate={{ y: 0 }}

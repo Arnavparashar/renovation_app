@@ -81,7 +81,6 @@ export async function POST(req: Request) {
     }).catch(console.error)
 
     return NextResponse.json({ success: true, booking })
-
   } catch (err) {
     console.error('[admin/assign-contractor]', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -186,7 +185,6 @@ export async function PUT(req: Request) {
         key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
       },
     })
-
   } catch (err) {
     console.error('[admin/milestone-next]', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

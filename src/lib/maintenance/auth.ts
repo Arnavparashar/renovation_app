@@ -5,16 +5,16 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 type Admin = ReturnType<typeof createAdminClient>
 
-export type Auth =
-  | { ok: true; user: User; admin: Admin; role: string }
-  | { ok: false; res: NextResponse }
+export type Auth = { ok: true; user: User; admin: Admin; role: string } | { ok: false; res: NextResponse }
 
 const deny = (status: number, error: string): Auth => ({ ok: false, res: NextResponse.json({ error }, { status }) })
 
 /** Signed-in user (server-verified). `admin` is the service-role client for writes the API has authorised. */
 export async function requireUser(): Promise<Auth> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return deny(401, 'Unauthorized')
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()

@@ -29,7 +29,9 @@ const fail = (status: number, error: string): ApiAuthResult => ({
 /** Authenticated user (any role). */
 export async function requireAuthApi(): Promise<ApiAuthResult> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return fail(401, 'Unauthorized')
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()

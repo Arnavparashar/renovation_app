@@ -23,7 +23,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
   }
 
-  const { data: pay } = await admin.from('maintenance_payments').select('id, user_id').eq('razorpay_order_id', razorpay_order_id).maybeSingle()
+  const { data: pay } = await admin
+    .from('maintenance_payments')
+    .select('id, user_id')
+    .eq('razorpay_order_id', razorpay_order_id)
+    .maybeSingle()
   if (!pay) return NextResponse.json({ error: 'Payment record not found' }, { status: 404 })
   if (pay.user_id !== user.id && role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 

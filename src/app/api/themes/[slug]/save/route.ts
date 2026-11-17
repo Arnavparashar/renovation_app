@@ -18,10 +18,12 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   if (!deviceId) return NextResponse.json({ error: 'Invalid device id' }, { status: 400 })
 
   const admin = createAdminClient()
-  const { error } = await admin.from('theme_saves').upsert(
-    { theme_slug: params.slug, device_id: deviceId },
-    { onConflict: 'theme_slug,device_id', ignoreDuplicates: true },
-  )
+  const { error } = await admin
+    .from('theme_saves')
+    .upsert(
+      { theme_slug: params.slug, device_id: deviceId },
+      { onConflict: 'theme_slug,device_id', ignoreDuplicates: true },
+    )
   if (error) return NextResponse.json({ error: 'Could not save' }, { status: 500 })
 
   const { data: count } = await admin.rpc('theme_save_count', { p_slug: params.slug })

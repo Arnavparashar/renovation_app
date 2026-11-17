@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: 'Contractor Applications — Admin' }
 
 export default async function AdminContractorApplicationsPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const admin = createAdminClient()
@@ -33,14 +35,20 @@ export default async function AdminContractorApplicationsPage() {
         <h1 className="page-title">Contractor Applications</h1>
         <p className="text-sm text-stone-500 mt-0.5">
           Review applications from the public{' '}
-          <a href="/careers" target="_blank" rel="noreferrer" className="text-cobalt-600 hover:underline">Careers</a>{' '}
+          <a href="/careers" target="_blank" rel="noreferrer" className="text-cobalt-600 hover:underline">
+            Careers
+          </a>{' '}
           page. Applying never creates an account or assigns a role — approving one here does.
         </p>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <StatCard label="Pending review" value={pending.length} icon={<UserPlus size={18} />} />
-        <StatCard label="Approved" value={applications.filter((a) => a.status === 'approved').length} icon={<UserPlus size={18} />} />
+        <StatCard
+          label="Approved"
+          value={applications.filter((a) => a.status === 'approved').length}
+          icon={<UserPlus size={18} />}
+        />
         <StatCard label="Total" value={applications.length} icon={<UserPlus size={18} />} />
       </div>
 

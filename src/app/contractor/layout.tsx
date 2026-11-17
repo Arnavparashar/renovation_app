@@ -16,12 +16,18 @@ async function getUser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
-        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) { cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) },
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+          cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        },
       },
     },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login?redirect=/contractor/dashboard')
   const { data: profile } = await supabase
     .from('user_profiles')
@@ -41,10 +47,10 @@ async function getUser() {
 }
 
 const NAV = [
-  { label: 'Dashboard',      href: '/contractor/dashboard',      icon: <LayoutDashboard size={17} /> },
-  { label: 'My Jobs',        href: '/contractor/jobs',           icon: <Briefcase size={17} /> },
-  { label: 'Notifications',  href: '/contractor/notifications',  icon: <Bell size={17} /> },
-  { label: 'Profile',        href: '/contractor/profile',        icon: <User size={17} /> },
+  { label: 'Dashboard', href: '/contractor/dashboard', icon: <LayoutDashboard size={17} /> },
+  { label: 'My Jobs', href: '/contractor/jobs', icon: <Briefcase size={17} /> },
+  { label: 'Notifications', href: '/contractor/notifications', icon: <Bell size={17} /> },
+  { label: 'Profile', href: '/contractor/profile', icon: <User size={17} /> },
 ]
 
 export const metadata: Metadata = noIndex

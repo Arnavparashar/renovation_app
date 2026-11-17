@@ -14,7 +14,10 @@ export async function notifyCustomer(
   userId: string,
   event: NotificationEvent,
   data: Record<string, string>,
-  opts: { reference?: { type: 'maintenance_request' | 'maintenance_visit' | 'membership' | 'project'; id: string }; sms?: boolean } = {},
+  opts: {
+    reference?: { type: 'maintenance_request' | 'maintenance_visit' | 'membership' | 'project'; id: string }
+    sms?: boolean
+  } = {},
 ) {
   try {
     const c = await contactFor(admin, userId)
@@ -43,7 +46,9 @@ export async function notifyTechnician(
   technicianId: string,
   event: NotificationEvent,
   data: Record<string, string>,
-  opts: { reference?: { type: 'maintenance_request' | 'maintenance_visit' | 'membership' | 'project'; id: string } } = {},
+  opts: {
+    reference?: { type: 'maintenance_request' | 'maintenance_visit' | 'membership' | 'project'; id: string }
+  } = {},
 ) {
   return notifyCustomer(admin, technicianId, event, data, opts)
 }
@@ -55,7 +60,18 @@ export async function addRequestEvent(
     request_id: string
     actor_id?: string | null
     actor_role: 'customer' | 'homeserve' | 'system'
-    event_type: 'created' | 'status_change' | 'message' | 'note' | 'assignment' | 'visit' | 'charges' | 'materials' | 'benefit' | 'payment' | 'media'
+    event_type:
+      | 'created'
+      | 'status_change'
+      | 'message'
+      | 'note'
+      | 'assignment'
+      | 'visit'
+      | 'charges'
+      | 'materials'
+      | 'benefit'
+      | 'payment'
+      | 'media'
     from_status?: string | null
     to_status?: string | null
     body?: string | null

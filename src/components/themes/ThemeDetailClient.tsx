@@ -1,13 +1,13 @@
-'use client';
-import { useState, useEffect, useRef } from 'react';
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { MarketingNav, Footer } from '@/components/shared/Navigation';
-import { getThemeBySlug, getSimilarThemes } from '@/lib/themes/data';
-import { JsonLd, breadcrumbJsonLd } from '@/lib/seo';
-import { isThemeSavedLocally, toggleThemeSave } from '@/lib/themes/device';
-import ThemeCarousel from '@/components/themes/ThemeCarousel';
-import { SavedThemesDrawer } from '@/components/themes/SavedThemesDrawer';
+'use client'
+import { useState, useEffect, useRef } from 'react'
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { MarketingNav, Footer } from '@/components/shared/Navigation'
+import { getThemeBySlug, getSimilarThemes } from '@/lib/themes/data'
+import { JsonLd, breadcrumbJsonLd } from '@/lib/seo'
+import { isThemeSavedLocally, toggleThemeSave } from '@/lib/themes/device'
+import ThemeCarousel from '@/components/themes/ThemeCarousel'
+import { SavedThemesDrawer } from '@/components/themes/SavedThemesDrawer'
 
 const TABS = [
   'Overview',
@@ -16,81 +16,90 @@ const TABS = [
   'Room Gallery',
   'Furniture & Lighting',
   'Indicative Pricing',
-  'Similar Themes'
-];
+  'Similar Themes',
+]
 
 export default function ThemeDetailClient({ slug }: { slug: string }) {
-  const theme = getThemeBySlug(slug);
-  if (!theme) { notFound(); }
+  const theme = getThemeBySlug(slug)
+  if (!theme) {
+    notFound()
+  }
 
-  const similar = getSimilarThemes(slug);
-  const [activeTab, setActiveTab] = useState('Overview');
-  const [activeRoom, setActiveRoom] = useState(theme.rooms[0]?.room ?? 'Living Room');
-  const [saved, setSaved] = useState(false);
-  const [savePending, setSavePending] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
-  const [navSticky, setNavSticky] = useState(false);
+  const similar = getSimilarThemes(slug)
+  const [activeTab, setActiveTab] = useState('Overview')
+  const [activeRoom, setActiveRoom] = useState(theme.rooms[0]?.room ?? 'Living Room')
+  const [saved, setSaved] = useState(false)
+  const [savePending, setSavePending] = useState(false)
+  const [copiedLink, setCopiedLink] = useState(false)
+  const navRef = useRef<HTMLDivElement>(null)
+  const [navSticky, setNavSticky] = useState(false)
 
   useEffect(() => {
-    const hero = document.getElementById('theme-hero');
-    if (!hero) return;
-    const observer = new IntersectionObserver(([entry]) => setNavSticky(!entry.isIntersecting), { threshold: 0 });
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
+    const hero = document.getElementById('theme-hero')
+    if (!hero) return
+    const observer = new IntersectionObserver(([entry]) => setNavSticky(!entry.isIntersecting), { threshold: 0 })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [])
 
-  useEffect(() => { setSaved(isThemeSavedLocally(slug)); }, [slug]);
+  useEffect(() => {
+    setSaved(isThemeSavedLocally(slug))
+  }, [slug])
 
   async function handleToggleSave() {
-    if (savePending) return;
-    setSavePending(true);
-    const next = !saved;
-    setSaved(next);
-    const count = await toggleThemeSave(slug, next);
+    if (savePending) return
+    setSavePending(true)
+    const next = !saved
+    setSaved(next)
+    const count = await toggleThemeSave(slug, next)
     if (count == null) {
-      setSaved(!next);
+      setSaved(!next)
     } else {
-      if (typeof window !== 'undefined') window.dispatchEvent(new Event('hs_saved_updated'));
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('hs_saved_updated'))
     }
-    setSavePending(false);
+    setSavePending(false)
   }
 
   function handleShare() {
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
+      navigator.clipboard.writeText(window.location.href)
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 2500)
     }
   }
 
-  const currentRoomData = theme.rooms.find(r => r.room === activeRoom);
+  const currentRoomData = theme.rooms.find((r) => r.room === activeRoom)
 
   return (
     <div className="min-h-screen bg-paper-50 text-ink-900">
-      <JsonLd data={breadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: 'Design themes', path: '/themes' },
-        { name: theme.name, path: `/themes/${slug}` }
-      ])} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Design themes', path: '/themes' },
+          { name: theme.name, path: `/themes/${slug}` },
+        ])}
+      />
       <MarketingNav />
 
       {/* ── HERO SECTION ── */}
-      <div id="theme-hero" className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-end overflow-hidden bg-stone-950">
+      <div
+        id="theme-hero"
+        className="relative min-h-[85vh] lg:min-h-[92vh] flex flex-col justify-end overflow-hidden bg-stone-950"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={theme.coverImage}
-          alt={theme.name}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        <img src={theme.coverImage} alt={theme.name} className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/20" />
 
         <div className="relative z-10 container-wide pb-16 pt-32">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-white/60 text-xs font-mono mb-6">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <Link href="/" className="hover:text-white transition-colors">
+              Home
+            </Link>
             <span>/</span>
-            <Link href="/themes" className="hover:text-white transition-colors">Design Themes</Link>
+            <Link href="/themes" className="hover:text-white transition-colors">
+              Design Themes
+            </Link>
             <span>/</span>
             <span className="text-white font-medium">{theme.name}</span>
           </div>
@@ -99,24 +108,38 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
             <div className="max-w-3xl">
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-4">
-                {theme.isTrending && <span className="px-3 py-1 text-xs font-mono font-bold bg-cobalt-400 text-ink-900 tracking-wider">TRENDING</span>}
-                {theme.isEditorPick && <span className="px-3 py-1 text-xs font-mono font-bold bg-amber-400 text-ink-900 tracking-wider">EDITOR&apos;S PICK</span>}
-                {theme.isNew && <span className="px-3 py-1 text-xs font-mono font-bold bg-emerald-400 text-ink-900 tracking-wider">NEW THEME</span>}
-                <span className="px-3 py-1 text-xs font-mono uppercase bg-white/20 text-white backdrop-blur-md">{theme.category} Style</span>
+                {theme.isTrending && (
+                  <span className="px-3 py-1 text-xs font-mono font-bold bg-cobalt-400 text-ink-900 tracking-wider">
+                    TRENDING
+                  </span>
+                )}
+                {theme.isEditorPick && (
+                  <span className="px-3 py-1 text-xs font-mono font-bold bg-amber-400 text-ink-900 tracking-wider">
+                    EDITOR&apos;S PICK
+                  </span>
+                )}
+                {theme.isNew && (
+                  <span className="px-3 py-1 text-xs font-mono font-bold bg-emerald-400 text-ink-900 tracking-wider">
+                    NEW THEME
+                  </span>
+                )}
+                <span className="px-3 py-1 text-xs font-mono uppercase bg-white/20 text-white backdrop-blur-md">
+                  {theme.category} Style
+                </span>
               </div>
 
               <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold text-white tracking-[-0.04em] leading-[0.95] mb-4">
                 {theme.name}
               </h1>
-              <p className="text-lg sm:text-xl text-stone-200 leading-relaxed font-light max-w-2xl">
-                {theme.tagline}
-              </p>
+              <p className="text-lg sm:text-xl text-stone-200 leading-relaxed font-light max-w-2xl">{theme.tagline}</p>
 
               {/* Quick Specs Badges */}
               <div className="flex flex-wrap items-center gap-4 mt-6 pt-6 border-t border-white/15 text-white/80 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="text-stone-400 font-mono uppercase">Est. Budget:</span>
-                  <span className="font-semibold text-white">{theme.budget.basic} – {theme.budget.luxury}</span>
+                  <span className="font-semibold text-white">
+                    {theme.budget.basic} – {theme.budget.luxury}
+                  </span>
                 </div>
                 <div className="w-1 h-1 rounded-full bg-white/30" />
                 <div className="flex items-center gap-2">
@@ -138,7 +161,9 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 className="coarse:min-h-12 flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold bg-cobalt-500 text-white hover:bg-cobalt-600 shadow-hard transition-all text-center"
               >
                 Start Renovation with This Look
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
               </Link>
 
               <div className="grid grid-cols-2 gap-2">
@@ -150,8 +175,15 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                       : 'bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-md'
                   }`}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill={saved ? 'white' : 'none'} stroke="white" strokeWidth="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill={saved ? 'white' : 'none'}
+                    stroke="white"
+                    strokeWidth="2"
+                  >
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
                   {saved ? 'Saved' : 'Save Theme'}
                 </button>
@@ -160,7 +192,11 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                   onClick={handleShare}
                   className="flex items-center justify-center gap-2 py-3 px-3 text-xs font-semibold border bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-md transition-all"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                    <polyline points="16 6 12 2 8 6" />
+                    <line x1="12" y1="2" x2="12" y2="15" />
+                  </svg>
                   {copiedLink ? 'Link Copied!' : 'Share'}
                 </button>
               </div>
@@ -177,18 +213,21 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
       </div>
 
       {/* ── STICKY NAV BAR ── */}
-      <div ref={navRef} className={`sticky top-0 z-30 isolate transition-all ${navSticky ? 'bg-white/95 backdrop-blur-md border-b-2 border-ink-900 shadow-sm' : 'bg-white border-b border-stone-200'}`}>
+      <div
+        ref={navRef}
+        className={`sticky top-0 z-30 isolate transition-all ${navSticky ? 'bg-white/95 backdrop-blur-md border-b-2 border-ink-900 shadow-sm' : 'bg-white border-b border-stone-200'}`}
+      >
         <div className="container-wide">
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
-            {TABS.map(tab => {
-              const tabId = tab.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            {TABS.map((tab) => {
+              const tabId = tab.toLowerCase().replace(/[^a-z0-9]+/g, '-')
               return (
                 <button
                   key={tab}
                   onClick={() => {
-                    setActiveTab(tab);
-                    const el = document.getElementById(`section-${tabId}`);
-                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setActiveTab(tab)
+                    const el = document.getElementById(`section-${tabId}`)
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }}
                   className={`shrink-0 px-4 py-3 text-xs sm:text-sm font-semibold transition-all border-b-2 ${
                     activeTab === tab
@@ -198,7 +237,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 >
                   {tab}
                 </button>
-              );
+              )
             })}
           </div>
         </div>
@@ -214,31 +253,34 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 <h2 className="text-3xl font-display font-bold text-ink-900 tracking-tight mb-4">
                   About the {theme.name} Aesthetic
                 </h2>
-                <p className="text-stone-700 text-base leading-relaxed">
-                  {theme.description}
-                </p>
+                <p className="text-stone-700 text-base leading-relaxed">{theme.description}</p>
               </div>
 
               <div className="p-6 bg-paper-100 border-2 border-ink-900/10 space-y-3">
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-600">The Design Philosophy</h3>
-                <p className="text-stone-800 text-sm leading-relaxed italic">
-                  &ldquo;{theme.philosophy}&rdquo;
-                </p>
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-600">
+                  The Design Philosophy
+                </h3>
+                <p className="text-stone-800 text-sm leading-relaxed italic">&ldquo;{theme.philosophy}&rdquo;</p>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-500">Historical &amp; Cultural Origins</h3>
-                <p className="text-stone-600 text-sm leading-relaxed">
-                  {theme.history}
-                </p>
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-500">
+                  Historical &amp; Cultural Origins
+                </h3>
+                <p className="text-stone-600 text-sm leading-relaxed">{theme.history}</p>
               </div>
 
               {/* Key characteristics list */}
               <div>
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-900 mb-3">Signature Design Elements</h3>
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-900 mb-3">
+                  Signature Design Elements
+                </h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {theme.keyCharacteristics.map((char, i) => (
-                    <div key={i} className="flex items-start gap-2.5 p-3 bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800">
+                    <div
+                      key={i}
+                      className="flex items-start gap-2.5 p-3 bg-stone-50 border border-stone-200 text-xs font-medium text-stone-800"
+                    >
                       <span className="w-1.5 h-1.5 rounded-full bg-cobalt-500 mt-1.5 shrink-0" />
                       <span>{char}</span>
                     </div>
@@ -257,10 +299,15 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
 
                 {/* Property suitability */}
                 <div>
-                  <p className="text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">Ideal Property Types</p>
+                  <p className="text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">
+                    Ideal Property Types
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {(theme.suitablePropertyTypes ?? ['Apartment', 'Builder Floor', 'Villa']).map(p => (
-                      <span key={p} className="px-2.5 py-1 bg-white border border-stone-300 text-xs font-medium text-stone-800">
+                    {(theme.suitablePropertyTypes ?? ['Apartment', 'Builder Floor', 'Villa']).map((p) => (
+                      <span
+                        key={p}
+                        className="px-2.5 py-1 bg-white border border-stone-300 text-xs font-medium text-stone-800"
+                      >
                         {p}
                       </span>
                     ))}
@@ -271,8 +318,11 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 <div>
                   <p className="text-xs font-semibold text-stone-700 uppercase tracking-wider mb-2">Best Suited For</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {theme.bestFor.map(b => (
-                      <span key={b} className="px-2.5 py-1 bg-white border border-stone-300 text-xs font-medium text-stone-800">
+                    {theme.bestFor.map((b) => (
+                      <span
+                        key={b}
+                        className="px-2.5 py-1 bg-white border border-stone-300 text-xs font-medium text-stone-800"
+                      >
                         {b}
                       </span>
                     ))}
@@ -308,7 +358,9 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
 
                 {/* Maintenance requirement */}
                 <div className="pt-2 border-t border-stone-200">
-                  <p className="text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1">Maintenance &amp; Upkeep</p>
+                  <p className="text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1">
+                    Maintenance &amp; Upkeep
+                  </p>
                   <p className="text-xs text-stone-600 leading-relaxed">{theme.maintenance}</p>
                 </div>
 
@@ -336,13 +388,17 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
               Color Palette &amp; Paint Codes
             </h2>
             <p className="text-stone-600 text-sm mt-1">
-              Harmonised color shades paired with genuine Indian paint finishes (Asian Paints, Dulux, Berger) for accurate on-site execution.
+              Harmonised color shades paired with genuine Indian paint finishes (Asian Paints, Dulux, Berger) for
+              accurate on-site execution.
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            {theme.colors.map(color => (
-              <div key={color.hex} className="bg-white border-2 border-stone-200 p-4 flex flex-col justify-between group hover:border-ink-900 transition-all">
+            {theme.colors.map((color) => (
+              <div
+                key={color.hex}
+                className="bg-white border-2 border-stone-200 p-4 flex flex-col justify-between group hover:border-ink-900 transition-all"
+              >
                 <div
                   className="h-28 w-full border border-stone-200 shadow-inner mb-4 transition-transform group-hover:scale-102"
                   style={{ backgroundColor: color.hex }}
@@ -378,7 +434,10 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {theme.materials.map((mat, i) => (
-              <div key={i} className="flex items-start gap-3.5 p-4 bg-stone-50 border-2 border-stone-200 hover:border-ink-900 transition-all">
+              <div
+                key={i}
+                className="flex items-start gap-3.5 p-4 bg-stone-50 border-2 border-stone-200 hover:border-ink-900 transition-all"
+              >
                 <div className="w-8 h-8 rounded-none bg-cobalt-500 text-white flex items-center justify-center shrink-0 font-mono text-xs font-bold">
                   {i + 1}
                 </div>
@@ -398,9 +457,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
               <p className="label mb-1">Visual Inspiration</p>
-              <h2 className="text-3xl font-display font-bold text-ink-900 tracking-tight">
-                Room-by-Room Inspiration
-              </h2>
+              <h2 className="text-3xl font-display font-bold text-ink-900 tracking-tight">Room-by-Room Inspiration</h2>
               <p className="text-stone-600 text-sm mt-1">
                 Explore how the {theme.name} theme looks across living rooms, bedrooms, kitchens, and pooja spaces.
               </p>
@@ -409,7 +466,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
             {/* Room category selector pills */}
             {theme.rooms.length > 1 && (
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {theme.rooms.map(r => (
+                {theme.rooms.map((r) => (
                   <button
                     key={r.room}
                     onClick={() => setActiveRoom(r.room)}
@@ -429,7 +486,10 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
           {currentRoomData && currentRoomData.images.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {currentRoomData.images.map((img, i) => (
-                <div key={i} className="group relative aspect-[4/3] overflow-hidden border-2 border-ink-900 bg-stone-900">
+                <div
+                  key={i}
+                  className="group relative aspect-[4/3] overflow-hidden border-2 border-ink-900 bg-stone-900"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img}
@@ -438,7 +498,9 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                    <p className="text-white text-xs font-semibold">{theme.name} • {activeRoom} #{i + 1}</p>
+                    <p className="text-white text-xs font-semibold">
+                      {theme.name} • {activeRoom} #{i + 1}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -446,7 +508,10 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {theme.galleryImages.map((img, i) => (
-                <div key={i} className="group relative aspect-square overflow-hidden border-2 border-ink-900 bg-stone-900">
+                <div
+                  key={i}
+                  className="group relative aspect-square overflow-hidden border-2 border-ink-900 bg-stone-900"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img}
@@ -465,7 +530,6 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
       <section id="section-furniture-lighting" className="section bg-white border-b border-stone-200">
         <div className="container-wide">
           <div className="grid lg:grid-cols-2 gap-12">
-
             {/* Furniture */}
             <div>
               <p className="label mb-1">Bespoke Furniture</p>
@@ -487,9 +551,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
             {/* Lighting */}
             <div>
               <p className="label mb-1">Atmosphere &amp; Illumination</p>
-              <h3 className="text-2xl font-display font-bold text-ink-900 tracking-tight mb-4">
-                Lighting Scheme
-              </h3>
+              <h3 className="text-2xl font-display font-bold text-ink-900 tracking-tight mb-4">Lighting Scheme</h3>
               <div className="space-y-3">
                 {theme.lighting.map((light, i) => (
                   <div key={i} className="flex items-center gap-3 p-3.5 bg-amber-50/60 border border-amber-200">
@@ -503,10 +565,11 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
 
               <div className="mt-6 p-4 bg-paper-100 border border-stone-200 text-xs text-stone-600">
                 <p className="font-semibold text-stone-800 mb-1">Turnkey Execution Note</p>
-                HomeServe custom-fabricates all modular cabinetry, wardrobes, and furniture in state-of-the-art facilities with German hardware (Hettich / Hafele) and handles complete electrical &amp; cove lighting execution.
+                HomeServe custom-fabricates all modular cabinetry, wardrobes, and furniture in state-of-the-art
+                facilities with German hardware (Hettich / Hafele) and handles complete electrical &amp; cove lighting
+                execution.
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -520,7 +583,8 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
               Indicative Delhi NCR Budget Tiers
             </h2>
             <p className="text-stone-600 text-sm mt-1">
-              Indicative estimates based on standard 2BHK/3BHK Delhi NCR floor plans. Final pricing is confirmed via transparent line-item quotation during your site survey.
+              Indicative estimates based on standard 2BHK/3BHK Delhi NCR floor plans. Final pricing is confirmed via
+              transparent line-item quotation during your site survey.
             </p>
           </div>
 
@@ -530,28 +594,31 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 tier: 'Essential / Basic',
                 price: theme.budget.basic,
                 scope: 'Modular kitchen + essential wardrobes + paint & false ceiling',
-                badge: 'Cost-Effective'
+                badge: 'Cost-Effective',
               },
               {
                 tier: 'Premium Standard',
                 price: theme.budget.premium,
                 scope: 'Full woodwork + designer lighting + premium wall finishes + civil tiling',
-                badge: 'Most Popular'
+                badge: 'Most Popular',
               },
               {
                 tier: 'Luxury Turnkey',
                 price: theme.budget.luxury,
                 scope: 'Bespoke joinery + Italian stone / PU finishes + custom pooja & vanities',
-                badge: 'High Spec'
+                badge: 'High Spec',
               },
               {
                 tier: 'Ultra Luxury / Bespoke',
                 price: theme.budget.ultraLuxury,
                 scope: 'Architectural supervision + imported hardware + book-matched stone + automation',
-                badge: 'Bespoke'
+                badge: 'Bespoke',
               },
-            ].map(b => (
-              <div key={b.tier} className="bg-white border-2 border-ink-900 p-5 flex flex-col justify-between shadow-sm">
+            ].map((b) => (
+              <div
+                key={b.tier}
+                className="bg-white border-2 border-ink-900 p-5 flex flex-col justify-between shadow-sm"
+              >
                 <div>
                   <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-stone-100 text-stone-800 border border-stone-300">
                     {b.badge}
@@ -579,8 +646,12 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
             <div className="flex items-end justify-between mb-8">
               <div>
                 <p className="label mb-1">Recommended Styles</p>
-                <h2 className="text-3xl font-display font-bold text-ink-900 tracking-tight">Similar Design Directions</h2>
-                <p className="text-stone-600 text-sm mt-1">Homeowners who liked {theme.name} also explored these styles.</p>
+                <h2 className="text-3xl font-display font-bold text-ink-900 tracking-tight">
+                  Similar Design Directions
+                </h2>
+                <p className="text-stone-600 text-sm mt-1">
+                  Homeowners who liked {theme.name} also explored these styles.
+                </p>
               </div>
             </div>
             <ThemeCarousel themes={similar} />
@@ -593,7 +664,9 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
         <div className="container-wide flex items-center justify-between gap-4">
           <div className="hidden sm:block">
             <p className="text-sm font-semibold text-white">{theme.name} Interior Renovation</p>
-            <p className="text-xs text-stone-400">Indicative range: {theme.budget.basic} – {theme.budget.luxury} • {theme.estimatedTimeline}</p>
+            <p className="text-xs text-stone-400">
+              Indicative range: {theme.budget.basic} – {theme.budget.luxury} • {theme.estimatedTimeline}
+            </p>
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
@@ -626,5 +699,5 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
       <SavedThemesDrawer />
       <Footer />
     </div>
-  );
+  )
 }

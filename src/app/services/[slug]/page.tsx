@@ -21,7 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${service.title.toLowerCase()} Gurugram`,
     ],
     alternates: { canonical: `/services/${slug}` },
-    openGraph: { title: `${service.title} in Delhi NCR`, description: service.metaDescription, url: `/services/${slug}`, images: [{ url: service.hero.image }] },
+    openGraph: {
+      title: `${service.title} in Delhi NCR`,
+      description: service.metaDescription,
+      url: `/services/${slug}`,
+      images: [{ url: service.hero.image }],
+    },
   }
 }
 

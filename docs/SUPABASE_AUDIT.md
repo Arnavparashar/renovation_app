@@ -9,7 +9,9 @@ The code-side RLS, function, and storage policies have been audited through the 
 ## What Was Audited in Code (Migration Files)
 
 ### ✅ RLS Enabled
+
 All tables have `ENABLE ROW LEVEL SECURITY` confirmed in migrations:
+
 - `user_profiles` — migration 005
 - `contractor_profiles` — migration 005
 - `services` — migration 005
@@ -42,6 +44,7 @@ All tables have `ENABLE ROW LEVEL SECURITY` confirmed in migrations:
 - `admin_audit_log` — migration 026 (new)
 
 ### ✅ Policy Design
+
 - End users get SELECT on their own rows only
 - All mutations (INSERT/UPDATE/DELETE) by end users go through API routes using the service-role key
 - Admin policies use `private.is_admin()` (SECURITY DEFINER, schema-qualified — not exploitable via search-path injection)
@@ -49,14 +52,18 @@ All tables have `ENABLE ROW LEVEL SECURITY` confirmed in migrations:
 - Role elevation is blocked by `guard_user_profiles` trigger
 
 ### ✅ Storage Buckets
+
 Confirmed in migrations:
+
 - `avatars` — public (avatar images), 2 MB limit, JPG/PNG/WebP only
 - `project-media` — **private**, 15 MB limit, JPG/PNG/WebP/PDF
 - `lead-attachments` — **private**, 10 MB limit, JPG/PNG/WebP/PDF
 - `maintenance-media` — **private**, 8 MB limit, JPG/PNG/WebP
 
 ### ✅ Function Search Paths
+
 All SECURITY DEFINER functions have explicit `SET search_path = public` or `SET search_path = ''`:
+
 - `private.current_user_role()` — migration 005
 - `private.is_admin()` — migration 005
 - `private.is_service_context()` — migrations 007
@@ -72,9 +79,11 @@ All SECURITY DEFINER functions have explicit `SET search_path = public` or `SET 
 - `public.enforce_retention_schedule()` — migration 029
 
 ### ✅ REVOKE on Trigger Functions
+
 Trigger functions are REVOKEd from PUBLIC/anon/authenticated in migration 005 and subsequent migrations.
 
 ### ✅ execute_erasure RLS
+
 `execute_erasure()` has `REVOKE EXECUTE FROM PUBLIC, anon, authenticated; GRANT EXECUTE TO service_role` — cannot be called as an RPC from the browser.
 
 ---
@@ -85,34 +94,34 @@ Trigger functions are REVOKEd from PUBLIC/anon/authenticated in migration 005 an
 
 **Location:** Supabase Dashboard → Authentication → Settings
 
-| Setting | Required Value | Status |
-|---------|---------------|--------|
-| Email confirmations required | Enabled | **Verify manually** |
-| Secure email change | Enabled | **Verify manually** |
-| Minimum password length | ≥ 8 characters | **Verify manually** |
-| Allow sign-ups | Enabled (customers need to sign up) | **Verify manually** |
-| OAuth: Google | Enabled (app uses Google sign-in) | **Verify manually** |
-| JWT expiry | Confirm value (recommend 3600s = 1 hour) | **Verify manually** |
+| Setting                      | Required Value                           | Status              |
+| ---------------------------- | ---------------------------------------- | ------------------- |
+| Email confirmations required | Enabled                                  | **Verify manually** |
+| Secure email change          | Enabled                                  | **Verify manually** |
+| Minimum password length      | ≥ 8 characters                           | **Verify manually** |
+| Allow sign-ups               | Enabled (customers need to sign up)      | **Verify manually** |
+| OAuth: Google                | Enabled (app uses Google sign-in)        | **Verify manually** |
+| JWT expiry                   | Confirm value (recommend 3600s = 1 hour) | **Verify manually** |
 
 ### Multi-Factor Authentication
 
 **Location:** Supabase Dashboard → Authentication → Multi-Factor Authentication
 
-| Setting | Required Value | Status |
-|---------|---------------|--------|
-| TOTP factor | Enabled | **MUST enable before launch** |
+| Setting                  | Required Value             | Status                            |
+| ------------------------ | -------------------------- | --------------------------------- |
+| TOTP factor              | Enabled                    | **MUST enable before launch**     |
 | Admin user → Require MFA | Enabled for admin accounts | **MUST configure per admin user** |
 
 ### Rate Limits
 
 **Location:** Supabase Dashboard → Authentication → Rate Limits
 
-| Endpoint | Current Limit | Recommendation |
-|----------|--------------|----------------|
-| Sign up | (check) | 5/hour per IP is reasonable |
-| Sign in | (check) | 10/hour per IP is reasonable |
-| Magic link / OTP | (check) | 5/hour per email |
-| Password reset | (check) | 3/hour per email |
+| Endpoint         | Current Limit | Recommendation               |
+| ---------------- | ------------- | ---------------------------- |
+| Sign up          | (check)       | 5/hour per IP is reasonable  |
+| Sign in          | (check)       | 10/hour per IP is reasonable |
+| Magic link / OTP | (check)       | 5/hour per email             |
+| Password reset   | (check)       | 3/hour per email             |
 
 The application's middleware rate-limiter only covers API routes — it does NOT protect Supabase Auth endpoints that are called directly by the browser (login, signup, forgot-password). Supabase dashboard rate limits are the ONLY protection for these.
 
@@ -120,18 +129,19 @@ The application's middleware rate-limiter only covers API routes — it does NOT
 
 **Location:** Supabase Dashboard → Database → Settings
 
-| Setting | Recommendation | Status |
-|---------|---------------|--------|
-| Connection pooling | PgBouncer mode: Transaction | **Verify manually** |
-| SSL enforced | Yes | **Verify manually** |
-| IPv6 disabled | For security, restrict to IPv4 where possible | **Verify manually** |
-| Database password | Rotated recently? | **Rotate if not done** |
+| Setting            | Recommendation                                | Status                 |
+| ------------------ | --------------------------------------------- | ---------------------- |
+| Connection pooling | PgBouncer mode: Transaction                   | **Verify manually**    |
+| SSL enforced       | Yes                                           | **Verify manually**    |
+| IPv6 disabled      | For security, restrict to IPv4 where possible | **Verify manually**    |
+| Database password  | Rotated recently?                             | **Rotate if not done** |
 
 ### Storage Bucket Visibility
 
 **Location:** Supabase Dashboard → Storage → Buckets
 
 Verify that the following buckets are **NOT** public:
+
 - `project-media` — should be **Private**
 - `lead-attachments` — should be **Private**
 - `maintenance-media` — should be **Private**
@@ -158,10 +168,12 @@ Check that no unexpected tables have been created without RLS.
 **Location:** Supabase Dashboard → Database → Functions (or SQL editor: `SELECT routine_name FROM information_schema.routines WHERE routine_schema = 'public' AND routine_type = 'FUNCTION'`)
 
 All functions in `public` that are SECURITY DEFINER must have:
+
 1. `SET search_path = public` (or explicit schema) to prevent search-path injection
 2. Appropriate REVOKE on trigger functions
 
 Run this to verify:
+
 ```sql
 SELECT p.proname, p.prosecdef,
        array_to_string(p.proconfig, ',') AS config
@@ -220,4 +232,4 @@ The following require direct Supabase dashboard access and **cannot be confirmed
 
 ---
 
-*This document reflects the state of code-audited migrations. Dashboard settings require manual verification as documented above.*
+_This document reflects the state of code-audited migrations. Dashboard settings require manual verification as documented above._

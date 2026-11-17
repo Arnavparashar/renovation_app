@@ -12,32 +12,26 @@ export const metadata: Metadata = { title: 'My Profile' }
 
 export default async function HomeownerProfilePage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const adminSupabase = createAdminClient()
-  const { data: profile } = await adminSupabase
-    .from('user_profiles')
-    .select('*')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await adminSupabase.from('user_profiles').select('*').eq('user_id', user.id).single()
 
   if (!profile) redirect('/login')
 
-  const { data: bookings } = await adminSupabase
-    .from('bookings')
-    .select('id, status')
-    .eq('homeowner_id', user.id)
+  const { data: bookings } = await adminSupabase.from('bookings').select('id, status').eq('homeowner_id', user.id)
 
   const stats = {
-    total:     (bookings ?? []).length,
+    total: (bookings ?? []).length,
     completed: (bookings ?? []).filter((b) => b.status === 'completed').length,
-    active:    (bookings ?? []).filter((b) => !['completed', 'cancelled', 'refunded'].includes(b.status)).length,
+    active: (bookings ?? []).filter((b) => !['completed', 'cancelled', 'refunded'].includes(b.status)).length,
   }
 
   return (
     <div className="p-6 lg:p-8 max-w-2xl space-y-6">
-
       {/* Page title */}
       <div>
         <h1 className="page-title">My Profile</h1>
@@ -46,19 +40,19 @@ export default async function HomeownerProfilePage() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Bookings"  value={stats.total}     icon={<CalendarDays size={16} />} />
-        <StatCard label="Active"    value={stats.active}    icon={<TrendingUp size={16} />} />
+        <StatCard label="Bookings" value={stats.total} icon={<CalendarDays size={16} />} />
+        <StatCard label="Active" value={stats.active} icon={<TrendingUp size={16} />} />
         <StatCard label="Completed" value={stats.completed} icon={<CheckCircle size={16} />} />
       </div>
 
       {/* Editable profile form */}
       <ProfileForm
         profile={{
-          user_id:    profile.user_id,
-          full_name:  profile.full_name,
-          phone:      profile.phone,
-          city:       profile.city,
-          state:      profile.state,
+          user_id: profile.user_id,
+          full_name: profile.full_name,
+          phone: profile.phone,
+          city: profile.city,
+          state: profile.state,
           avatar_url: profile.avatar_url,
         }}
         email={user.email ?? ''}

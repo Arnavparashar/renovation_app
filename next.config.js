@@ -22,9 +22,7 @@ const nextConfig = {
     serverActions: {
       allowedOrigins: [
         'localhost:3000',
-        ...(process.env.NEXT_PUBLIC_APP_URL
-          ? [process.env.NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')]
-          : []),
+        ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')] : []),
       ],
     },
   },
@@ -83,7 +81,7 @@ const nextConfig = {
                 ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com"
                 : "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
               "style-src 'self' 'unsafe-inline'",
-              "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+              'frame-src https://api.razorpay.com https://checkout.razorpay.com',
               "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://images.unsplash.com",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com",
               "font-src 'self' data:",

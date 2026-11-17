@@ -20,15 +20,15 @@ interface ProfileFormProps {
 }
 
 export default function ProfileForm({ profile, email }: ProfileFormProps) {
-  const [editing, setEditing]     = useState(false)
-  const [saved, setSaved]         = useState(false)
-  const [error, setError]         = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  const [fullName, setFullName]   = useState(profile.full_name ?? '')
-  const [phone, setPhone]         = useState(profile.phone ?? '')
-  const [city, setCity]           = useState(profile.city ?? '')
-  const [state, setState]         = useState(profile.state ?? '')
+  const [fullName, setFullName] = useState(profile.full_name ?? '')
+  const [phone, setPhone] = useState(profile.phone ?? '')
+  const [city, setCity] = useState(profile.city ?? '')
+  const [state, setState] = useState(profile.state ?? '')
 
   function handleCancel() {
     setFullName(profile.full_name ?? '')
@@ -88,12 +88,7 @@ export default function ProfileForm({ profile, email }: ProfileFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {editing ? (
             <>
-              <Input
-                label="Full Name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
+              <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
               <Input
                 label="Phone"
                 type="tel"
@@ -101,18 +96,8 @@ export default function ProfileForm({ profile, email }: ProfileFormProps) {
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
               />
-              <Input
-                label="City"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Noida"
-              />
-              <Input
-                label="State"
-                value={state}
-                onChange={(e) => setState(e.target.value)}
-                placeholder="Karnataka"
-              />
+              <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Noida" />
+              <Input label="State" value={state} onChange={(e) => setState(e.target.value)} placeholder="Karnataka" />
             </>
           ) : (
             <>
@@ -155,7 +140,9 @@ export default function ProfileForm({ profile, email }: ProfileFormProps) {
 
         {editing && (
           <div className="flex gap-2 pt-1">
-            <Button type="submit" size="sm" loading={isPending}>Save changes</Button>
+            <Button type="submit" size="sm" loading={isPending}>
+              Save changes
+            </Button>
             <Button type="button" variant="ghost" size="sm" leftIcon={<X size={13} />} onClick={handleCancel}>
               Cancel
             </Button>

@@ -5,10 +5,22 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
-  Menu, X, ChevronDown, Bell,
-  Wrench, Paintbrush, Hammer, Zap, Home, Droplets,
-  TreePine, Sofa, Layers, ArrowRight,
-  LogOut, User as UserIcon,
+  Menu,
+  X,
+  ChevronDown,
+  Bell,
+  Wrench,
+  Paintbrush,
+  Hammer,
+  Zap,
+  Home,
+  Droplets,
+  TreePine,
+  Sofa,
+  Layers,
+  ArrowRight,
+  LogOut,
+  User as UserIcon,
 } from 'lucide-react'
 import { Button, Avatar } from '@/components/ui/shared'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -34,7 +46,9 @@ function UserMenu({
     function onClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
-    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('mousedown', onClick)
     document.addEventListener('keydown', onKey)
     return () => {
@@ -129,28 +143,88 @@ const SERVICE_COLUMNS: MegaMenuColumn[] = [
   {
     heading: 'Full Renovation',
     items: [
-      { icon: <Home size={16} />, label: 'Full Home Renovation', description: 'End-to-end renovation & execution', href: '/services/full-home-renovation' },
-      { icon: <Layers size={16} />, label: 'Modular Kitchen', description: 'Custom kitchens & cabinetry', href: '/services/modular-kitchen' },
-      { icon: <Sofa size={16} />, label: 'Living Room', description: 'Transform your living space', href: '/services/living-room' },
-      { icon: <Paintbrush size={16} />, label: 'Bedroom', description: 'Bedroom design & renovation', href: '/services/bedroom' },
+      {
+        icon: <Home size={16} />,
+        label: 'Full Home Renovation',
+        description: 'End-to-end renovation & execution',
+        href: '/services/full-home-renovation',
+      },
+      {
+        icon: <Layers size={16} />,
+        label: 'Modular Kitchen',
+        description: 'Custom kitchens & cabinetry',
+        href: '/services/modular-kitchen',
+      },
+      {
+        icon: <Sofa size={16} />,
+        label: 'Living Room',
+        description: 'Transform your living space',
+        href: '/services/living-room',
+      },
+      {
+        icon: <Paintbrush size={16} />,
+        label: 'Bedroom',
+        description: 'Bedroom design & renovation',
+        href: '/services/bedroom',
+      },
     ],
   },
   {
     heading: 'Key Services',
     items: [
-      { icon: <Hammer size={16} />, label: 'Kitchen Renovation', description: 'Modular & civil kitchen work', href: '/services/kitchen-renovation' },
-      { icon: <Droplets size={16} />, label: 'Bathroom Renovation', description: 'Full bathroom remodelling', href: '/services/bathroom-renovation' },
-      { icon: <Paintbrush size={16} />, label: 'Painting', description: 'Interior & exterior painting', href: '/services/painting' },
-      { icon: <TreePine size={16} />, label: 'False Ceiling', description: 'Gypsum, POP & wood ceilings', href: '/services/false-ceiling' },
+      {
+        icon: <Hammer size={16} />,
+        label: 'Kitchen Renovation',
+        description: 'Modular & civil kitchen work',
+        href: '/services/kitchen-renovation',
+      },
+      {
+        icon: <Droplets size={16} />,
+        label: 'Bathroom Renovation',
+        description: 'Full bathroom remodelling',
+        href: '/services/bathroom-renovation',
+      },
+      {
+        icon: <Paintbrush size={16} />,
+        label: 'Painting',
+        description: 'Interior & exterior painting',
+        href: '/services/painting',
+      },
+      {
+        icon: <TreePine size={16} />,
+        label: 'False Ceiling',
+        description: 'Gypsum, POP & wood ceilings',
+        href: '/services/false-ceiling',
+      },
     ],
   },
   {
     heading: 'Specialised Work',
     items: [
-      { icon: <Layers size={16} />, label: 'Flooring', description: 'Tiles, marble & wooden flooring', href: '/services/flooring' },
-      { icon: <Zap size={16} />, label: 'Electrical', description: 'Wiring, panels, fixtures', href: '/services/electrical' },
-      { icon: <Droplets size={16} />, label: 'Plumbing', description: 'Pipes, fittings, sanitaryware', href: '/services/plumbing' },
-      { icon: <Wrench size={16} />, label: 'Carpentry & Wardrobes', description: 'Custom furniture & woodwork', href: '/services/carpentry' },
+      {
+        icon: <Layers size={16} />,
+        label: 'Flooring',
+        description: 'Tiles, marble & wooden flooring',
+        href: '/services/flooring',
+      },
+      {
+        icon: <Zap size={16} />,
+        label: 'Electrical',
+        description: 'Wiring, panels, fixtures',
+        href: '/services/electrical',
+      },
+      {
+        icon: <Droplets size={16} />,
+        label: 'Plumbing',
+        description: 'Pipes, fittings, sanitaryware',
+        href: '/services/plumbing',
+      },
+      {
+        icon: <Wrench size={16} />,
+        label: 'Carpentry & Wardrobes',
+        description: 'Custom furniture & woodwork',
+        href: '/services/carpentry',
+      },
     ],
   },
 ]
@@ -179,16 +253,16 @@ const NAV_ITEMS: NavItem[] = [
 // Routes whose first section is a dark full-bleed hero. Everywhere else the nav
 // starts in its solid light style so its links are readable on light backgrounds.
 function hasDarkHero(pathname: string) {
-  return (
-    pathname === '/themes' ||
-    pathname.startsWith('/services/') ||
-    pathname.startsWith('/themes/')
-  )
+  return pathname === '/themes' || pathname.startsWith('/services/') || pathname.startsWith('/themes/')
 }
 
 // ── Marketing Nav (landing page) ──────────────────────────────────────────────
 
-export function MarketingNav({ user: userProp }: { user?: { name?: string; email?: string; avatar?: string; role?: string } | null }) {
+export function MarketingNav({
+  user: userProp,
+}: {
+  user?: { name?: string; email?: string; avatar?: string; role?: string } | null
+}) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeMenu, setActiveMenu] = useState<string | null>(null)
@@ -219,7 +293,9 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
   }, [pathname])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setActiveMenu(null) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveMenu(null)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -232,23 +308,22 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
         // further down the page, washing out their backgrounds so light text on a dark bar goes
         // near-invisible. Isolating the blurred element is the standard fix.
         'fixed top-0 inset-x-0 z-50 isolate transition-all duration-300',
-        solid
-          ? 'bg-paper-100/95 backdrop-blur-md border-b-2 border-ink-900'
-          : 'bg-transparent',
+        solid ? 'bg-paper-100/95 backdrop-blur-md border-b-2 border-ink-900' : 'bg-transparent',
       )}
     >
       <div className="container-site">
         <div className="flex items-center justify-between h-15">
-
           {/* Logo */}
           <Link href="/" className="flex min-h-11 items-center gap-2.5 shrink-0">
             <div className="h-8 w-8 bg-cobalt-400 flex items-center justify-center">
               <Home size={16} className="text-white" />
             </div>
-            <span className={cn(
-              'text-lg font-extrabold tracking-[-0.04em] transition-colors',
-              solid ? 'text-stone-900' : 'text-white',
-            )}>
+            <span
+              className={cn(
+                'text-lg font-extrabold tracking-[-0.04em] transition-colors',
+                solid ? 'text-stone-900' : 'text-white',
+              )}
+            >
               HomeServe
             </span>
           </Link>
@@ -318,9 +393,7 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                                     <p className="text-sm font-medium text-stone-800 group-hover:text-cobalt-600 transition-colors">
                                       {svc.label}
                                     </p>
-                                    <p className="text-xs text-stone-400 leading-snug mt-0.5">
-                                      {svc.description}
-                                    </p>
+                                    <p className="text-xs text-stone-400 leading-snug mt-0.5">{svc.description}</p>
                                   </div>
                                 </Link>
                               </li>
@@ -426,9 +499,7 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
             <button
               className={cn(
                 'lg:hidden flex items-center justify-center h-9 w-9 coarse:h-11 coarse:w-11 transition-all',
-                solid
-                  ? 'text-stone-600 hover:bg-stone-100'
-                  : 'text-white hover:bg-white/10',
+                solid ? 'text-stone-600 hover:bg-stone-100' : 'text-white hover:bg-white/10',
               )}
               onClick={() => setMobileOpen((p) => !p)}
               aria-expanded={mobileOpen}
@@ -463,16 +534,18 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                 )}
                 {item.megaMenu && (
                   <div className="ml-4 mt-1 space-y-1">
-                    {item.megaMenu.columns.flatMap((col) => col.items).map((svc) => (
-                      <Link
-                        key={svc.label}
-                        href={svc.href}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 hover:bg-stone-50"
-                      >
-                        <span className="text-stone-400">{svc.icon}</span>
-                        {svc.label}
-                      </Link>
-                    ))}
+                    {item.megaMenu.columns
+                      .flatMap((col) => col.items)
+                      .map((svc) => (
+                        <Link
+                          key={svc.label}
+                          href={svc.href}
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 hover:bg-stone-50"
+                        >
+                          <span className="text-stone-400">{svc.icon}</span>
+                          {svc.label}
+                        </Link>
+                      ))}
                   </div>
                 )}
               </div>
@@ -499,7 +572,12 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                     </Button>
                   </Link>
                   <form action="/api/auth/signout" method="post">
-                    <Button type="submit" variant="outline" fullWidth className="justify-start gap-2.5 text-rose-700 border-rose-200 hover:bg-rose-50">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      fullWidth
+                      className="justify-start gap-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+                    >
                       <LogOut size={15} /> Sign out
                     </Button>
                   </form>
@@ -507,7 +585,9 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
               ) : (
                 <>
                   <Link href="/login">
-                    <Button variant="outline" fullWidth>Sign in</Button>
+                    <Button variant="outline" fullWidth>
+                      Sign in
+                    </Button>
                   </Link>
                   <Link href="/get-started">
                     <Button fullWidth>Start Your Renovation</Button>
@@ -570,7 +650,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
 
   return (
     <>
-      <aside aria-label="Account navigation" className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-ink-950 lg:flex">
+      <aside
+        aria-label="Account navigation"
+        className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-ink-950 lg:flex"
+      >
         {/* Logo */}
         <div className="flex h-[4.5rem] items-center px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
@@ -609,7 +692,12 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
                   />
                 )}
                 <span className="relative flex min-w-0 items-center gap-3">
-                  <span className={cn('shrink-0 transition-colors', active ? 'text-cobalt-400' : 'text-stone-300 group-hover:text-stone-300')}>
+                  <span
+                    className={cn(
+                      'shrink-0 transition-colors',
+                      active ? 'text-cobalt-400' : 'text-stone-300 group-hover:text-stone-300',
+                    )}
+                  >
                     {item.icon}
                   </span>
                   <span className="truncate">{item.label}</span>
@@ -638,7 +726,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
       </aside>
 
       {/* Mobile bottom navigation */}
-      <nav aria-label="Portal shortcuts" className="fixed inset-x-0 bottom-0 z-40 isolate border-t-2 border-ink-900 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav
+        aria-label="Portal shortcuts"
+        className="fixed inset-x-0 bottom-0 z-40 isolate border-t-2 border-ink-900 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
         <div className="flex items-stretch justify-around px-1">
           {primary.map((item) => {
             const active = isActive(item.href)
@@ -646,9 +737,14 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium', active ? 'text-white' : 'text-stone-300')}
+                className={cn(
+                  'flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium',
+                  active ? 'text-white' : 'text-stone-300',
+                )}
               >
-                <span className={cn(' px-4 py-1 transition-colors', active && 'bg-white/10 text-brass-300')}>{item.icon}</span>
+                <span className={cn(' px-4 py-1 transition-colors', active && 'bg-white/10 text-brass-300')}>
+                  {item.icon}
+                </span>
                 <span className="max-w-[4.5rem] truncate">{item.label}</span>
               </Link>
             )
@@ -657,7 +753,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
             <button
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
-              className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium', moreOpen ? 'text-white' : 'text-stone-300')}
+              className={cn(
+                'flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium',
+                moreOpen ? 'text-white' : 'text-stone-300',
+              )}
             >
               <span className=" px-4 py-1">
                 <Menu size={17} />
@@ -839,11 +938,9 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
       <div className={cn('mx-auto max-w-[1440px] px-5 sm:px-8', showCta ? 'pt-20' : 'pt-16')}>
         {showCta && (
           <div className="mb-16 flex flex-wrap items-end justify-between gap-8 border-b border-paper-100/20 pb-16">
-            <h2
-              className="max-w-3xl font-display text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-paper-100"
-              
-            >
-              Let&apos;s make your home <span className="inline-block bg-cobalt-400 px-[0.14em] text-white">feel new.</span>
+            <h2 className="max-w-3xl font-display text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-paper-100">
+              Let&apos;s make your home{' '}
+              <span className="inline-block bg-cobalt-400 px-[0.14em] text-white">feel new.</span>
             </h2>
             <Link
               href="/get-started"
@@ -872,7 +969,9 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
 
           {cols.map((col) => (
             <div key={col.heading}>
-              <p className="mb-5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-cobalt-400">{col.heading}</p>
+              <p className="mb-5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-cobalt-400">
+                {col.heading}
+              </p>
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.label}>

@@ -10,13 +10,25 @@ import QuotationActions from './QuotationActions'
 export const metadata: Metadata = { title: 'Quotation — Admin' }
 
 interface LineItem {
-  id: string; category: string; description: string; qty: number; unit: string; rate: number; amount: number
+  id: string
+  category: string
+  description: string
+  qty: number
+  unit: string
+  rate: number
+  amount: number
 }
 interface PaymentItem {
-  milestone: string; percentage: number; amount: number; description: string
+  milestone: string
+  percentage: number
+  amount: number
+  description: string
 }
 
-const STATUS_CONFIG: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }> = {
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; variant: 'success' | 'warning' | 'danger' | 'accent' | 'default' }
+> = {
   draft: { label: 'Draft', variant: 'default' },
   sent: { label: 'Sent', variant: 'accent' },
   viewed: { label: 'Viewed', variant: 'accent' },
@@ -35,7 +47,9 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -43,7 +57,9 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const { data: q } = await supabase.from('quotations').select('*').eq('id', id).single()
@@ -58,11 +74,14 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl space-y-6">
-
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href={isAdmin ? '/admin/quotations' : '/homeowner/bookings'} aria-label="Back" className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100">
+          <Link
+            href={isAdmin ? '/admin/quotations' : '/homeowner/bookings'}
+            aria-label="Back"
+            className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100"
+          >
             <ArrowLeft size={16} className="text-stone-500" />
           </Link>
           <div>
@@ -71,13 +90,14 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={cfg.variant} dot>{cfg.label}</Badge>
+          <Badge variant={cfg.variant} dot>
+            {cfg.label}
+          </Badge>
         </div>
       </div>
 
       {/* Print-friendly quotation card */}
       <div id="quotation-document" className="bg-white border border-ink-900/15 p-8 space-y-6">
-
         {/* Header */}
         <div className="flex items-start justify-between pb-6 border-b border-stone-100">
           <div>
@@ -132,8 +152,12 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
                     <td className="px-4 py-2.5 text-sm text-stone-800">{item.description}</td>
                     <td className="px-4 py-2.5 text-sm text-stone-600 text-right">{item.qty}</td>
                     <td className="px-4 py-2.5 text-xs text-stone-500 text-right">{item.unit}</td>
-                    <td className="px-4 py-2.5 text-sm text-stone-600 text-right">{Number(item.rate).toLocaleString('en-IN')}</td>
-                    <td className="px-4 py-2.5 text-sm font-medium text-stone-800 text-right">{Number(item.amount).toLocaleString('en-IN')}</td>
+                    <td className="px-4 py-2.5 text-sm text-stone-600 text-right">
+                      {Number(item.rate).toLocaleString('en-IN')}
+                    </td>
+                    <td className="px-4 py-2.5 text-sm font-medium text-stone-800 text-right">
+                      {Number(item.amount).toLocaleString('en-IN')}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -171,13 +195,18 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
             <p className="panel-title mb-3">Payment Schedule</p>
             <div className="space-y-2">
               {paymentSchedule.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between py-2 border-b border-stone-50 last:border-0">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between py-2 border-b border-stone-50 last:border-0"
+                >
                   <div>
                     <p className="text-sm font-medium text-stone-800">{item.milestone}</p>
                     <p className="text-xs text-stone-400">{item.description}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-stone-800">₹{Number(item.amount).toLocaleString('en-IN')}</p>
+                    <p className="text-sm font-semibold text-stone-800">
+                      ₹{Number(item.amount).toLocaleString('en-IN')}
+                    </p>
                     <p className="text-xs text-stone-400">{item.percentage}%</p>
                   </div>
                 </div>
@@ -190,7 +219,9 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
         {q.terms_and_conditions && (
           <div className="pt-4 border-t border-stone-100">
             <p className="panel-title mb-2">Terms &amp; Conditions</p>
-            <pre className="text-xs text-stone-500 font-sans whitespace-pre-wrap leading-relaxed">{q.terms_and_conditions}</pre>
+            <pre className="text-xs text-stone-500 font-sans whitespace-pre-wrap leading-relaxed">
+              {q.terms_and_conditions}
+            </pre>
           </div>
         )}
 
@@ -203,12 +234,7 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
       </div>
 
       {/* Actions */}
-      <QuotationActions
-        quotationId={id}
-        status={q.status}
-        isAdmin={isAdmin}
-        requestId={q.request_id}
-      />
+      <QuotationActions quotationId={id} status={q.status} isAdmin={isAdmin} requestId={q.request_id} />
     </div>
   )
 }

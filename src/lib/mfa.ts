@@ -38,7 +38,9 @@ export async function getAdminAal(): Promise<{
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -54,11 +56,9 @@ export async function getAdminAal(): Promise<{
   // listFactors().totp returns only *verified* factors.
   // For unverified (freshly enrolled) factors, check the .all array.
   const { data: factors } = await supabase.auth.mfa.listFactors()
-  const verifiedTotp = factors?.totp ?? []     // only verified TOTP factors
-  const allFactors   = factors?.all ?? []
-  const unverifiedTotp = allFactors.filter(
-    (f) => f.factor_type === 'totp' && !verifiedTotp.some((v) => v.id === f.id),
-  )
+  const verifiedTotp = factors?.totp ?? [] // only verified TOTP factors
+  const allFactors = factors?.all ?? []
+  const unverifiedTotp = allFactors.filter((f) => f.factor_type === 'totp' && !verifiedTotp.some((v) => v.id === f.id))
 
   return {
     aal: currentLevel,

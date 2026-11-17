@@ -21,6 +21,7 @@
    - Dashboard → Authentication → Providers → Email → Enable
 
 4. Collect these values from **Settings → API**:
+
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
@@ -40,6 +41,7 @@
 
 1. Log into Razorpay Dashboard → Settings → API Keys → Generate Test Keys
 2. Collect:
+
    ```
    NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxxx
    RAZORPAY_KEY_SECRET=xxxx              ← server-side only
@@ -104,21 +106,21 @@ Follow prompts to link project and set env vars.
 
 Set all of these in Vercel Project Settings → Environment Variables:
 
-| Variable | Description | Scope |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Public |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key | Public |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key | Server |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Razorpay publishable key | Public |
-| `RAZORPAY_KEY_SECRET` | Razorpay secret key | Server |
-| `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook signing secret | Server |
-| `RESEND_API_KEY` | Resend API key | Server |
-| `RESEND_FROM_EMAIL` | Sender email address | Server |
-| `TWILIO_ACCOUNT_SID` | Twilio Account SID | Server |
-| `TWILIO_AUTH_TOKEN` | Twilio Auth Token | Server |
-| `TWILIO_PHONE_NUMBER` | Twilio SMS number (E.164) | Server |
-| `TWILIO_WHATSAPP_NUMBER` | Twilio WhatsApp number | Server |
-| `NEXT_PUBLIC_APP_URL` | Your production URL | Public |
+| Variable                        | Description                     | Scope  |
+| ------------------------------- | ------------------------------- | ------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL            | Public |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key        | Public |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase service role key       | Server |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`   | Razorpay publishable key        | Public |
+| `RAZORPAY_KEY_SECRET`           | Razorpay secret key             | Server |
+| `RAZORPAY_WEBHOOK_SECRET`       | Razorpay webhook signing secret | Server |
+| `RESEND_API_KEY`                | Resend API key                  | Server |
+| `RESEND_FROM_EMAIL`             | Sender email address            | Server |
+| `TWILIO_ACCOUNT_SID`            | Twilio Account SID              | Server |
+| `TWILIO_AUTH_TOKEN`             | Twilio Auth Token               | Server |
+| `TWILIO_PHONE_NUMBER`           | Twilio SMS number (E.164)       | Server |
+| `TWILIO_WHATSAPP_NUMBER`        | Twilio WhatsApp number          | Server |
+| `NEXT_PUBLIC_APP_URL`           | Your production URL             | Public |
 
 ---
 

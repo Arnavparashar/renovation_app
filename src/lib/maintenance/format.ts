@@ -6,7 +6,9 @@ const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 export const rupees = inr
 
 /** "₹499–₹899 per visit" / "From ₹499 per visit" / "Quoted after inspection". Never invents a number. */
-export function indicativePrice(s: Pick<MaintenanceService, 'indicative_price_from' | 'indicative_price_to' | 'price_unit'>): {
+export function indicativePrice(
+  s: Pick<MaintenanceService, 'indicative_price_from' | 'indicative_price_to' | 'price_unit'>,
+): {
   text: string
   hasPrice: boolean
 } {
@@ -33,14 +35,21 @@ export const planPurchasable = (p: Pick<MaintenancePlan, 'annual_price' | 'is_ac
 export function describePlanBenefits(p: MaintenancePlan | PlanSnapshot): string[] {
   const out: string[] = []
   if (p.inspection_frequency_per_year > 0)
-    out.push(`${p.inspection_frequency_per_year} home inspection${p.inspection_frequency_per_year > 1 ? 's' : ''} a year`)
+    out.push(
+      `${p.inspection_frequency_per_year} home inspection${p.inspection_frequency_per_year > 1 ? 's' : ''} a year`,
+    )
   if (p.included_visits > 0) {
     out.push(
       `${p.included_visits} included service visit${p.included_visits > 1 ? 's' : ''} a year` +
-        (p.labour_included ? ' (visit fee and labour covered)' : ' (visit fee covered; labour and materials charged separately)'),
+        (p.labour_included
+          ? ' (visit fee and labour covered)'
+          : ' (visit fee covered; labour and materials charged separately)'),
     )
   }
-  if (p.discount_percent > 0) out.push(`${p.discount_percent}% off eligible service charges${p.parts_included ? '' : ' (excluding materials and parts)'}`)
+  if (p.discount_percent > 0)
+    out.push(
+      `${p.discount_percent}% off eligible service charges${p.parts_included ? '' : ' (excluding materials and parts)'}`,
+    )
   if (p.service_credit_amount > 0) out.push(`${inr(p.service_credit_amount)} in service credits per term`)
   if (p.priority_booking) out.push('Priority booking')
   if (p.priority_support) out.push('Priority support')
@@ -54,7 +63,8 @@ export function describePlanBenefits(p: MaintenancePlan | PlanSnapshot): string[
 /** Limits, stated plainly next to the benefits. */
 export function describePlanLimits(p: MaintenancePlan | PlanSnapshot): string[] {
   const out: string[] = []
-  if (p.max_benefit_per_service != null) out.push(`Benefits are capped at ${inr(p.max_benefit_per_service)} per service request`)
+  if (p.max_benefit_per_service != null)
+    out.push(`Benefits are capped at ${inr(p.max_benefit_per_service)} per service request`)
   if (p.max_annual_benefit != null) out.push(`Benefits are capped at ${inr(p.max_annual_benefit)} per membership year`)
   if (!p.parts_included) out.push('Materials and spare parts are not covered')
   if (!p.labour_included && p.included_visits > 0) out.push('Included visits cover the visit fee only, not labour')
@@ -70,7 +80,8 @@ export function coveredCategoriesText(p: MaintenancePlan | PlanSnapshot): string
 /** Remaining benefits, computed from the frozen snapshot and the usage ledger. */
 export function remainingBenefits(sub: Pick<Subscription, 'plan_snapshot'>, usage: UsageRow[]) {
   const snap = sub.plan_snapshot
-  const sum = (t: UsageRow['usage_type']) => usage.filter((u) => u.usage_type === t).reduce((a, u) => a + Number(u.amount), 0)
+  const sum = (t: UsageRow['usage_type']) =>
+    usage.filter((u) => u.usage_type === t).reduce((a, u) => a + Number(u.amount), 0)
   const visitsUsed = usage.filter((u) => u.usage_type === 'visit').reduce((a, u) => a + u.quantity, 0)
   const inspectionsUsed = usage.filter((u) => u.usage_type === 'inspection').reduce((a, u) => a + u.quantity, 0)
   const creditsUsed = sum('credit')
@@ -99,7 +110,13 @@ export function daysUntil(date: string | null | undefined, from = new Date()): n
 }
 
 export const fmtDate = (d?: string | null) =>
-  d ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+  d
+    ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : '—'
 
 // ── Warranty facts (admin-entered on the project; nothing is assumed) ───────────
 
@@ -109,7 +126,10 @@ export interface WarrantyFacts {
   warranty_terms: string | null
 }
 
-export function warrantyStatus(w: WarrantyFacts, now = new Date()):
+export function warrantyStatus(
+  w: WarrantyFacts,
+  now = new Date(),
+):
   | { state: 'not_handed_over' }
   | { state: 'terms_in_agreement'; handover: string }
   | { state: 'active' | 'ended'; handover: string; ends: string; daysLeft: number } {

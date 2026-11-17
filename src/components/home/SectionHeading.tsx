@@ -38,12 +38,13 @@ export function SectionHeading({
           'text-[clamp(2.1rem,3.9vw,3.5rem)]',
           dark ? 'text-paper-100' : 'text-ink-900',
         )}
-        
       >
         {title}
       </h2>
       {body && (
-        <p className={cn('mt-6 max-w-xl text-lg leading-snug', dark ? 'text-paper-100/60' : 'text-ink-900/65')}>{body}</p>
+        <p className={cn('mt-6 max-w-xl text-lg leading-snug', dark ? 'text-paper-100/60' : 'text-ink-900/65')}>
+          {body}
+        </p>
       )}
     </div>
   )

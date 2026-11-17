@@ -10,7 +10,9 @@ export const metadata: Metadata = { title: 'Site Team — Admin' }
 
 export default async function AdminTeamPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const admin = createAdminClient()
@@ -37,7 +39,8 @@ export default async function AdminTeamPage() {
   const bump = (id: string | null, done: boolean) => {
     if (!id) return
     const entry = jobMap.get(id) ?? { active: 0, completed: 0 }
-    if (done) entry.completed++; else entry.active++
+    if (done) entry.completed++
+    else entry.active++
     jobMap.set(id, entry)
   }
   for (const b of bookings ?? []) bump(b.contractor_id, b.status === 'completed')
@@ -50,7 +53,9 @@ export default async function AdminTeamPage() {
     <div className="p-6 lg:p-8 max-w-6xl space-y-6">
       <div>
         <h1 className="page-title">Site Team</h1>
-        <p className="text-sm text-stone-500 mt-0.5">Technicians and site contractors who carry out jobs on HomeServe&apos;s behalf.</p>
+        <p className="text-sm text-stone-500 mt-0.5">
+          Technicians and site contractors who carry out jobs on HomeServe&apos;s behalf.
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -90,7 +95,9 @@ export default async function AdminTeamPage() {
                         <div>
                           <p className="font-medium text-stone-800">{t.full_name ?? '—'}</p>
                           <p className="text-xs text-stone-400 sm:hidden">{t.email ?? t.phone ?? '—'}</p>
-                          {cp?.experience_years != null && <p className="text-xs text-stone-400">{cp.experience_years} yrs experience</p>}
+                          {cp?.experience_years != null && (
+                            <p className="text-xs text-stone-400">{cp.experience_years} yrs experience</p>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -99,16 +106,26 @@ export default async function AdminTeamPage() {
                       {t.phone && <p className="text-xs text-stone-400">{t.phone}</p>}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <Badge variant={available ? 'emerald' : 'default'}>{available ? 'Available' : 'Unavailable'}</Badge>
+                      <Badge variant={available ? 'emerald' : 'default'}>
+                        {available ? 'Available' : 'Unavailable'}
+                      </Badge>
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-semibold ${jobs.active > 0 ? 'bg-cobalt-100 text-cobalt-700' : 'bg-stone-100 text-stone-400'}`}>
+                      <span
+                        className={`inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-semibold ${jobs.active > 0 ? 'bg-cobalt-100 text-cobalt-700' : 'bg-stone-100 text-stone-400'}`}
+                      >
                         {jobs.active}
                       </span>
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell text-center text-stone-600">{jobs.completed}</td>
                     <td className="px-4 py-3 hidden lg:table-cell text-right">
-                      <span className="text-xs text-stone-400">{new Date(t.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      <span className="text-xs text-stone-400">
+                        {new Date(t.created_at).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
                     </td>
                   </tr>
                 )

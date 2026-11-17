@@ -20,7 +20,10 @@ export default function MilestonePaymentPanel({ bookingId, milestones, payments,
   const [error, setError] = useState('')
 
   async function payMilestone(m: Milestone) {
-    if (!loaded) { setError('Payment gateway loading, please wait'); return }
+    if (!loaded) {
+      setError('Payment gateway loading, please wait')
+      return
+    }
     setPaying(m.milestone_number)
     setError('')
     try {
@@ -78,41 +81,50 @@ export default function MilestonePaymentPanel({ bookingId, milestones, payments,
       )}
 
       <div className="space-y-2">
-        {milestones.map(m => {
+        {milestones.map((m) => {
           const paid = payments.some(
-            p => p.payment_type === `milestone_${m.milestone_number}` && p.status === 'captured',
+            (p) => p.payment_type === `milestone_${m.milestone_number}` && p.status === 'captured',
           )
           const isPayable = m.status === 'completed' && !paid
           const isPending = m.status === 'pending' && !paid
 
           return (
-            <div key={m.id} className={`border p-4 transition-all ${
-              paid      ? 'bg-sage-50 border-sage-200' :
-              isPayable ? 'bg-cobalt-50 border-cobalt-200' :
-                          'bg-stone-50 border-ink-900/15'
-            }`}>
+            <div
+              key={m.id}
+              className={`border p-4 transition-all ${
+                paid
+                  ? 'bg-sage-50 border-sage-200'
+                  : isPayable
+                    ? 'bg-cobalt-50 border-cobalt-200'
+                    : 'bg-stone-50 border-ink-900/15'
+              }`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                    paid      ? 'bg-sage-500 text-white' :
-                    isPayable ? 'bg-cobalt-500 text-white' :
-                                'bg-stone-200 text-stone-400'
-                  }`}>
-                    {paid
-                      ? <CheckCircle size={13} />
-                      : isPayable
-                      ? <CreditCard size={12} />
-                      : <Clock size={12} />}
+                  <div
+                    className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                      paid
+                        ? 'bg-sage-500 text-white'
+                        : isPayable
+                          ? 'bg-cobalt-500 text-white'
+                          : 'bg-stone-200 text-stone-400'
+                    }`}
+                  >
+                    {paid ? <CheckCircle size={13} /> : isPayable ? <CreditCard size={12} /> : <Clock size={12} />}
                   </div>
                   <div>
-                    <p className={`text-sm font-semibold ${paid ? 'text-sage-800' : isPayable ? 'text-cobalt-800' : 'text-stone-600'}`}>
+                    <p
+                      className={`text-sm font-semibold ${paid ? 'text-sage-800' : isPayable ? 'text-cobalt-800' : 'text-stone-600'}`}
+                    >
                       {m.title ?? `Milestone ${m.milestone_number}`}
                     </p>
                     {m.notes && <p className="text-xs text-stone-400 mt-0.5 leading-relaxed">{m.notes}</p>}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className={`text-sm font-bold ${paid ? 'text-sage-700' : isPayable ? 'text-cobalt-700' : 'text-stone-500'}`}>
+                  <p
+                    className={`text-sm font-bold ${paid ? 'text-sage-700' : isPayable ? 'text-cobalt-700' : 'text-stone-500'}`}
+                  >
                     ₹{Number(m.amount).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-stone-400">{m.percentage}%</p>
@@ -138,9 +150,7 @@ export default function MilestonePaymentPanel({ bookingId, milestones, payments,
                 </p>
               )}
 
-              {paid && (
-                <p className="mt-2 text-xs text-sage-700 font-medium">✓ Payment received</p>
-              )}
+              {paid && <p className="mt-2 text-xs text-sage-700 font-medium">✓ Payment received</p>}
             </div>
           )
         })}

@@ -10,7 +10,9 @@ import type { BookingType } from '@/types'
 export async function POST(req: Request) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await req.json()
@@ -19,7 +21,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Validation failed', issues: parsed.error.issues }, { status: 400 })
     }
 
-    const { service_id, booking_type, description, address, city, scheduled_date, scheduled_time, area_sqft } = parsed.data
+    const { service_id, booking_type, description, address, city, scheduled_date, scheduled_time, area_sqft } =
+      parsed.data
 
     // Fetch service to get base price and category
     const adminSupabase = createAdminClient()
@@ -37,7 +40,10 @@ export async function POST(req: Request) {
     let total_amount = Number(service.base_price)
     if (service.price_unit === 'per_sqft') {
       if (!area_sqft) {
-        return NextResponse.json({ error: `${service.name} is priced per sq ft — please enter the area` }, { status: 400 })
+        return NextResponse.json(
+          { error: `${service.name} is priced per sq ft — please enter the area` },
+          { status: 400 },
+        )
       }
       total_amount = Math.round(total_amount * area_sqft * 100) / 100
     }
@@ -57,7 +63,7 @@ export async function POST(req: Request) {
         scheduled_date,
         scheduled_time,
         total_amount,
-        area_sqft: service.price_unit === 'per_sqft' ? area_sqft ?? null : null,
+        area_sqft: service.price_unit === 'per_sqft' ? (area_sqft ?? null) : null,
         paid_amount: 0,
         booking_number: '', // auto-set by trigger
       })
@@ -71,15 +77,11 @@ export async function POST(req: Request) {
 
     // Create Razorpay order for first payment
     // Instant: 100% upfront | Project: 20% first milestone
-    const paymentAmount = booking_type === 'instant'
-      ? total_amount
-      : calculateMilestoneAmounts(total_amount).milestone1
+    const paymentAmount = booking_type === 'instant' ? total_amount : calculateMilestoneAmounts(total_amount).milestone1
 
     const rzpOrder = await createRazorpayOrder({
       amount: paymentAmount,
-      receipt: booking_type === 'instant'
-        ? booking.id
-        : `${booking.id}:milestone_1`,
+      receipt: booking_type === 'instant' ? booking.id : `${booking.id}:milestone_1`,
       notes: {
         booking_id: booking.id,
         booking_number: booking.booking_number,
@@ -132,16 +134,18 @@ export async function POST(req: Request) {
       phone: homeownerPhone,
     }).catch(console.error)
 
-    return NextResponse.json({
-      booking,
-      razorpay: {
-        order_id: rzpOrder.id,
-        amount: paymentAmount * 100, // paise for frontend
-        currency: 'INR',
-        key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+    return NextResponse.json(
+      {
+        booking,
+        razorpay: {
+          order_id: rzpOrder.id,
+          amount: paymentAmount * 100, // paise for frontend
+          currency: 'INR',
+          key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        },
       },
-    }, { status: 201 })
-
+      { status: 201 },
+    )
   } catch (err) {
     console.error('[bookings/create]', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -152,25 +156,25 @@ export async function POST(req: Request) {
 export async function GET(_req: Request) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const adminSupabase = createAdminClient()
-    const { data: profile } = await adminSupabase
-      .from('user_profiles')
-      .select('role')
-      .eq('user_id', user.id)
-      .single()
+    const { data: profile } = await adminSupabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
     let query = adminSupabase
       .from('bookings')
-      .select(`
+      .select(
+        `
         *,
         service:services(id, name, category, image_url),
         homeowner:user_profiles!bookings_homeowner_profile_fkey(full_name, phone, avatar_url),
         contractor:user_profiles!bookings_contractor_profile_fkey(full_name, phone, avatar_url),
         milestones(*)
-      `)
+      `,
+      )
       .order('created_at', { ascending: false })
 
     // Scope by role

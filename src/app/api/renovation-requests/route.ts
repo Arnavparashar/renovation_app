@@ -28,9 +28,10 @@ export async function POST(req: NextRequest) {
       width_ft: r.width_ft,
       area_sqft: Math.round(r.length_ft * r.width_ft * 10) / 10,
     }))
-    const areaSqft = d.sizeMode === 'room_wise' && rooms.length
-      ? Math.round(rooms.reduce((sum, r) => sum + r.area_sqft, 0) * 10) / 10
-      : d.areaSqft ?? null
+    const areaSqft =
+      d.sizeMode === 'room_wise' && rooms.length
+        ? Math.round(rooms.reduce((sum, r) => sum + r.area_sqft, 0) * 10) / 10
+        : (d.areaSqft ?? null)
     if (areaSqft !== null && (areaSqft < 50 || areaSqft > 100000)) {
       return NextResponse.json({ error: 'Total area should be between 50 and 1,00,000 sq ft' }, { status: 400 })
     }
@@ -41,14 +42,18 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
-          getAll() { return cookieStore.getAll() },
+          getAll() {
+            return cookieStore.getAll()
+          },
           setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
             cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
           },
         },
       },
     )
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
 
     const { data, error } = await createAdminClient()
       .from('renovation_requests')
@@ -59,7 +64,7 @@ export async function POST(req: NextRequest) {
         bhk: d.bhk ?? null,
         approximate_area: d.approximateArea ?? null,
         carpet_area_sqft: areaSqft,
-        size_input_mode: areaSqft === null ? null : d.sizeMode ?? 'total_area',
+        size_input_mode: areaSqft === null ? null : (d.sizeMode ?? 'total_area'),
         rooms_detail: d.sizeMode === 'room_wise' ? rooms : [],
         estimate_low: d.estimateLow ?? null,
         estimate_high: d.estimateHigh ?? null,
@@ -105,7 +110,9 @@ export async function GET(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -113,14 +120,12 @@ export async function GET(req: NextRequest) {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
   if (profile?.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
@@ -135,11 +140,7 @@ export async function GET(req: NextRequest) {
     limit = 100 // Defensive cap to prevent resource exhaustion
   }
 
-  let query = supabase
-    .from('renovation_requests')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit)
+  let query = supabase.from('renovation_requests').select('*').order('created_at', { ascending: false }).limit(limit)
 
   if (status) {
     query = query.eq('status', status)

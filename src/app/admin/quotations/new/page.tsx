@@ -8,11 +8,7 @@ import QuotationBuilder from './QuotationBuilder'
 
 export const metadata: Metadata = { title: 'New Quotation — Admin' }
 
-export default async function NewQuotationPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ request?: string }>
-}) {
+export default async function NewQuotationPage({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const { request: requestId } = await searchParams
 
   const cookieStore = cookies()
@@ -21,7 +17,9 @@ export default async function NewQuotationPage({
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -29,7 +27,9 @@ export default async function NewQuotationPage({
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   if (profile?.role !== 'admin') redirect('/homeowner/dashboard')
@@ -37,11 +37,7 @@ export default async function NewQuotationPage({
   // Pre-load request data if coming from a lead
   let requestData = null
   if (requestId) {
-    const { data } = await supabase
-      .from('renovation_requests')
-      .select('*')
-      .eq('id', requestId)
-      .single()
+    const { data } = await supabase.from('renovation_requests').select('*').eq('id', requestId).single()
     requestData = data
   }
 
@@ -57,7 +53,8 @@ export default async function NewQuotationPage({
       .limit(1)
       .maybeSingle()
     if (visit?.measured_area_sqft) defaultArea = { sqft: Number(visit.measured_area_sqft), source: 'measured' }
-    else if (requestData?.carpet_area_sqft) defaultArea = { sqft: Number(requestData.carpet_area_sqft), source: 'stated' }
+    else if (requestData?.carpet_area_sqft)
+      defaultArea = { sqft: Number(requestData.carpet_area_sqft), source: 'stated' }
   }
 
   const { data: requests } = await supabase
@@ -69,7 +66,11 @@ export default async function NewQuotationPage({
   return (
     <div className="p-6 lg:p-8 max-w-5xl space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/quotations" aria-label="Back" className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors">
+        <Link
+          href="/admin/quotations"
+          aria-label="Back"
+          className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors"
+        >
           <ArrowLeft size={16} className="text-stone-500" />
         </Link>
         <div>
@@ -78,11 +79,7 @@ export default async function NewQuotationPage({
         </div>
       </div>
 
-      <QuotationBuilder
-        requests={requests ?? []}
-        defaultRequest={requestData}
-        defaultArea={defaultArea}
-      />
+      <QuotationBuilder requests={requests ?? []} defaultRequest={requestData} defaultArea={defaultArea} />
     </div>
   )
 }

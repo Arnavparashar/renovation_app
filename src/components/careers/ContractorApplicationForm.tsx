@@ -19,8 +19,14 @@ interface FormState {
 }
 
 const INITIAL: FormState = {
-  fullName: '', email: '', phone: '', city: '', experienceYears: '',
-  specializations: [], message: '', honeypot: '',
+  fullName: '',
+  email: '',
+  phone: '',
+  city: '',
+  experienceYears: '',
+  specializations: [],
+  message: '',
+  honeypot: '',
 }
 
 export function ContractorApplicationForm() {
@@ -30,20 +36,21 @@ export function ContractorApplicationForm() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((prev) => ({ ...prev, [key]: value }))
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((prev) => ({ ...prev, [key]: value }))
 
   const toggleSpecialization = (id: string) => {
-    set('specializations', form.specializations.includes(id)
-      ? form.specializations.filter((s) => s !== id)
-      : [...form.specializations, id])
+    set(
+      'specializations',
+      form.specializations.includes(id) ? form.specializations.filter((s) => s !== id) : [...form.specializations, id],
+    )
   }
 
-  const canSubmit = form.fullName.trim().length >= 2
-    && /^[6-9]\d{9}$/.test(form.phone)
-    && form.specializations.length > 0
-    && privacyAccepted
-    && !submitting
+  const canSubmit =
+    form.fullName.trim().length >= 2 &&
+    /^[6-9]\d{9}$/.test(form.phone) &&
+    form.specializations.length > 0 &&
+    privacyAccepted &&
+    !submitting
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -84,8 +91,8 @@ export function ContractorApplicationForm() {
         </div>
         <h2 className="font-display text-xl font-bold text-ink-900 mb-2">Application received</h2>
         <p className="text-sm text-stone-500 max-w-sm mx-auto">
-          Thanks, {form.fullName.split(' ')[0]}. Our team will review your application and reach
-          out if it&apos;s a fit — we don&apos;t create or assign any account automatically.
+          Thanks, {form.fullName.split(' ')[0]}. Our team will review your application and reach out if it&apos;s a fit
+          — we don&apos;t create or assign any account automatically.
         </p>
       </div>
     )
@@ -93,16 +100,45 @@ export function ContractorApplicationForm() {
 
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-ink-900/15 p-6 sm:p-8 space-y-5">
-      {error && <p className="text-sm font-medium text-rose-700 bg-rose-50 border border-rose-200 px-4 py-2.5">{error}</p>}
+      {error && (
+        <p className="text-sm font-medium text-rose-700 bg-rose-50 border border-rose-200 px-4 py-2.5">{error}</p>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Input label="Full name" required value={form.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="Ravi Kumar" />
-        <Input label="Mobile number" required type="tel" inputMode="numeric" maxLength={10}
-          value={form.phone} onChange={(e) => set('phone', e.target.value.replace(/\D/g, ''))} placeholder="10-digit mobile" />
-        <Input label="Email (optional)" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" />
+        <Input
+          label="Full name"
+          required
+          value={form.fullName}
+          onChange={(e) => set('fullName', e.target.value)}
+          placeholder="Ravi Kumar"
+        />
+        <Input
+          label="Mobile number"
+          required
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          value={form.phone}
+          onChange={(e) => set('phone', e.target.value.replace(/\D/g, ''))}
+          placeholder="10-digit mobile"
+        />
+        <Input
+          label="Email (optional)"
+          type="email"
+          value={form.email}
+          onChange={(e) => set('email', e.target.value)}
+          placeholder="you@example.com"
+        />
         <Input label="City" value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Noida" />
-        <Input label="Years of experience" type="number" min={0} max={60} value={form.experienceYears}
-          onChange={(e) => set('experienceYears', e.target.value)} placeholder="5" />
+        <Input
+          label="Years of experience"
+          type="number"
+          min={0}
+          max={60}
+          value={form.experienceYears}
+          onChange={(e) => set('experienceYears', e.target.value)}
+          placeholder="5"
+        />
       </div>
 
       <div>
@@ -111,9 +147,14 @@ export function ContractorApplicationForm() {
           {SERVICE_CATEGORIES.map((cat) => {
             const active = form.specializations.includes(cat)
             return (
-              <button key={cat} type="button" onClick={() => toggleSpecialization(cat)}
+              <button
+                key={cat}
+                type="button"
+                onClick={() => toggleSpecialization(cat)}
                 className={`coarse:min-h-11 flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active ? 'border-cobalt-400 bg-cobalt-50 text-cobalt-700' : 'border-stone-200 bg-white text-stone-600 hover:border-cobalt-200'
+                  active
+                    ? 'border-cobalt-400 bg-cobalt-50 text-cobalt-700'
+                    : 'border-stone-200 bg-white text-stone-600 hover:border-cobalt-200'
                 }`}
               >
                 {active && <Wrench size={11} />} {cat}
@@ -124,14 +165,30 @@ export function ContractorApplicationForm() {
       </div>
 
       <div>
-        <label htmlFor="ca-message" className="block text-sm font-medium text-ink-800 mb-1.5">Tell us about your work (optional)</label>
-        <textarea id="ca-message" rows={4} value={form.message} onChange={(e) => set('message', e.target.value)}
-          placeholder="Past projects, tools you bring, availability…" className="field" />
+        <label htmlFor="ca-message" className="block text-sm font-medium text-ink-800 mb-1.5">
+          Tell us about your work (optional)
+        </label>
+        <textarea
+          id="ca-message"
+          rows={4}
+          value={form.message}
+          onChange={(e) => set('message', e.target.value)}
+          placeholder="Past projects, tools you bring, availability…"
+          className="field"
+        />
       </div>
 
       {/* Honeypot — real visitors never see or fill this */}
-      <input type="text" name="website" value={form.honeypot} onChange={(e) => set('honeypot', e.target.value)}
-        className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input
+        type="text"
+        name="website"
+        value={form.honeypot}
+        onChange={(e) => set('honeypot', e.target.value)}
+        className="hidden"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
 
       <PrivacyNotice accepted={privacyAccepted} onAcceptChange={setPrivacyAccepted} context="contractor_application" />
 

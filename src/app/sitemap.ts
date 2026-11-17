@@ -10,8 +10,22 @@ const NCR_CITY_SLUGS = ['delhi', 'noida', 'greater-noida', 'ghaziabad', 'gurugra
 // Everything a homeowner can reach without signing in. Anything under /homeowner, /admin, /contractor,
 // /api or /auth is excluded here and blocked in robots.ts — it's either behind a login or transactional.
 const STATIC_ROUTES = [
-  '', '/get-started', '/estimate', '/projects', '/services', '/themes', '/blog', '/how-it-works',
-  '/about', '/contact', '/faqs', '/careers', '/maintenance', '/maintenance/plans', '/login', '/signup',
+  '',
+  '/get-started',
+  '/estimate',
+  '/projects',
+  '/services',
+  '/themes',
+  '/blog',
+  '/how-it-works',
+  '/about',
+  '/contact',
+  '/faqs',
+  '/careers',
+  '/maintenance',
+  '/maintenance/plans',
+  '/login',
+  '/signup',
 ]
 
 // Low-priority, rarely-changing legal pages — listed separately so they don't skew priority/frequency
@@ -50,9 +64,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Maintenance service pages come from the live catalogue, not a static list, so an inactive/renamed
   // service never leaves a dead sitemap entry.
   try {
-    const { data } = await createAdminClient().from('maintenance_services').select('slug, updated_at').eq('is_active', true)
+    const { data } = await createAdminClient()
+      .from('maintenance_services')
+      .select('slug, updated_at')
+      .eq('is_active', true)
     for (const row of data ?? []) {
-      entries.push({ url: `${base}/maintenance/${row.slug}`, lastModified: row.updated_at ?? undefined, changeFrequency: 'monthly', priority: 0.6 })
+      entries.push({
+        url: `${base}/maintenance/${row.slug}`,
+        lastModified: row.updated_at ?? undefined,
+        changeFrequency: 'monthly',
+        priority: 0.6,
+      })
     }
   } catch {
     // Sitemap still ships without the catalogue if the DB is briefly unreachable at build time.

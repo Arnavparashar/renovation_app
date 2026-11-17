@@ -8,15 +8,23 @@ import { propertySchema } from '@/lib/maintenance/schemas'
  */
 export async function POST(req: Request) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const parsed = propertySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid property', issues: parsed.error.issues }, { status: 400 })
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? 'Invalid property', issues: parsed.error.issues },
+      { status: 400 },
+    )
   }
 
-  const { count } = await supabase.from('customer_properties').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
+  const { count } = await supabase
+    .from('customer_properties')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
   if ((count ?? 0) >= 10) return NextResponse.json({ error: 'You can save up to 10 properties.' }, { status: 400 })
 
   const v = parsed.data
