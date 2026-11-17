@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { DEFAULT_PAYMENT_SPLIT } from '@/lib/payments/split'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -96,11 +97,15 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
     { id: uid(), category: 'Civil Work', description: '', qty: 1, unit: 'sqft', rate: 0, amount: 0 },
   ])
 
-  const [paymentSchedule, setPaymentSchedule] = useState<PaymentScheduleItem[]>([
-    { milestone: 'Advance Payment', percentage: 30, amount: 0, description: 'On acceptance of quotation' },
-    { milestone: 'Work in Progress', percentage: 40, amount: 0, description: 'Mid-project milestone' },
-    { milestone: 'Completion & Handover', percentage: 30, amount: 0, description: 'On project completion' },
-  ])
+  // Default schedule = the standard split (src/lib/payments/split.ts); admin can edit it per quotation.
+  const [paymentSchedule, setPaymentSchedule] = useState<PaymentScheduleItem[]>(() =>
+    DEFAULT_PAYMENT_SPLIT.map((s) => ({
+      milestone: s.name,
+      percentage: s.percentage,
+      amount: 0,
+      description: s.description,
+    })),
+  )
 
   const [showTerms, setShowTerms] = useState(false)
 

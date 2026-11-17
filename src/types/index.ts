@@ -72,8 +72,8 @@ export type BookingStatus =
   | 'confirmed' // payment received
   | 'assigned' // contractor assigned
   | 'in_progress' // work started
-  | 'milestone_1_done' // project: 1st milestone complete (40% due)
-  | 'milestone_2_done' // project: 2nd milestone complete (40% due)
+  | 'milestone_1_done' // project: 1st milestone complete (next milestone payment due)
+  | 'milestone_2_done' // project: 2nd milestone complete (final milestone payment due)
   | 'completed' // work finished, pending review
   | 'cancelled'
   | 'refunded'

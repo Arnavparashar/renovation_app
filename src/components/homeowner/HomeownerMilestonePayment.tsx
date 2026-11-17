@@ -6,6 +6,7 @@ import Script from 'next/script'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/utils'
+import { milestoneLabel } from '@/lib/payments/split'
 import type { Milestone, Payment } from '@/types'
 
 interface Props {
@@ -14,8 +15,6 @@ interface Props {
   milestones: Milestone[]
   payments: Payment[]
 }
-
-const MILESTONE_LABELS = ['Project Start (20%)', 'Mid Review (40%)', 'Completion (40%)']
 
 export default function HomeownerMilestonePayment({ bookingId, bookingType, milestones, payments }: Props) {
   const router = useRouter()
@@ -44,7 +43,7 @@ export default function HomeownerMilestonePayment({ bookingId, bookingType, mile
         amount: data.razorpay.amount,
         currency: data.razorpay.currency,
         name: 'HomeServe',
-        description: `Milestone ${milestone.milestone_number} — ${MILESTONE_LABELS[milestone.milestone_number - 1]}`,
+        description: `Milestone ${milestone.milestone_number} — ${milestoneLabel(milestone)}`,
         order_id: data.razorpay.order_id,
         handler: async (response) => {
           const verifyRes = await fetch('/api/payments', {
@@ -91,7 +90,7 @@ export default function HomeownerMilestonePayment({ bookingId, bookingType, mile
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-ink-900">
-                      Milestone {m.milestone_number}: {MILESTONE_LABELS[m.milestone_number - 1]}
+                      Milestone {m.milestone_number}: {milestoneLabel(m)}
                     </p>
                     {m.notes && <p className="text-xs text-stone-500 mt-0.5">{m.notes}</p>}
                   </div>

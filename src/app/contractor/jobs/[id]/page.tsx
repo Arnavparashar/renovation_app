@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { formatDate, bookingStatusLabel, bookingStatusColor } from '@/lib/utils'
 import ContractorJobActions from '@/components/contractor/JobActions'
+import { projectLabel } from '@/lib/payments/split'
 import { ChevronLeft } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Job Detail' }
@@ -69,7 +70,7 @@ export default async function ContractorJobDetail({ params }: Props) {
         <div>
           <h1 className="page-title">{(job.service as any)?.name ?? job.project_title ?? job.service_category}</h1>
           <p className="text-sm text-stone-600 mt-0.5">
-            {job.booking_number} · {job.booking_type === 'project' ? 'Project (20/40/40)' : 'Instant Service'}
+            {job.booking_number} · {job.booking_type === 'project' ? projectLabel(milestones) : 'Instant Service'}
           </p>
         </div>
         <Badge variant={bookingStatusColor(job.status) as any} size="lg" className="flex-shrink-0">

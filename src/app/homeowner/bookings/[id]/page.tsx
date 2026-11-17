@@ -10,6 +10,7 @@ import { formatCurrency, formatDate, bookingStatusLabel, bookingStatusColor } fr
 import HomeownerMilestonePayment from '@/components/homeowner/HomeownerMilestonePayment'
 import ReviewForm from '@/components/homeowner/ReviewForm'
 import type { Milestone, Payment } from '@/types'
+import { projectLabel } from '@/lib/payments/split'
 import { ChevronLeft } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Booking Detail' }
@@ -77,7 +78,7 @@ export default async function HomeownerBookingDetail({ params }: Props) {
           <h1 className="page-title">{booking.booking_number}</h1>
           <p className="text-sm text-stone-600 mt-0.5">
             {(booking.service as any)?.name} ·{' '}
-            {booking.booking_type === 'project' ? 'Project (20/40/40)' : 'Instant Service'}
+            {booking.booking_type === 'project' ? projectLabel(milestones) : 'Instant Service'}
           </p>
         </div>
         <Badge variant={bookingStatusColor(booking.status) as any} size="lg" className="flex-shrink-0">

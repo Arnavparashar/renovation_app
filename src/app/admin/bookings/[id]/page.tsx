@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { formatCurrency, formatDate, bookingStatusLabel, bookingStatusColor } from '@/lib/utils'
 import AssignContractorForm from '@/components/admin/AssignContractorForm'
 import MilestonePanel from '@/components/admin/MilestonePanel'
+import { projectLabel } from '@/lib/payments/split'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 
@@ -63,7 +64,7 @@ export default async function AdminBookingDetail({ params }: Props) {
           <h1 className="page-title">{booking.booking_number}</h1>
           <p className="text-sm text-stone-600 mt-0.5">
             {(booking.service as any)?.name} ·{' '}
-            {booking.booking_type === 'project' ? 'Project (20/40/40)' : 'Instant Service'}
+            {booking.booking_type === 'project' ? projectLabel((booking.milestones as any[]) ?? []) : 'Instant Service'}
           </p>
         </div>
         <Badge variant={bookingStatusColor(booking.status) as any} size="lg">

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/utils'
+import { milestoneLabel, splitSummary } from '@/lib/payments/split'
 import type { Milestone } from '@/types'
 
 interface Payment {
@@ -23,10 +24,10 @@ interface Props {
   payments: Payment[]
 }
 
-const MILESTONE_LABELS = ['Project Start (20%)', 'Mid Review (40%)', 'Completion (40%)']
-
 export default function MilestonePanel({ bookingId, milestones, payments }: Props) {
   const router = useRouter()
+  // Split as STORED on this project's milestones (e.g. "30 / 40 / 30"); null if any percentage is missing.
+  const split = splitSummary(milestones, ' / ')
   const [loading, setLoading] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -73,7 +74,7 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
       <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       <Card>
         <CardHeader>
-          <CardTitle>Payment Milestones — 20 / 40 / 40</CardTitle>
+          <CardTitle>Payment Milestones{split ? ` — ${split}` : ''}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {error && <p className="text-sm text-rose-700 mb-2">{error}</p>}
@@ -92,7 +93,7 @@ export default function MilestonePanel({ bookingId, milestones, payments }: Prop
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-ink-900">
-                        Milestone {m.milestone_number}: {MILESTONE_LABELS[m.milestone_number - 1]}
+                        Milestone {m.milestone_number}: {milestoneLabel(m)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
