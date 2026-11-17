@@ -19,7 +19,6 @@ Built with Next.js 14, TypeScript, Tailwind CSS and Supabase.
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale: BUILD-PLAN T2.5) |
 | [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md) | Data-breach runbook |
 
-> **Known issue:** `npm ci` fails because `package-lock.json` is out of sync; use `npm install` until BUILD-PLAN T1.1a is done.
 
 ## Setup
 

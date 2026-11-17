@@ -121,7 +121,7 @@ These describe how the existing code is written:
 
 Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [docs/AUDIT.md](docs/AUDIT.md).
 
-1. **`package-lock.json` is out of sync with `package.json`** (missing `@emnapi/core`, `@emnapi/runtime`), so `npm ci` fails on any machine, CI included. `npm install` works. Fix pending approval (BUILD-PLAN T1.1a).
+1. **Local Node is 24** on the owner's machine while the project pins 22. Verify on Node 22.
 2. **npm audit:** 19 vulnerabilities (1 critical, 9 high).
 3. **`src/lib/supabase/admin.ts`** lacks `import 'server-only'`.
 4. **CI** workflow sits outside the repo and has never run; it also targets Node 20.
@@ -135,8 +135,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 12. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
 13. **Stale docs:** `DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
 14. **Quote accept** (`src/app/api/quotations/[id]/accept/route.ts`) ignores the milestone-insert result. Its fallback split is 30/40/30 vs 20/40/40 in the DB trigger.
-15. **`package-lock.json`** root entry doesn't yet record the new `engines` field. The next `npm install` on Node 22 will add it.
-16. **Legacy name "HomeServe AI"** remains in the Razorpay checkout name, the env template (sender name and domain) and some comments. List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
+15. **Legacy name "HomeServe AI"** remains in the Razorpay checkout name, the env template (sender name and domain) and some comments. List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
 
 ## Decision log
 
@@ -161,6 +160,7 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 | 2026-11-17 | Phase 3 runs on branch `chore/phase3-restructure`: a local commit per group, no push; Prettier reformat last, in its own commit | Owner decision |
 | 2026-11-17 | **T1.1 build fix:** `src/app/{opengraph-image,icon,apple-icon}.tsx` now `export const runtime = 'edge'`. Root cause: the Node build of `@vercel/og` bundled in Next 14.2.35 (the latest 14.x) calls `path.join(import.meta.url, '../font.ttf')`; on Windows `path.join` rewrites the `file://` URL into a backslash path, so `fileURLToPath` throws `Invalid URL`. Linux is unaffected. The edge build loads its assets through the bundler and avoids this. Trade-off: the three images are rendered per request instead of at build time | Smallest change that fixes the build on Windows without a Next major upgrade. Verified under `next start`: all three return 200 `image/png` at 32×32, 180×180 and 1200×630; OG image checked visually |
 | 2026-11-17 | Found: the committed `package-lock.json` is out of sync (`npm ci` fails: missing `@emnapi/core`, `@emnapi/runtime`). Not fixed; awaiting approval (T1.1a) | The owner previously chose to keep the lockfile as committed |
+| 2026-11-17 | **T1.1a:** regenerated the lockfile on Node 22.23.5 / npm 10.9.9 with `npm install --package-lock-only` (owner-approved). +29/−15 lines: adds `@emnapi/core` and `@emnapi/runtime` 1.11.3, records root `engines`, and adjusts the `peer` metadata flag on 15 packages. **No package version changed.** Verified: clean `npm ci` OK, build, tsc and lint pass | Makes `npm ci` (and therefore CI) work |
 
 ## Rules for agents
 
