@@ -4,7 +4,7 @@ The **first `Todo`** task (top to bottom) is always the next one to do. Statuses
 
 "Green" in the acceptance criteria means `npm run build`, `npm run lint` and `npx tsc --noEmit` all exit 0 on Node 22.
 
-Phase 3 (cleanup & restructure: file moves and deletions, unused dependencies, `.env.example`, Prettier, Husky, CI) runs under its own approval. Tasks it completes will be marked Done here.
+Phase 3 (cleanup & restructure) runs under its own approval on branch `chore/phase3-restructure`, with one local commit per group and no push. Its progress is tracked in [Phase 3](#phase-3-cleanup--restructure) below; tasks it completes are also marked Done in their milestone.
 
 ## M0: Documentation & baseline
 
@@ -61,3 +61,16 @@ Phase 3 (cleanup & restructure: file moves and deletions, unused dependencies, `
 |---|---|---|---|---|
 | T5.1 | Price and activate maintenance plans | Admin data entry (no code) | Plans active with real prices | Blocked (Q8: plans stay inactive until the owner sets prices) |
 | T5.2 | Schedule the retention job | Supabase pg_cron (manual) | `enforce_retention_schedule()` scheduled with confirmed periods | Blocked (Q9: stays unscheduled until periods are confirmed) |
+
+## Phase 3: Cleanup & restructure
+
+Approved proposal (2026-11-17). Gate after every group: `npm ci`, build, type-check and lint pass on Node 22.
+
+| Group | Rows | Scope | Status |
+|---|---|---|---|
+| A | 1–5 | Delete `__MACOSX/`, `.DS_Store` ×3, empty `../.claude/`, `tsconfig.tsbuildinfo`; move `screenshot_*.png` ×5 to `../../homeserve-planning/screenshots/`. None of these were tracked by git | Done |
+| B | 6–9 | Delete theme scripts; move 4 root docs to `docs/` (fix links); delete `Magnetic.tsx`; merge duplicate `MarkRead.tsx` | Todo |
+| C | 10 | Uninstall 12 unused packages | Todo |
+| D | 11–13 + naming | CI into repo (T1.4); `.env.example`; `.gitignore`; Razorpay name (T4.7); Prettier config + `eslint-config-prettier`; Husky/lint-staged files (hook **not** activated) | Todo |
+| E | — | One-time Prettier reformat, own commit, no logic changes | Todo (after owner OK) |
+| F | 14 | Rename folder `homeserve-ai/` → `homeserve/` | Owner does it personally after E |
