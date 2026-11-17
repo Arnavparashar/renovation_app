@@ -24,6 +24,7 @@ Scope and priorities are in [specs/PRD.md](specs/PRD.md).
 | Payments            | Razorpay Orders + Checkout + signed webhook                                             |
 | Messaging           | Resend (email), Twilio (SMS/WhatsApp)                                                   |
 | Validation          | Zod                                                                                     |
+| Testing             | Vitest 5 (unit tests, Node environment); `@types/node` 22                               |
 | Hosting             | Vercel (with a daily cron, see `vercel.json`)                                           |
 
 ## Repo structure
@@ -89,17 +90,18 @@ Template: `.env.example` (names only).
 
 ## Commands
 
-| Command                                                                          | Purpose                                                                |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `npm install`                                                                    | Install dependencies                                                   |
-| `npm run dev`                                                                    | Dev server on http://127.0.0.1:3000 (localhost only, by design: T1.2b) |
-| `npm run build`                                                                  | Production build                                                       |
-| `npm run lint`                                                                   | ESLint (`next/core-web-vitals`, `next/typescript`)                     |
-| `npx tsc --noEmit`                                                               | Type-check                                                             |
-| `npx prettier --check .`                                                         | Formatting check (must pass)                                           |
-| `node scripts/set-role.mjs <email> <admin\|contractor> ["Full Name" "Password"]` | Create or promote an internal account                                  |
+| Command                                                                          | Purpose                                                                   |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `npm install`                                                                    | Install dependencies                                                      |
+| `npm run dev`                                                                    | Dev server on http://127.0.0.1:3000 (localhost only, by design: T1.2b)    |
+| `npm run build`                                                                  | Production build                                                          |
+| `npm run lint`                                                                   | ESLint (`next/core-web-vitals`, `next/typescript`)                        |
+| `npx tsc --noEmit`                                                               | Type-check                                                                |
+| `npm test`                                                                       | Unit tests (Vitest; files `src/**/*.test.ts(x)`, `supabase/**/*.test.ts`) |
+| `npx prettier --check .`                                                         | Formatting check (must pass)                                              |
+| `node scripts/set-role.mjs <email> <admin\|contractor> ["Full Name" "Password"]` | Create or promote an internal account                                     |
 
-There is no test command yet ([BUILD-PLAN M3](docs/BUILD-PLAN.md)).
+Unit tests run with Vitest (`vitest.config.ts`: alias `@` → `src`, Node environment). Put a test next to the code it tests as `*.test.ts`. No E2E tests yet, and CI does not run tests yet ([BUILD-PLAN M3](docs/BUILD-PLAN.md)).
 
 ## Coding conventions
 
@@ -134,11 +136,12 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 7. **Services content** exists twice: static `src/lib/services/data.ts` (public pages, the source of truth per Q2) and DB `services` (admin catalogue, bookings). Public pages must not show DB-only fields.
 8. **`/projects` gallery** uses stock images.
 9. **Overlapping code:** three auth-helper modules (`lib/api-auth.ts`, `lib/maintenance/auth.ts`, `lib/maintenance/page-auth.ts`).
-10. **No tests** (BUILD-PLAN M3).
+10. **Few tests:** unit tests are starting (Vitest); no E2E tests; CI does not run tests yet (BUILD-PLAN M3).
 11. **Lint:** 3 `react-hooks/exhaustive-deps` warnings.
 12. **Stale docs:** `docs/DEPLOYMENT.md` §1 lists only migration 001 and an outdated admin-promotion step.
 13. **Quote accept** (`src/app/api/quotations/[id]/accept/route.ts`) ignores the milestone-insert result. Its fallback split is 30/40/30 vs 20/40/40 in the DB trigger.
 14. **Legacy name "HomeServe AI"** remains only in code comments and in the sender domain `homeserveai.com` (kept until PRD Q12). List: [AUDIT §10](docs/AUDIT.md#10-legacy-name-homeserve-ai). Don't change it before T4.7 is approved.
+15. **npm `overrides`** in `package.json` pin `@emnapi/core` and `@emnapi/runtime` to 1.11.3 for `@napi-rs/wasm-runtime` only. Without them npm hoists the pre-release 2.0.0-beta.2 (the peer range is `^1.7.1 || 2.0.0-beta.2`). Remove once `@emnapi` 2.x is stable, and re-check after every dependency upgrade.
 
 ## Decision log
 
@@ -173,6 +176,8 @@ Tracked as tasks in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); evidence is in [do
 | 2026-11-17 | **T1.2b:** removed `images.remotePatterns` (`*.supabase.co`, `lh3.googleusercontent.com`) from `next.config.js`: nothing imports `next/image`/`next/legacy/image` or uses `getImageProps`, and the wildcard let the Next 14 image optimizer fetch attacker-hosted AVIF/SVG files (critical GHSA-2xp9-vwfh-vxw4, GHSA-2464-fhr4-w9xw). `npm run dev` is now `next dev -H 127.0.0.1` (Windows-host RCE GHSA-p293-qw3h-jr36; dev server was reachable from the LAN). Verified: `/` and `/login` 200; port 3000 listens on 127.0.0.1 only and the LAN IP gets no response. The `next` advisories themselves remain until T1.2c; whether Vercel's managed image optimizer is affected is UNVERIFIED                                                                                       | Reduce critical exposure without a major upgrade                                                                                                                                                      |
 | 2026-11-17 | **brace-expansion:** `npm update brace-expansion` moved the top-level copy (eslint → minimatch@3) 1.1.18 → 1.1.22, the only lockfile change. Audit 10 → 9 (1 critical, 5 high, 3 moderate)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Owner-approved patch for the copy `npm audit fix` did not select                                                                                                                                      |
 | 2026-11-17 | **T1.3:** `src/lib/supabase/admin.ts` starts with `import 'server-only'`; new dependency `server-only` ^0.0.1. Proof: a temporary `'use client'` component importing `admin.ts` made `next build` fail ("You're importing a component that needs server-only", trace admin.ts ← the client file); the same test **without** the guard built successfully. Test files removed                                                                                                                                                                                                                                                                                                                                                                                                         | Make it impossible to bundle the service-role client for the browser                                                                                                                                  |
+| 2026-11-17 | **Standard payment split = 30 / 40 / 30** (advance / mid-project / completion & handover). Matches the quotation-builder default, the quote-accept fallback, the home page and the how-it-works ranges. The 20/40/40 in the DB trigger, `calculateMilestoneAmounts` and several hard-coded labels is to be replaced (T2.1); existing bookings/milestones are not changed                                                                                                                                                                                                                                                                                                                                                                                                             | Owner decision (PRD Q13)                                                                                                                                                                              |
+| 2026-11-17 | **T3.4 (pulled forward) + test runner:** Vitest 5.1.0 (`npm test` = `vitest run`, `vitest.config.ts`) and `@types/node` 20 → ^22 (matches the Node 22 pin). Scoped npm `overrides` keep `@emnapi/core`/`@emnapi/runtime` at 1.11.3 for `@napi-rs/wasm-runtime`; pre-release `@emnapi` 2.0.0-beta.2 exists only nested under the optional `@rolldown/binding-wasm32-wasi`. Other existing packages changed: `postcss` 8.5.26→8.5.33, `nanoid` 3.3.19→3.3.20, `@napi-rs/wasm-runtime` 1.2.2→1.2.6, `@jridgewell/sourcemap-codec` 1.5.5→1.6.0; nothing removed. npm audit unchanged at 9 (1 critical). Rejected first: Vitest 3.2.7 (adds 2 critical dev-only advisories), Vitest 4.1.12 (crashes npm 10), Vitest 5 without overrides (top-level @emnapi beta)                          | Owner chose option 1 after the alternatives failed their checks                                                                                                                                       |
 
 ## Rules for agents
 
