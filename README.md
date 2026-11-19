@@ -83,7 +83,7 @@ cp .env.example .env.local   # then fill in the values
 
 ### 2. Set up the database
 
-In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 031)**, then `supabase/seeds/001_services.sql`.
+In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 031)**. Migration 006 also loads the service catalogue, so there is no separate seed step. Full setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 > **Known issue:** on a fresh database, migration **026** fails because it re-creates a policy that 016 already created. The fix is tracked as [BUILD-PLAN T2.6](docs/BUILD-PLAN.md).
 
@@ -151,7 +151,7 @@ npm ci && npm run build && npx tsc --noEmit && npm run lint && npm test
 
 ## Deployment
 
-The app is hosted on **Vercel** (`vercel.json`): a Next.js build plus one daily cron job that calls `/api/cron/memberships` with `CRON_SECRET` as a Bearer token. Set all the environment variables above in the Vercel project. Service setup for Supabase, Razorpay, Resend and Twilio is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), which is partly out of date ([T2.5](docs/BUILD-PLAN.md)).
+The app is hosted on **Vercel** (`vercel.json`): a Next.js build plus one daily cron job that calls `/api/cron/memberships` with `CRON_SECRET` as a Bearer token. Set all the environment variables above in the Vercel project. Service setup for Supabase, Razorpay, Resend and Twilio is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 **Security model in one line:** RLS is on for all 32 tables, but most route handlers use the service-role client, so authorization is enforced in app code (`requireAuthApi` / `requireAdminApi` plus ownership checks). Keep those checks whenever you change a route.
 
@@ -168,7 +168,7 @@ src/
   types/
 supabase/
   migrations/          001–031, applied in order
-  seeds/               service catalogue
+  seeds/               source rows for the service catalogue (loaded by migration 006)
   tests/               static checks for migrations
 scripts/               set-role.mjs
 docs/                  audit, build plan, deployment, incident response, compliance
@@ -191,7 +191,7 @@ Work follows the ordered task list in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md). 
 | [specs/PRD.md](specs/PRD.md)                           | Product requirements, priorities and open questions                                    |
 | [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md)               | Ordered task list with status                                                          |
 | [docs/AUDIT.md](docs/AUDIT.md)                         | Repository audit and column-level database schema                                      |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)               | Supabase, Razorpay, Resend, Twilio and Vercel setup (partly stale)                     |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)               | Supabase, Razorpay, Resend, Twilio and Vercel setup, step by step                      |
 | [docs/INCIDENT_RESPONSE.md](docs/INCIDENT_RESPONSE.md) | Data-breach runbook                                                                    |
 | [docs/DPA_INVESTIGATION.md](docs/DPA_INVESTIGATION.md) | Vendor data-processing agreement status                                                |
 | [docs/SUPABASE_AUDIT.md](docs/SUPABASE_AUDIT.md)       | Supabase dashboard settings to verify                                                  |
