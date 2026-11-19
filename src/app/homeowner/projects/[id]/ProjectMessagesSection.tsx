@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Send, Loader2, MessageCircle } from 'lucide-react'
 
 interface Message {
@@ -18,15 +18,15 @@ export default function ProjectMessagesSection({ bookingId }: { bookingId: strin
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  async function load() {
+  const load = useCallback(async () => {
     const res = await fetch(`/api/project-messages?booking_id=${bookingId}`)
     if (res.ok) setMessages(await res.json())
     setLoading(false)
-  }
+  }, [bookingId])
 
   useEffect(() => {
     load()
-  }, [bookingId])
+  }, [load])
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])

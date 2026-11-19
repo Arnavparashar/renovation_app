@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { ImagePlus, Loader2, CheckCircle, AlertCircle, ChevronUp, Upload } from 'lucide-react'
 
 interface ProjectUpdate {
@@ -47,7 +47,7 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
   const [files, setFiles] = useState<File[]>([])
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true)
     const [updRes, photoRes] = await Promise.all([
       fetch(`/api/project-updates?booking_id=${bookingId}`),
@@ -59,11 +59,11 @@ export default function AdminProjectUpdates({ bookingId }: { bookingId: string }
       setPhotos(d.photos ?? [])
     }
     setLoading(false)
-  }
+  }, [bookingId])
 
   useEffect(() => {
     load()
-  }, [bookingId])
+  }, [load])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
