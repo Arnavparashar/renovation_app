@@ -51,10 +51,8 @@ export const milestonePaymentSchema = z.object({
 
 // ── Admin: bookings and milestones (/api/admin) ────────────────────────────
 
-export const assignContractorSchema = z.object({
-  booking_id: uuid,
-  contractor_id: uuid,
-})
+/** Defined once in ./index (shared with the admin UI). */
+export { assignContractorSchema } from './index'
 
 export const completeMilestoneSchema = z.object({
   booking_id: uuid,
