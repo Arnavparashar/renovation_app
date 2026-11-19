@@ -133,6 +133,7 @@ More detail: [AGENTS.md › Env variables](AGENTS.md#env-variables-names-only).
 | `npm run dev`                                                                    | Dev server on http://127.0.0.1:3000   |
 | `npm run build` / `npm start`                                                    | Production build / serve it           |
 | `npm test`                                                                       | Unit tests (Vitest)                   |
+| `npm run test:e2e`                                                               | End-to-end smoke tests (Playwright)   |
 | `npm run lint`                                                                   | ESLint                                |
 | `npx tsc --noEmit`                                                               | Type-check                            |
 | `npx prettier --check .`                                                         | Formatting check                      |
@@ -141,6 +142,7 @@ More detail: [AGENTS.md › Env variables](AGENTS.md#env-variables-names-only).
 ## Testing and quality checks
 
 - **Unit tests** use Vitest with a Node environment. Put a test next to the code it tests as `*.test.ts`. Route handlers are tested with an in-memory fake Supabase client (`src/test/fake-supabase.ts`) that never touches a database. SQL migration checks live in `supabase/tests/`.
+- **E2E smoke tests** use Playwright (`tests/e2e/`). `npm run test:e2e` builds and serves the app with placeholder service settings, so it never talks to a real Supabase, Razorpay, Resend or Twilio account. Run `npx playwright install chromium` once first.
 - **Pre-commit hook** (Husky + lint-staged) runs `eslint --fix` and Prettier on staged files. A commit with lint errors is rejected.
 - **CI** (`.github/workflows/ci.yml`) runs `npm ci`, type-check, lint and build on pushes to `main` and on pull requests into `main`. It doesn't run the tests yet ([T3.3](docs/BUILD-PLAN.md)).
 
