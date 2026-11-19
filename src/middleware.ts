@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
       r.exact ? pathname === r.prefix : pathname === r.prefix || pathname.startsWith(r.prefix + '/'),
     )
     if (route) {
-      const result = rateLimit(`${route.prefix}:${clientIp(request)}`, route.limit, route.windowMs)
+      const result = await rateLimit(`${route.prefix}:${clientIp(request)}`, route.limit, route.windowMs)
       if (!result.ok) {
         return NextResponse.json(
           { error: 'Too many requests. Please wait a moment and try again.' },

@@ -111,17 +111,18 @@ The dev server listens on `127.0.0.1` only, so it can't be reached from other de
 
 Copy `.env.example` to `.env.local`. **Never commit real values.** In production, set them in Vercel.
 
-| Name                                                                                       | Kind              | Used for                                             |
-| ------------------------------------------------------------------------------------------ | ----------------- | ---------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | public            | Supabase connection                                  |
-| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **server secret** | Server-side admin client, `scripts/set-role.mjs`     |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | public            | Checkout                                             |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | server secret     | Orders and refunds                                   |
-| `RAZORPAY_WEBHOOK_SECRET`                                                                  | server secret     | Webhook signature check                              |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | server            | Email                                                |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | server            | SMS and WhatsApp                                     |
-| `NEXT_PUBLIC_APP_URL`                                                                      | public            | Absolute URLs, SEO (`http://127.0.0.1:3000` locally) |
-| `CRON_SECRET`                                                                              | server secret     | Protects `/api/cron/memberships`                     |
+| Name                                                                                       | Kind              | Used for                                                           |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | public            | Supabase connection                                                |
+| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **server secret** | Server-side admin client, `scripts/set-role.mjs`                   |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | public            | Checkout                                                           |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | server secret     | Orders and refunds                                                 |
+| `RAZORPAY_WEBHOOK_SECRET`                                                                  | server secret     | Webhook signature check                                            |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | server            | Email                                                              |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | server            | SMS and WhatsApp                                                   |
+| `NEXT_PUBLIC_APP_URL`                                                                      | public            | Absolute URLs, SEO (`http://127.0.0.1:3000` locally)               |
+| `CRON_SECRET`                                                                              | server secret     | Protects `/api/cron/memberships`                                   |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | server secret     | Optional: shared rate limits across instances (in-memory fallback) |
 
 More detail: [AGENTS.md › Env variables](AGENTS.md#env-variables-names-only).
 
@@ -181,7 +182,8 @@ Work follows the ordered task list in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md). 
 
 - **Migration 031** (30/40/30 as the default split) is written and tested but not yet applied to the live database ([T2.1b](docs/BUILD-PLAN.md)).
 - **Dependency upgrades:** Next.js 15 ([T1.2c](docs/BUILD-PLAN.md)) and Zod 4 ([T1.2d](docs/BUILD-PLAN.md)) are needed to clear the remaining `npm audit` findings.
-- **Server-side checks:** quotation totals are still computed in the browser ([T2.2](docs/BUILD-PLAN.md)), and rate limiting is per serverless instance until it moves to Upstash ([T2.7](docs/BUILD-PLAN.md)).
+- **Security follow-ups** from the [security audit](docs/SECURITY-AUDIT.md): admin MFA enforced in the database ([T2.8](docs/BUILD-PLAN.md)), status-transition checks ([T2.9](docs/BUILD-PLAN.md)) and small hardening ([T2.10](docs/BUILD-PLAN.md)).
+- **Rate limiting** is shared across instances once the Upstash env vars are set; until then each instance limits on its own.
 
 ## Documentation
 
