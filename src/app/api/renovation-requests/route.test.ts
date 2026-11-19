@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { NextRequest } from 'next/server'
+import { fakeSupabase } from '@/test/fake-supabase'
+
+const state = vi.hoisted(() => ({ server: null as any, admin: null as any }))
+const mail = vi.hoisted(() => ({ sendRawEmail: vi.fn() }))
+vi.mock('@supabase/ssr', () => ({ createServerClient: () => state.server.client }))
+vi.mock('next/headers', () => ({ cookies: () => ({ getAll: () => [], set: () => {} }) }))
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
+vi.mock('@/lib/notifications', () => mail)
+
+import { POST } from './route'
+
+const lead = {
+  city: 'Noida',
+  locality: 'Sector 62',
+  propertyType: '3BHK',
+  scope: ['kitchen'],
+  fullName: 'Asha Verma',
+  mobile: '9876543210',
+}
+
+const post = async (body: unknown) => {
+  const res = await POST(
+    new NextRequest('http://test/api/renovation-requests', { method: 'POST', body: JSON.stringify(body) }),
+  )
+  return { status: res.status, body: await res.json() }
+}
+
+const env = { ...process.env }
+beforeEach(() => {
+  mail.sendRawEmail.mockReset()
+  state.server = fakeSupabase(() => ({}), null)
+  state.admin = fakeSupabase((c) =>
+    c.table === 'renovation_requests' && c.op === 'insert' ? { data: { id: 'lead-1', request_number: 'REQ-1' } } : {},
+  )
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+afterEach(() => {
+  process.env = { ...env }
+})
+
+describe('POST /api/renovation-requests (T4.1 new-lead email)', () => {
+  it('saves the lead and emails the leads inbox', async () => {
+    process.env.LEADS_NOTIFY_EMAIL = 'leads@homeserve.example'
+    const { status, body } = await post(lead)
+    expect(status).toBe(200)
+    expect(body).toMatchObject({ success: true, requestNumber: 'REQ-1' })
+    expect(mail.sendRawEmail).toHaveBeenCalledTimes(1)
+    expect(mail.sendRawEmail.mock.calls[0][0]).toBe('leads@homeserve.example')
+  })
+
+  it('still succeeds when the email fails', async () => {
+    process.env.LEADS_NOTIFY_EMAIL = 'leads@homeserve.example'
+    mail.sendRawEmail.mockRejectedValue(new Error('provider down'))
+    expect((await post(lead)).status).toBe(200)
+  })
+
+  it('still succeeds (and sends nothing) when LEADS_NOTIFY_EMAIL is not set', async () => {
+    delete process.env.LEADS_NOTIFY_EMAIL
+    expect((await post(lead)).status).toBe(200)
+    expect(mail.sendRawEmail).not.toHaveBeenCalled()
+  })
+
+  it('does not email for an invalid submission', async () => {
+    process.env.LEADS_NOTIFY_EMAIL = 'leads@homeserve.example'
+    expect((await post({ ...lead, scope: [] })).status).toBe(400)
+    expect(mail.sendRawEmail).not.toHaveBeenCalled()
+  })
+})

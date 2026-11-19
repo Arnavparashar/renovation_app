@@ -72,6 +72,7 @@ Set these in Vercel → Project Settings → Environment Variables. Locally, cop
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | Server secret     | Orders and refunds                                                                             |
 | `RAZORPAY_WEBHOOK_SECRET`                                                                  | Server secret     | Webhook signature check                                                                        |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | Server            | Email                                                                                          |
+| `LEADS_NOTIFY_EMAIL`                                                                       | Server            | Inbox that receives an email for every new lead; empty = none sent                             |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | Server            | SMS and WhatsApp                                                                               |
 | `NEXT_PUBLIC_APP_URL`                                                                      | Public            | Absolute URLs, SEO, server-action allowed origin                                               |
 | `CRON_SECRET`                                                                              | Server secret     | Bearer token Vercel Cron sends to `/api/cron/memberships`                                      |

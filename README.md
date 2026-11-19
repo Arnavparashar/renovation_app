@@ -119,6 +119,7 @@ Copy `.env.example` to `.env.local`. **Never commit real values.** In production
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | server secret     | Orders and refunds                                                 |
 | `RAZORPAY_WEBHOOK_SECRET`                                                                  | server secret     | Webhook signature check                                            |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | server            | Email                                                              |
+| `LEADS_NOTIFY_EMAIL`                                                                       | server            | Inbox that receives an email for every new lead                    |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | server            | SMS and WhatsApp                                                   |
 | `NEXT_PUBLIC_APP_URL`                                                                      | public            | Absolute URLs, SEO (`http://127.0.0.1:3000` locally)               |
 | `CRON_SECRET`                                                                              | server secret     | Protects `/api/cron/memberships`                                   |

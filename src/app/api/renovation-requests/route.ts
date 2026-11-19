@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { renovationRequestSchema } from '@/lib/validations'
+import { notifyNewLead } from '@/lib/leads/notify'
 import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // POST /api/renovation-requests — public lead form.
@@ -91,6 +92,25 @@ export async function POST(req: NextRequest) {
       console.error('Supabase error creating renovation request:', error.code, error.hint)
       return NextResponse.json({ error: 'Failed to save request. Please try again.' }, { status: 500 })
     }
+
+    // Tell HomeServe (T4.1). Awaited so it completes on serverless; never throws, so a mail
+    // problem can't fail the visitor's submission.
+    await notifyNewLead({
+      id: data.id,
+      request_number: data.request_number,
+      full_name: d.fullName,
+      mobile: d.mobile,
+      email: d.email ?? null,
+      city: d.city,
+      locality: d.locality,
+      property_type: d.propertyType,
+      scope: d.scope,
+      carpet_area_sqft: areaSqft,
+      budget_range: d.budget ?? null,
+      timeline_preference: d.timeline ?? null,
+      preferred_contact_time: d.preferredContactTime ?? null,
+      notes: d.notes ?? null,
+    })
 
     return NextResponse.json({
       success: true,
