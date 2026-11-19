@@ -1,5 +1,6 @@
 import Razorpay from 'razorpay'
 import crypto from 'crypto'
+import { safeEqual } from '@/lib/safe-compare'
 
 // Lazy-initialized to avoid module-load crash when env vars are absent (e.g. build time)
 function getRazorpayClient() {
@@ -42,7 +43,7 @@ export function verifyRazorpaySignature(params: {
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest('hex')
 
-  return generatedSignature === razorpay_signature
+  return safeEqual(generatedSignature, razorpay_signature)
 }
 
 /**
@@ -51,7 +52,7 @@ export function verifyRazorpaySignature(params: {
 export function verifyWebhookSignature(body: string, signature: string): boolean {
   const expectedSignature = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET!).update(body).digest('hex')
 
-  return expectedSignature === signature
+  return safeEqual(expectedSignature, signature)
 }
 
 /**

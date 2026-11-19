@@ -35,6 +35,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Milestone payments only apply to project bookings' }, { status: 400 })
   }
 
+  if (booking.status === 'cancelled' || booking.status === 'refunded') {
+    return NextResponse.json({ error: 'This project is closed, so no payment can be taken.' }, { status: 409 })
+  }
+
   // Fetch the specific milestone
   const { data: milestone, error: msError } = await adminSupabase
     .from('milestones')
@@ -66,27 +70,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'This milestone has already been paid' }, { status: 400 })
   }
 
-  // Create Razorpay order for the milestone amount (in paise)
-  const amountPaise = Math.round(milestone.amount * 100)
-  const order = await createRazorpayOrder({
-    amount: milestone.amount,
-    currency: 'INR',
-    receipt: `milestone_${booking.id}_${milestone_number}`,
-  })
+  // Charge the STORED milestone amount; never recalculate (billing rule, see T2.1).
+  const amount = Number(milestone.amount)
+  if (!Number.isFinite(amount) || amount <= 0) {
+    console.error('[payments/milestone] stored amount missing or invalid', milestone.id)
+    return NextResponse.json(
+      { error: 'This milestone has no valid amount on record. Please contact HomeServe.' },
+      { status: 422 },
+    )
+  }
+  const amountPaise = Math.round(amount * 100)
 
-  // Upsert payment record
-  await adminSupabase.from('payments').upsert(
+  let order: { id: string }
+  try {
+    order = await createRazorpayOrder({
+      amount,
+      currency: 'INR',
+      receipt: `milestone_${booking.id}_${milestone_number}`,
+    })
+  } catch (err) {
+    console.error('[payments/milestone] order', err instanceof Error ? err.message : 'unknown')
+    return NextResponse.json({ error: 'Could not start the payment. Please try again.' }, { status: 502 })
+  }
+
+  // Record the order so the payment can be matched when Razorpay confirms it.
+  const { error: upsertError } = await adminSupabase.from('payments').upsert(
     {
       booking_id: booking_id,
       milestone_id: milestone.id,
       razorpay_order_id: order.id,
-      amount: milestone.amount,
+      amount,
       currency: 'INR',
       status: 'created',
       payment_type: `milestone_${milestone_number}`,
     },
     { onConflict: 'booking_id,payment_type' },
   )
+  if (upsertError) {
+    console.error('[payments/milestone] payment record', upsertError.code, upsertError.hint)
+    return NextResponse.json({ error: 'Could not start the payment. Please try again.' }, { status: 500 })
+  }
 
   return NextResponse.json({
     success: true,

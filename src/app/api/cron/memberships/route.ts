@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { safeEqual } from '@/lib/safe-compare'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notifyCustomer } from '@/lib/maintenance/notify'
 import { MEMBERSHIP_BILLING } from '@/lib/maintenance/config'
@@ -13,7 +14,7 @@ import { fmtDate } from '@/lib/maintenance/format'
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!secret || !safeEqual(req.headers.get('authorization'), `Bearer ${secret}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const admin = createAdminClient()

@@ -4,7 +4,7 @@
  * so tests can both script results and assert exactly what was written. Never talks to a database.
  */
 
-export type Op = 'select' | 'insert' | 'update' | 'delete'
+export type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete'
 
 export interface Call {
   table: string
@@ -30,6 +30,7 @@ export function fakeSupabase(
       select: () => builder,
       insert: (payload: unknown) => ((call.op = 'insert'), (call.payload = payload), builder),
       update: (payload: unknown) => ((call.op = 'update'), (call.payload = payload), builder),
+      upsert: (payload: unknown) => ((call.op = 'upsert'), (call.payload = payload), builder),
       delete: () => ((call.op = 'delete'), builder),
       eq: (column: string, value: unknown) => (call.filters.push(['eq', column, value]), builder),
       in: (column: string, value: unknown) => (call.filters.push(['in', column, value]), builder),

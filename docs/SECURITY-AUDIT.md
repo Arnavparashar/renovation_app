@@ -21,7 +21,7 @@
 
 ## Findings
 
-> **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03 is fixed by T2.9 (see the correction under S-03). S-05 and S-07 are open (T2.10).
+> **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03 is fixed by T2.9 (see the correction under S-03). S-05 and S-07 are fixed by T2.10. Remaining: S-08 (dependency upgrades T1.2c/T1.2d) and S-09 (informational).
 
 | ID   | Severity | Finding                                                                                                     | Task         |
 | ---- | -------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
