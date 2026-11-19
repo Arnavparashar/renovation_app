@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { JsonLd, organizationJsonLd, siteUrl } from '@/lib/seo'
+import { SiteAnalytics } from '@/components/analytics/SiteAnalytics'
 
 // Body + display: Bricolage Grotesque (variable: weight, optical size, width).
 const body = Bricolage_Grotesque({
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   )

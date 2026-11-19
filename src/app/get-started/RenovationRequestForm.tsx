@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { PrivacyNotice } from '@/components/privacy/PrivacyNotice'
 import { SizeInput } from '@/components/size/SizeInput'
 import { DEFAULT_SIZE, computeSize, formatBoth, sizePayload, type SizeValue } from '@/lib/size'
+import { trackEvent } from '@/lib/analytics'
 import {
   ArrowRight,
   ArrowLeft,
@@ -189,6 +190,8 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error ?? 'Submission failed')
       }
+      // No personal data in analytics: only the city and how many scope items were picked.
+      trackEvent('lead_submitted', { city: form.city, scope_count: form.scope.length })
       setSubmitted(true)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.')

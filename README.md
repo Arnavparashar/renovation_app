@@ -122,6 +122,7 @@ Copy `.env.example` to `.env.local`. **Never commit real values.** In production
 | `LEADS_NOTIFY_EMAIL`                                                                       | server            | Inbox that receives an email for every new lead                    |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | server            | SMS and WhatsApp                                                   |
 | `NEXT_PUBLIC_APP_URL`                                                                      | public            | Absolute URLs, SEO (`http://127.0.0.1:3000` locally)               |
+| `NEXT_PUBLIC_ANALYTICS_ENABLED`                                                            | public            | `true` turns on Vercel Web Analytics (off by default)              |
 | `CRON_SECRET`                                                                              | server secret     | Protects `/api/cron/memberships`                                   |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | server secret     | Optional: shared rate limits across instances (in-memory fallback) |
 
