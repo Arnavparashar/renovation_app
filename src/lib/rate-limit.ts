@@ -15,7 +15,8 @@
  * (Authentication → Rate Limits).
  */
 import { Ratelimit } from '@upstash/ratelimit'
-import { Redis } from '@upstash/redis'
+// The fetch-only build: no Node.js APIs, so it runs in the Edge middleware.
+import { Redis } from '@upstash/redis/cloudflare'
 
 export interface RateLimitResult {
   ok: boolean
@@ -84,7 +85,7 @@ function getRedis(): Redis | null {
   if (redis !== undefined) return redis
   const url = process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  redis = url && token ? new Redis({ url, token }) : null
+  redis = url && token ? new Redis({ url, token, enableTelemetry: false }) : null
   return redis
 }
 

@@ -15,7 +15,7 @@ vi.mock('@upstash/ratelimit', () => {
   }
   return { Ratelimit }
 })
-vi.mock('@upstash/redis', () => ({ Redis: class {} }))
+vi.mock('@upstash/redis/cloudflare', () => ({ Redis: class {} }))
 
 import { clientIp, memoryRateLimit, rateLimit, resetMemoryRateLimit, resetUpstashClients } from './rate-limit'
 
