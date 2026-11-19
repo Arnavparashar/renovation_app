@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireUser } from '@/lib/maintenance/auth'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settleMaintenancePayment, notifyMaintenancePayment } from '@/lib/maintenance/payments'
+import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
 
 /**
  * POST /api/maintenance/payments/verify — client confirmation after the Razorpay modal.
@@ -14,11 +15,9 @@ export async function POST(req: Request) {
   if (!a.ok) return a.res
   const { admin, user, role } = a
 
-  const body = await req.json().catch(() => null)
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body ?? {}
-  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-    return NextResponse.json({ error: 'Missing payment fields' }, { status: 400 })
-  }
+  const parsed = await parseBody(req, razorpayConfirmSchema)
+  if (!parsed.ok) return parsed.response
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data
   if (!verifyRazorpaySignature({ razorpay_order_id, razorpay_payment_id, razorpay_signature })) {
     return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
   }

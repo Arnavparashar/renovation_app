@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { requireUser } from '@/lib/maintenance/auth'
 import { addRequestEvent } from '@/lib/maintenance/notify'
+import { isUuid } from '@/lib/validations/api'
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const MAX_BYTES = 5 * 1024 * 1024
@@ -26,6 +27,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (!a.ok) return a.res
   const { admin, user, role } = a
   const isAdmin = role === 'admin'
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
 
   const { data: r } = await admin
     .from('maintenance_requests')

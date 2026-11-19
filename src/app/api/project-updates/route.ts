@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { isUuid, parseBody, projectUpdateSchema } from '@/lib/validations/api'
 
 // GET /api/project-updates?booking_id=xxx — admin or homeowner
 export async function GET(req: NextRequest) {
   const bookingId = req.nextUrl.searchParams.get('booking_id')
-  if (!bookingId) return NextResponse.json({ error: 'booking_id required' }, { status: 400 })
+  if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
   const supabase = await createClient()
   const {
@@ -52,19 +53,19 @@ export async function POST(req: NextRequest) {
   if (!auth.ok) return auth.response
   const { userId, admin } = auth
 
-  const body = await req.json()
-  const { booking_id, category, title, description, photo_urls, is_public } = body
-  if (!booking_id) return NextResponse.json({ error: 'booking_id required' }, { status: 400 })
+  const parsed = await parseBody(req, projectUpdateSchema)
+  if (!parsed.ok) return parsed.response
+  const { booking_id, category, title, description, photo_urls, is_public } = parsed.data
 
   const { data, error } = await admin
     .from('project_updates')
     .insert({
       booking_id,
-      category: category ?? 'progress',
+      category,
       title: title ?? null,
       description: description ?? null,
-      photo_urls: photo_urls ?? [],
-      is_public: is_public !== false,
+      photo_urls,
+      is_public,
       created_by: userId,
     })
     .select()

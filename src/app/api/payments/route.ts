@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settlePayment, notifyHomeowner } from '@/lib/payments/settle'
+import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
 
 /**
  * POST /api/payments  (client-side confirmation after the Razorpay modal succeeds)
@@ -20,10 +21,9 @@ export async function POST(req: Request) {
     } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json()
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return NextResponse.json({ error: 'Missing payment fields' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, razorpayConfirmSchema)
+    if (!parsed.ok) return parsed.response
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data
 
     if (!verifyRazorpaySignature({ razorpay_order_id, razorpay_payment_id, razorpay_signature })) {
       return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })

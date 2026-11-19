@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getThemeBySlug } from '@/lib/themes/data'
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { themeSaveSchema } from '@/lib/validations/api'
 
 async function parseDeviceId(req: Request): Promise<string | null> {
-  const body = await req.json().catch(() => null)
-  const id = body && typeof body === 'object' && 'deviceId' in body ? (body as { deviceId?: unknown }).deviceId : null
-  return typeof id === 'string' && UUID_RE.test(id) ? id : null
+  const parsed = themeSaveSchema.safeParse(await req.json().catch(() => null))
+  return parsed.success ? parsed.data.deviceId : null
 }
 
 /** POST saves a theme, DELETE unsaves it — both for the browser's own device id (see lib/themes/device.ts).

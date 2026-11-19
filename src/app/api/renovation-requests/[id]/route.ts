@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminApi, requireAuthApi } from '@/lib/api-auth'
+import { isUuid, leadUpdateSchema, parseBody } from '@/lib/validations/api'
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -7,12 +8,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!auth.ok) return auth.response
   const { admin: supabase } = auth
 
-  const body = await req.json()
-  const allowedFields = ['status', 'admin_notes', 'assigned_to', 'contacted_at', 'won_at', 'lost_at', 'lost_reason']
-  const updateData: Record<string, unknown> = {}
-  for (const key of allowedFields) {
-    if (key in body) updateData[key] = body[key]
-  }
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
+  const parsed = await parseBody(req, leadUpdateSchema)
+  if (!parsed.ok) return parsed.response
+  // Only fields the caller actually sent are written (the schema whitelists them).
+  const updateData = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined))
 
   const { error } = await supabase.from('renovation_requests').update(updateData).eq('id', id)
 

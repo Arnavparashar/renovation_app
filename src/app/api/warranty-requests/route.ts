@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { parseBody, warrantyRequestSchema } from '@/lib/validations/api'
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,12 +11,9 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-    const body = await req.json()
-    const { issue_category, description, preferred_visit_time, booking_id } = body
-
-    if (!issue_category || !description) {
-      return NextResponse.json({ error: 'issue_category and description are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, warrantyRequestSchema)
+    if (!parsed.ok) return parsed.response
+    const { issue_category, description, preferred_visit_time, booking_id } = parsed.data
 
     // FIND-08: Defence-in-depth ownership check.
     // When a booking_id is provided, verify at the application layer (not just RLS)

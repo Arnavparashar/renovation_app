@@ -3,6 +3,7 @@ import { requireAdminApi } from '@/lib/api-auth'
 import { createRazorpayOrder } from '@/lib/razorpay'
 import { sendNotification } from '@/lib/notifications'
 import { formatCurrency, formatDate } from '@/lib/utils'
+import { assignContractorSchema, completeMilestoneSchema, parseBody } from '@/lib/validations/api'
 
 /**
  * POST /api/admin/assign-contractor
@@ -14,11 +15,9 @@ export async function POST(req: Request) {
     if (!auth.ok) return auth.response
     const { admin: adminSupabase } = auth
 
-    const body = await req.json()
-    const { booking_id, contractor_id } = body
-    if (!booking_id || !contractor_id) {
-      return NextResponse.json({ error: 'booking_id and contractor_id are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, assignContractorSchema)
+    if (!parsed.ok) return parsed.response
+    const { booking_id, contractor_id } = parsed.data
 
     // Update booking
     const { data: booking, error } = await adminSupabase
@@ -103,7 +102,9 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { booking_id, milestone_number, notes } = await req.json()
+    const parsed = await parseBody(req, completeMilestoneSchema)
+    if (!parsed.ok) return parsed.response
+    const { booking_id, milestone_number, notes } = parsed.data
 
     // Fetch booking first to verify permissions
     const { data: booking } = await adminSupabase

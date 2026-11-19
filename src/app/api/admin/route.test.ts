@@ -15,7 +15,14 @@ vi.mock('@/lib/notifications', () => ({ sendNotification: vi.fn(async () => unde
 
 import { PUT } from './route'
 
-const booking = { id: 'b1', contractor_id: 'c1', homeowner_id: 'h1', total_amount: 100000, booking_number: 'HSP-1' }
+const BOOKING_ID = '3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70'
+const booking = {
+  id: BOOKING_ID,
+  contractor_id: 'c1',
+  homeowner_id: 'h1',
+  total_amount: 100000,
+  booking_number: 'HSP-1',
+}
 
 const setup = (milestone: object | null) => {
   const responder: Responder = (c) => {
@@ -31,7 +38,7 @@ const request = async (milestone_number: number) => {
   const res = await PUT(
     new Request('http://test/api/admin', {
       method: 'PUT',
-      body: JSON.stringify({ booking_id: 'b1', milestone_number }),
+      body: JSON.stringify({ booking_id: BOOKING_ID, milestone_number }),
     }),
   )
   return { status: res.status, body: await res.json() }

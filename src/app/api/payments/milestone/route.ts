@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createRazorpayOrder } from '@/lib/razorpay'
+import { milestonePaymentSchema, parseBody } from '@/lib/validations/api'
 
 // POST /api/payments/milestone
 // Homeowner initiates payment for a specific milestone
@@ -12,12 +13,9 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await request.json()
-  const { booking_id, milestone_number } = body
-
-  if (!booking_id || !milestone_number) {
-    return NextResponse.json({ error: 'booking_id and milestone_number are required' }, { status: 400 })
-  }
+  const parsed = await parseBody(request, milestonePaymentSchema)
+  if (!parsed.ok) return parsed.response
+  const { booking_id, milestone_number } = parsed.data
 
   const adminSupabase = createAdminClient()
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { requireAdminApi } from '@/lib/api-auth'
+import { isUuid } from '@/lib/validations/api'
 
 const ALLOWED_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
   if (!form) return NextResponse.json({ error: 'Expected multipart/form-data' }, { status: 400 })
 
   const bookingId = String(form.get('booking_id') ?? '').trim()
-  if (!bookingId) return NextResponse.json({ error: 'booking_id is required' }, { status: 400 })
+  if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
   // Verify the booking exists
   const { data: booking } = await admin.from('bookings').select('id').eq('id', bookingId).maybeSingle()
