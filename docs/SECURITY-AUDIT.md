@@ -21,7 +21,7 @@
 
 ## Findings
 
-> **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03, S-05 and S-07 are open (T2.9, T2.10).
+> **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03 is fixed by T2.9 (see the correction under S-03). S-05 and S-07 are open (T2.10).
 
 | ID   | Severity | Finding                                                                                                     | Task         |
 | ---- | -------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
@@ -63,6 +63,8 @@ These routes treat `role === 'admin'` as admin without checking aal2. An aal1 ad
 **Fix:** use `requireAdminApi()` (or check aal2) wherever the admin branch is taken. S-01's fix also closes the routes that go through RLS.
 
 ### S-03 (Medium): missing status-transition checks
+
+> **Correction (2026-11-19, T2.9):** for quotations the database already blocked this. The `quotations: update` RLS policy (005) only lets a customer update a row whose current status is `sent` or `viewed`, so "accepted → rejected" by a homeowner failed there (the API returned a generic 500). T2.9 adds the same rule in the API with a clear 409 and removes `accepted` from `PATCH`. The contractor booking issue was real (that route uses the service role) and is fixed by T2.9.
 
 - **`PATCH /api/quotations/[id]`:**
   - A homeowner may send `rejected` or `revision_requested` whatever the current status is. Neither the route nor the DB trigger `guard_quotations()` checks the old status.

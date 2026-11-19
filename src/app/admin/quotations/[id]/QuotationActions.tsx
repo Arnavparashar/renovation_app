@@ -34,6 +34,17 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
     }
   }
 
+  // Accepting creates the project and its milestones, so it goes through its own endpoint.
+  const acceptQuotation = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}/accept`, { method: 'POST' })
+      if (res.ok) router.refresh()
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handlePrint = () => {
     window.print()
   }
@@ -77,7 +88,7 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
           {!showRejectForm ? (
             <>
               <button
-                onClick={() => updateStatus('accepted')}
+                onClick={acceptQuotation}
                 disabled={loading}
                 className="coarse:min-h-11 flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
               >
