@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { DEFAULT_PAYMENT_SPLIT } from '@/lib/payments/split'
+import { lineAmount, priceLines, schedulePercentTotal, stageAmounts } from '@/lib/quotations/totals'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -111,19 +112,13 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
 
   // ── Calculations ──────────────────────────────────────────────────────────
 
-  const subtotal = lineItems.reduce((s, item) => s + (item.amount || 0), 0)
-  const gstAmount = Math.round((subtotal * gstRate) / 100)
-  const totalAmount = subtotal + gstAmount - discountAmount
+  // Same arithmetic as the server (src/lib/quotations/totals.ts), which recomputes and stores the values.
+  const { subtotal, gstAmount, totalAmount } = priceLines(lineItems, gstRate, discountAmount)
+  const stageAmountsPreview = stageAmounts(totalAmount, paymentSchedule)
+  const schedulePct = schedulePercentTotal(paymentSchedule)
   const areaNum = parseFloat(projectArea)
   const validArea = Number.isFinite(areaNum) && areaNum > 0
   const ratePerSqft = validArea ? Math.round(subtotal / areaNum) : null
-
-  const updatePaymentAmounts = useCallback((total: number, schedule: PaymentScheduleItem[]) => {
-    return schedule.map((item) => ({
-      ...item,
-      amount: Math.round((total * item.percentage) / 100),
-    }))
-  }, [])
 
   // ── Line item operations ──────────────────────────────────────────────────
 
@@ -139,7 +134,7 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
     if (!validArea) return
     setLineItems((prev) =>
       prev.map((item) =>
-        item.unit === 'sqft' ? { ...item, qty: areaNum, amount: Math.round(areaNum * Number(item.rate)) } : item,
+        item.unit === 'sqft' ? { ...item, qty: areaNum, amount: lineAmount(areaNum, item.rate) } : item,
       ),
     )
   }
@@ -154,7 +149,7 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
         if (item.id !== id) return item
         const updated = { ...item, [key]: value }
         if (key === 'qty' || key === 'rate') {
-          updated.amount = Math.round(Number(updated.qty) * Number(updated.rate))
+          updated.amount = lineAmount(Number(updated.qty), Number(updated.rate))
         }
         return updated
       }),
@@ -168,11 +163,17 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
       setError('Please fill in all required fields')
       return
     }
+    if (totalAmount < 0) {
+      setError('The discount is larger than the subtotal plus GST')
+      return
+    }
+    if (!stageAmountsPreview) {
+      setError(`The payment schedule adds up to ${schedulePct}%, it must be exactly 100%`)
+      return
+    }
     setSaving(true)
     setError('')
     try {
-      const scheduleWithAmounts = updatePaymentAmounts(totalAmount, paymentSchedule)
-
       const res = await fetch('/api/quotations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -185,13 +186,21 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
           project_title: projectTitle,
           project_area_sqft: validArea ? areaNum : null,
           project_scope: projectScope || null,
-          line_items: lineItems,
-          subtotal,
+          // Totals and stage amounts are computed by the server from these inputs.
+          line_items: lineItems.map(({ category, description, qty, unit, rate }) => ({
+            category,
+            description,
+            qty,
+            unit,
+            rate,
+          })),
           gst_rate: gstRate,
-          gst_amount: gstAmount,
           discount_amount: discountAmount,
-          total_amount: totalAmount,
-          payment_schedule: scheduleWithAmounts,
+          payment_schedule: paymentSchedule.map(({ milestone, percentage, description }) => ({
+            milestone,
+            percentage,
+            description,
+          })),
           validity_days: validityDays,
           terms_and_conditions: termsAndConditions,
           notes: notes || null,
@@ -542,7 +551,6 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
                       s[idx] = {
                         ...s[idx],
                         percentage: parseInt(e.target.value) || 0,
-                        amount: Math.round((totalAmount * (parseInt(e.target.value) || 0)) / 100),
                       }
                       setPaymentSchedule(s)
                     }}
@@ -552,7 +560,7 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
                 </div>
               </div>
               <div className="col-span-3 text-sm font-medium text-stone-700 text-right">
-                ₹{Math.round((totalAmount * item.percentage) / 100).toLocaleString('en-IN')}
+                {stageAmountsPreview ? `₹${stageAmountsPreview[idx].toLocaleString('en-IN')}` : '—'}
               </div>
               <div className="col-span-3">
                 <input
@@ -571,7 +579,8 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
             </div>
           ))}
           <p className="text-xs text-stone-400">
-            Sum of percentages: {paymentSchedule.reduce((s, i) => s + i.percentage, 0)}%
+            Sum of percentages: {schedulePct}%
+            {schedulePct !== 100 && <span className="ml-2 text-rose-700">Must be exactly 100% to save</span>}
           </p>
         </div>
       </div>
