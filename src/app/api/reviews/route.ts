@@ -120,7 +120,14 @@ export async function GET(request: NextRequest) {
     ? await admin.from('user_profiles').select('user_id, full_name').in('user_id', ids)
     : { data: [] }
   const first = new Map((profiles ?? []).map((p) => [p.user_id, (p.full_name ?? '').split(' ')[0]]))
-  return NextResponse.json({
-    reviews: (data ?? []).map(({ homeowner_id, ...r }) => ({ ...r, reviewer: first.get(homeowner_id) || 'Customer' })),
-  })
+  return NextResponse.json(
+    {
+      reviews: (data ?? []).map(({ homeowner_id, ...r }) => ({
+        ...r,
+        reviewer: first.get(homeowner_id) || 'Customer',
+      })),
+    },
+    // Public, non-personal data: let the CDN cache it briefly so the home page can't hammer the DB.
+    { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+  )
 }

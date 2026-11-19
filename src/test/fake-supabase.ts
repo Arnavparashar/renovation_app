@@ -35,6 +35,10 @@ export function fakeSupabase(
       eq: (column: string, value: unknown) => (call.filters.push(['eq', column, value]), builder),
       in: (column: string, value: unknown) => (call.filters.push(['in', column, value]), builder),
       order: () => builder,
+      limit: () => builder,
+      range: () => builder,
+      is: (column: string, value: unknown) => (call.filters.push(['is', column, value]), builder),
+      neq: (column: string, value: unknown) => (call.filters.push(['neq', column, value]), builder),
       single: () => builder,
       maybeSingle: () => builder,
       then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {

@@ -17,6 +17,14 @@ test.describe('public pages', () => {
     })
   }
 
+  test('the testimonials section stays hidden when there are no published reviews', async ({ page }) => {
+    // E2E runs against a placeholder Supabase, so /api/reviews has nothing to return.
+    const reviews = page.waitForResponse((r) => r.url().endsWith('/api/reviews'))
+    await page.goto('/')
+    await reviews
+    await expect(page.getByRole('heading', { name: /What our customers say/ })).toHaveCount(0)
+  })
+
   test('responses carry the security headers', async ({ request }) => {
     const res = await request.get('/')
     const h = res.headers()

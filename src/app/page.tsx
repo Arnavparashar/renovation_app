@@ -9,6 +9,7 @@ import { ServicesIndex } from '@/components/home/ServicesIndex'
 import { ProcessTimeline } from '@/components/home/ProcessTimeline'
 import { BeforeAfter } from '@/components/home/BeforeAfter'
 import { WhyUs } from '@/components/home/WhyUs'
+import { Testimonials } from '@/components/home/Testimonials'
 import { HomeCare } from '@/components/home/HomeCare'
 import { FAQ } from '@/components/home/FAQ'
 import { FinalCTA } from '@/components/home/FinalCTA'
@@ -41,6 +42,7 @@ export default function LandingPage() {
         <ProcessTimeline />
         <BeforeAfter />
         <WhyUs />
+        <Testimonials />
         <HomeCare />
         <FAQ />
         <FinalCTA />
