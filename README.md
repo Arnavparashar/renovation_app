@@ -83,7 +83,7 @@ cp .env.example .env.local   # then fill in the values
 
 ### 2. Set up the database
 
-In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 031)**. Migration 006 also loads the service catalogue, so there is no separate seed step. Full setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 032)**. Migration 006 also loads the service catalogue, so there is no separate seed step. Full setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 > **Known issue:** on a fresh database, migration **026** fails because it re-creates a policy that 016 already created. The fix is tracked as [BUILD-PLAN T2.6](docs/BUILD-PLAN.md).
 
@@ -168,7 +168,7 @@ src/
   test/                test helpers
   types/
 supabase/
-  migrations/          001–031, applied in order
+  migrations/          001–032, applied in order
   seeds/               source rows for the service catalogue (loaded by migration 006)
   tests/               static checks for migrations
 scripts/               set-role.mjs

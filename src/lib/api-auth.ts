@@ -16,9 +16,17 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 export type ApiAuthResult =
-  | { ok: true; userId: string; role: string; admin: ReturnType<typeof createAdminClient> }
+  | {
+      ok: true
+      userId: string
+      role: string
+      /** role = 'admin' AND the session passed MFA (aal2). Use this, never `role === 'admin'`, to grant admin access. */
+      isAdmin: boolean
+      admin: ReturnType<typeof createAdminClient>
+    }
   | { ok: false; response: NextResponse }
 
 const fail = (status: number, error: string): ApiAuthResult => ({
@@ -35,7 +43,8 @@ export async function requireAuthApi(): Promise<ApiAuthResult> {
   if (!user) return fail(401, 'Unauthorized')
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  return { ok: true, userId: user.id, role: profile?.role ?? 'homeowner', admin }
+  const role = profile?.role ?? 'homeowner'
+  return { ok: true, userId: user.id, role, isAdmin: await isMfaAdmin(supabase, role), admin }
 }
 
 /**
@@ -50,12 +59,6 @@ export async function requireAdminApi(): Promise<ApiAuthResult> {
   const auth = await requireAuthApi()
   if (!auth.ok) return auth
   if (auth.role !== 'admin') return fail(403, 'Forbidden')
-
-  const supabase = await createClient()
-  const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-  if (mfaData?.currentLevel !== 'aal2') {
-    return fail(403, 'MFA verification required. Please complete two-factor authentication.')
-  }
-
+  if (!auth.isAdmin) return fail(403, 'MFA verification required. Please complete two-factor authentication.')
   return auth
 }

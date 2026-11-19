@@ -4,8 +4,8 @@ import { fakeSupabase } from '@/test/fake-supabase'
 const state = vi.hoisted(() => ({ db: null as any }))
 
 vi.mock('@/lib/api-auth', () => ({
-  requireAdminApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', admin: state.db.client }),
-  requireAuthApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', admin: state.db.client }),
+  requireAdminApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', isAdmin: true, admin: state.db.client }),
+  requireAuthApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', isAdmin: true, admin: state.db.client }),
 }))
 
 import { PATCH } from './route'

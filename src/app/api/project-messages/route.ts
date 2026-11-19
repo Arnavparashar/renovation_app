@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid, parseBody, projectMessageSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // GET /api/project-messages?booking_id=xxx
 export async function GET(req: NextRequest) {
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   // Verify access
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = profile?.role === 'admin'
+  const isAdmin = await isMfaAdmin(supabase, profile?.role)
 
   if (!isAdmin) {
     const { data: booking } = await admin
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
 
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = profile?.role === 'admin'
+  const isAdmin = await isMfaAdmin(supabase, profile?.role)
 
   const parsed = await parseBody(req, projectMessageSchema)
   if (!parsed.ok) return parsed.response

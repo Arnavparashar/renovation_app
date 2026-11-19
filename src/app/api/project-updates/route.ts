@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid, parseBody, projectUpdateSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // GET /api/project-updates?booking_id=xxx — admin or homeowner
 export async function GET(req: NextRequest) {
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
 
   // Check role
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = profile?.role === 'admin'
+  const isAdmin = await isMfaAdmin(supabase, profile?.role)
 
   let query = admin
     .from('project_updates')

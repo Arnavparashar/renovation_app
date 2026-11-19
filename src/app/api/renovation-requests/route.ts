@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { renovationRequestSchema } from '@/lib/validations'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // POST /api/renovation-requests — public lead form.
 // Anonymous visitors have no RLS access to this table, so the row is written with
@@ -127,7 +128,7 @@ export async function GET(req: NextRequest) {
 
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
-  if (profile?.role !== 'admin') {
+  if (!(await isMfaAdmin(supabase, profile?.role))) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

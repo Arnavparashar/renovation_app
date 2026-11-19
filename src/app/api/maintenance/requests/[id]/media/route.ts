@@ -25,8 +25,7 @@ function looksLikeImage(buf: Buffer, type: string) {
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   const a = await requireUser()
   if (!a.ok) return a.res
-  const { admin, user, role } = a
-  const isAdmin = role === 'admin'
+  const { admin, user, isAdmin } = a
   if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
 
   const { data: r } = await admin

@@ -7,8 +7,8 @@ const razorpay = vi.hoisted(() => ({
 }))
 
 vi.mock('@/lib/api-auth', () => ({
-  requireAuthApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', admin: state.db.client }),
-  requireAdminApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', admin: state.db.client }),
+  requireAuthApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', isAdmin: true, admin: state.db.client }),
+  requireAdminApi: async () => ({ ok: true, userId: 'admin-1', role: 'admin', isAdmin: true, admin: state.db.client }),
 }))
 vi.mock('@/lib/razorpay', () => razorpay)
 vi.mock('@/lib/notifications', () => ({ sendNotification: vi.fn(async () => undefined) }))

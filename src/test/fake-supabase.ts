@@ -15,7 +15,12 @@ export interface Call {
 
 export type Responder = (call: Call) => { data?: unknown; error?: unknown } | undefined | void
 
-export function fakeSupabase(responder: Responder, user: { id: string; email?: string } | null = { id: 'user-1' }) {
+export function fakeSupabase(
+  responder: Responder,
+  user: { id: string; email?: string } | null = { id: 'user-1' },
+  /** Authenticator Assurance Level of the fake session (aal2 = MFA verified). */
+  aal: 'aal1' | 'aal2' = 'aal1',
+) {
   const calls: Call[] = []
 
   const from = (table: string) => {
@@ -45,6 +50,7 @@ export function fakeSupabase(responder: Responder, user: { id: string; email?: s
     auth: {
       getUser: async () => ({ data: { user } }),
       admin: { getUserById: async () => ({ data: { user } }) },
+      mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: user ? aal : null } }) },
     },
   }
 

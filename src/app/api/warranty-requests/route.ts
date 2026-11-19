@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { parseBody, warrantyRequestSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 export async function POST(req: NextRequest) {
   try {
@@ -70,7 +71,7 @@ export async function GET() {
     let query = supabase.from('warranty_requests').select('*').order('created_at', { ascending: false })
 
     // Non-admin users only see their own requests
-    if (profile?.role !== 'admin') {
+    if (!(await isMfaAdmin(supabase, profile?.role))) {
       query = query.eq('user_id', user.id)
     }
 

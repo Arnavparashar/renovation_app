@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({ db: null as any, authOk: true }))
 vi.mock('@/lib/api-auth', () => ({
   requireAdminApi: async () =>
     state.authOk
-      ? { ok: true, userId: 'admin-1', role: 'admin', admin: state.db.client }
+      ? { ok: true, userId: 'admin-1', role: 'admin', isAdmin: true, admin: state.db.client }
       : { ok: false, response: Response.json({ error: 'Forbidden' }, { status: 403 }) },
 }))
 

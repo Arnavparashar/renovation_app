@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settlePayment, notifyHomeowner } from '@/lib/payments/settle'
 import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 /**
  * POST /api/payments  (client-side confirmation after the Razorpay modal succeeds)
@@ -41,7 +42,9 @@ export async function POST(req: Request) {
     const owner = (payment.booking as unknown as { homeowner_id: string } | null)?.homeowner_id
     if (owner !== user.id) {
       const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-      if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      if (!(await isMfaAdmin(supabase, profile?.role))) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
     }
 
     const result = await settlePayment(admin, razorpay_order_id, razorpay_payment_id, razorpay_signature)

@@ -21,6 +21,8 @@
 
 ## Findings
 
+> **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03, S-05 and S-07 are open (T2.9, T2.10).
+
 | ID   | Severity | Finding                                                                                                     | Task         |
 | ---- | -------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
 | S-01 | High     | Admin MFA is enforced only in app code; the database treats a password-only admin session as full admin     | T2.8         |

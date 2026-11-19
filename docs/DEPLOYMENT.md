@@ -16,7 +16,7 @@ How to stand up a HomeServe environment (development, staging or production) fro
 ## 1. Supabase
 
 1. **Create a project.**
-2. **Apply the schema.** In the **SQL Editor**, run every file in `supabase/migrations/` in numeric order, **001 → 031**. Each file builds on the previous ones.
+2. **Apply the schema.** In the **SQL Editor**, run every file in `supabase/migrations/` in numeric order, **001 → 032**. Each file builds on the previous ones.
    - Migration **006** loads the service catalogue (72 services) idempotently, so there is no separate seeding step. `supabase/seeds/001_services.sql` is the source those rows were copied from. Don't run it after the migrations: it has no conflict handling and fails on the duplicate rows.
    - **Known issue:** on a fresh database, **026** fails because it re-creates the `admin_audit_log: admin select` policy that 016 created ([BUILD-PLAN T2.6](BUILD-PLAN.md)).
 3. **Auth providers.** Authentication → Providers: enable **Email**, and **Google** if you use it.

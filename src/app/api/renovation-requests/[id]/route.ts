@@ -28,9 +28,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params
   const auth = await requireAuthApi()
   if (!auth.ok) return auth.response
-  const { userId, role, admin: supabase } = auth
-
-  const isAdmin = role === 'admin'
+  const { userId, isAdmin, admin: supabase } = auth
 
   let query = supabase.from('renovation_requests').select('*').eq('id', id)
 

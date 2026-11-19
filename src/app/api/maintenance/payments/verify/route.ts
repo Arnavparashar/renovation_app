@@ -13,7 +13,7 @@ import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
 export async function POST(req: Request) {
   const a = await requireUser()
   if (!a.ok) return a.res
-  const { admin, user, role } = a
+  const { admin, user, isAdmin } = a
 
   const parsed = await parseBody(req, razorpayConfirmSchema)
   if (!parsed.ok) return parsed.response
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     .eq('razorpay_order_id', razorpay_order_id)
     .maybeSingle()
   if (!pay) return NextResponse.json({ error: 'Payment record not found' }, { status: 404 })
-  if (pay.user_id !== user.id && role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (pay.user_id !== user.id && !isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const r = await settleMaintenancePayment(admin, razorpay_order_id, razorpay_payment_id, razorpay_signature)
   if (!r.ok) return NextResponse.json({ error: r.error ?? 'Settlement failed' }, { status: 404 })

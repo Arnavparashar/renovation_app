@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 /**
  * GET /api/project-photos?booking_id=xxx
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   // Role check
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = profile?.role === 'admin'
+  const isAdmin = await isMfaAdmin(supabase, profile?.role)
 
   // For non-admin users, verify they own the booking
   if (!isAdmin) {

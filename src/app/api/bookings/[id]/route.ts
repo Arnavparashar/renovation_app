@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -41,8 +42,13 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     query = query.eq('homeowner_id', user.id)
   } else if (profile.role === 'contractor') {
     query = query.eq('contractor_id', user.id)
+  } else if (!(await isMfaAdmin(supabase, profile.role))) {
+    // Only an MFA-verified admin sees any booking.
+    return NextResponse.json(
+      { error: 'MFA verification required. Please complete two-factor authentication.' },
+      { status: 403 },
+    )
   }
-  // admin sees all
 
   const { data: booking, error } = await query.single()
 

@@ -96,9 +96,10 @@ export async function PUT(req: Request) {
     const { requireAuthApi } = await import('@/lib/api-auth')
     const auth = await requireAuthApi()
     if (!auth.ok) return auth.response
-    const { userId, role, admin: adminSupabase } = auth
+    const { userId, role, isAdmin, admin: adminSupabase } = auth
 
-    if (!['admin', 'contractor'].includes(role)) {
+    // Admins only with an MFA-verified session; contractors only for their own jobs (checked below).
+    if (!isAdmin && role !== 'contractor') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
