@@ -23,17 +23,18 @@
 
 > **Status (2026-11-19):** S-01 and S-02 are fixed in code by T2.8 (app checks + migration 032). 032 still has to be applied to the live database by the owner (T2.8a). S-04 is fixed by T2.3 and S-06 by T2.7. S-03 is fixed by T2.9 (see the correction under S-03). S-05 and S-07 are fixed by T2.10. Remaining: S-08 (dependency upgrades T1.2c/T1.2d) and S-09 (informational).
 
-| ID   | Severity | Finding                                                                                                     | Task         |
-| ---- | -------- | ----------------------------------------------------------------------------------------------------------- | ------------ |
-| S-01 | High     | Admin MFA is enforced only in app code; the database treats a password-only admin session as full admin     | T2.8         |
-| S-02 | Medium   | Several API routes grant admin access by role alone, without the MFA (aal2) check                           | T2.8         |
-| S-03 | Medium   | Quotation and booking status changes don't check the current status (accepted quote can be set to rejected) | T2.9         |
-| S-04 | Medium   | Unvalidated, unbounded request bodies on several routes                                                     | T2.3         |
-| S-05 | Low      | Razorpay signatures and the cron secret are compared with `===`, not in constant time                       | T2.10        |
-| S-06 | Low      | Rate limiting is per instance and keys on the first `X-Forwarded-For` value                                 | T2.7         |
-| S-07 | Low      | `POST /api/payments/milestone` has no error handling around order creation and ignores the upsert result    | T2.10        |
-| S-08 | Low      | Vulnerable dependencies: `npm audit --omit=dev` shows 5 (1 critical, 2 high, 2 moderate)                    | T1.2c, T1.2d |
-| S-09 | Info     | CSP allows `'unsafe-inline'` scripts; server-action `allowedOrigins` always includes `localhost:3000`       | —            |
+| ID   | Severity | Finding                                                                                                           | Task               |
+| ---- | -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------ |
+| S-01 | High     | Admin MFA is enforced only in app code; the database treats a password-only admin session as full admin           | T2.8               |
+| S-02 | Medium   | Several API routes grant admin access by role alone, without the MFA (aal2) check                                 | T2.8               |
+| S-03 | Medium   | Quotation and booking status changes don't check the current status (accepted quote can be set to rejected)       | T2.9               |
+| S-04 | Medium   | Unvalidated, unbounded request bodies on several routes                                                           | T2.3               |
+| S-05 | Low      | Razorpay signatures and the cron secret are compared with `===`, not in constant time                             | T2.10              |
+| S-06 | Low      | Rate limiting is per instance and keys on the first `X-Forwarded-For` value                                       | T2.7               |
+| S-07 | Low      | `POST /api/payments/milestone` has no error handling around order creation and ignores the upsert result          | T2.10              |
+| S-08 | Low      | Vulnerable dependencies: `npm audit --omit=dev` shows 5 (1 critical, 2 high, 2 moderate)                          | T1.2c, T1.2d       |
+| S-09 | Info     | CSP allows `'unsafe-inline'` scripts; server-action `allowedOrigins` always includes `localhost:3000`             | —                  |
+| S-10 | Medium   | User-entered text (names, contact-form subject and message, applicant details) was placed in email HTML unescaped | fixed (2026-11-19) |
 
 ### S-01 (High): admin MFA is not enforced by the database
 
@@ -116,6 +117,12 @@ If `createRazorpayOrder` throws, the route returns an unhandled 500. The `paymen
 | `@tailwindcss/typography` and its `postcss-selector-parser` | moderate | not yet planned (only fix offered is `--force`) |
 
 `npm audit` including dev dependencies reports 9 (1 critical, 5 high, 3 moderate), the same as the known baseline. T1.2b already removed the main attack path for the Next critical (no remote image hosts).
+
+### S-10 (Medium): unescaped user input in emails (found 2026-11-19 while building T4.1)
+
+- **Evidence:** `src/lib/support/notify.ts` and `src/lib/contractor-applications/notify.ts` interpolated `ticket.name`, `ticket.subject`, the message, `app.full_name`, `app.message` and similar straight into HTML. The templated notifications (`src/lib/notifications/index.ts`, `maintenance-templates.ts`) did the same with `data.name` and other values.
+- **Impact:** anyone using the public contact form or the contractor application form could inject links or markup into email sent to HomeServe admins. That is a credible phishing path, because the email arrives from HomeServe's own sender.
+- **Fix:** `src/lib/notifications/escape.ts` (`escapeHtml`, `escapeAll`). Templated emails build their HTML from escaped data and keep the plain-text subject and recipient raw. The hand-built admin and applicant emails escape every user-supplied value. Tests in `src/lib/notifications/escape.test.ts`.
 
 ### S-09 (Info)
 

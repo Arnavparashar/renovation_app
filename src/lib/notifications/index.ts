@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { escapeAll } from './escape'
 import twilio from 'twilio'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { NotificationEvent } from '@/types'
@@ -281,7 +282,11 @@ export async function sendNotification(params: SendNotificationParams) {
 
         const template = EMAIL_TEMPLATES[templateKey]
         if (template) {
-          providerId = (await sendEmail(template({ ...params.data, email: params.email }))) ?? undefined
+          // Body HTML is built from escaped values (names etc. are user-entered); the subject is
+          // plain text, so it comes from the raw values. `email` is the recipient address, never escaped.
+          const html = template({ ...escapeAll(params.data), email: params.email }).html
+          const { to, subject } = template({ ...params.data, email: params.email })
+          providerId = (await sendEmail({ to, subject, html })) ?? undefined
           status = 'sent'
         }
       }
