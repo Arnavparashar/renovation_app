@@ -13,7 +13,6 @@ import {
   Home,
   MapPin,
   Calendar,
-  Upload,
   User,
   Phone,
   Mail,
@@ -475,19 +474,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
                   ))}
                 </div>
               </div>
-
-              <div>
-                <label className="flex items-center gap-2 text-sm font-semibold text-stone-700 mb-2">
-                  <Upload size={14} className="text-cobalt-500" />
-                  Upload photos, floor plan or inspiration (optional)
-                </label>
-                <div className="border-2 border-dashed border-stone-200 p-6 text-center hover:border-cobalt-300 transition-colors cursor-pointer">
-                  <Upload size={20} className="mx-auto text-stone-300 mb-2" />
-                  <p className="text-sm text-stone-400">Drag &amp; drop or click to upload</p>
-                  <p className="text-xs text-stone-300 mt-1">Photos, floor plans, inspiration images (max 10MB each)</p>
-                  <p className="text-xs text-stone-400 mt-2 italic">File upload available after account creation</p>
-                </div>
-              </div>
+              {/* File uploads (photos, floor plan) are postponed: BUILD-PLAN T7.1. */}
             </div>
           )}
 

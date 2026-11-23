@@ -77,7 +77,7 @@ Audited 2026-11-23, read-only (SELECT queries in the SQL Editor, Authentication 
 | Cost calculator                  | `/estimate`, home `EstimateWidget`                                                        | Rates **static** in `src/lib/estimate.ts`. "Save my estimate" → `renovation_requests` via `POST /api/renovation-requests`                                                                   | `renovation_requests`; the finish tier is column `estimate_quality` since 033; the route still writes the tier into `notes` until T6.7 connects it |
 | How It Works, FAQs, About, legal | `/how-it-works`, `/faqs`, `/about`, `/privacy`, `/terms`, `/refund-policy`, home sections | **Static**                                                                                                                                                                                  | nothing                                                                                                                                            |
 | Contact                          | `/contact`                                                                                | **Static** tel/mailto (Q1 open)                                                                                                                                                             | nothing                                                                                                                                            |
-| Booking / free measurement       | `/get-started` (3 steps)                                                                  | `renovation_requests` (service role, Zod-validated, linked to the user if signed in). Measurements are recorded later by an admin (`renovation_requests.measurements`, `/admin/leads/[id]`) | `renovation_requests`; **the upload box is a placeholder** (PLANNED 035, Q-DB1)                                                                    |
+| Booking / free measurement       | `/get-started` (3 steps)                                                                  | `renovation_requests` (service role, Zod-validated, linked to the user if signed in). Measurements are recorded later by an admin (`renovation_requests.measurements`, `/admin/leads/[id]`) | `renovation_requests`. The non-working upload placeholder was removed 2026-11-23; uploads are a later task (BUILD-PLAN T7.1)                       |
 | Testimonials                     | home `Testimonials`                                                                       | `reviews` where `published`, via `GET /api/reviews`                                                                                                                                         | `reviews`                                                                                                                                          |
 | Maintenance                      | `/maintenance`, `/maintenance/[slug]`, `/maintenance/plans`                               | `maintenance_services`, `maintenance_plans` (active rows; plans inactive until priced, Q8)                                                                                                  | those tables                                                                                                                                       |
 | Careers                          | `/careers`                                                                                | `contractor_applications`                                                                                                                                                                   | that table                                                                                                                                         |
@@ -94,7 +94,7 @@ Audited 2026-11-23, read-only (SELECT queries in the SQL Editor, Authentication 
 | Admin portal      | 30+ pages under `/admin`                                                                                | fully wired                                                                                                        |
 | Contractor portal | `/contractor` dashboard, jobs, visits, notifications, profile                                           | fully wired                                                                                                        |
 
-**Summary:** every database-backed page is already written against the tables in the migrations. What's missing today is the database itself (DIFF-1). The only new database work the frontend needs is the lead upload box, the estimator's finish tier, and (optionally) Google profile data.
+**Summary:** every database-backed page is already written against the tables in the migrations. What's missing today is the database itself (DIFF-1). The new database work for the frontend: the estimator's finish tier (033), Google profile data (034), contractor privacy (035) and review approval (036). Lead uploads and avatar upload are later tasks (T7.1, T7.3).
 
 ---
 
@@ -136,7 +136,6 @@ Full columns, keys, indexes and policies per table: [§13.3](#133-tables).
 |             | `erasure_audit_log`          | Audit trail of erasure execution                                                           | admin erasure API                                                                                      |
 |             | `contractor_applications`    | Applications from `/careers`                                                               | `/careers`, `/admin/contractor-applications`                                                           |
 | Content     | `theme_saves`                | Anonymous theme saves (slug + device id) for real save counts                              | `/themes`, `/api/themes/[slug]/save`                                                                   |
-| **PLANNED** | `lead_attachments`           | Files a signed-in customer attaches to their own lead (035, only if Q-DB1 = yes)           | `/get-started`, `/admin/leads/[id]`                                                                    |
 
 Seed data that ships with the migrations (so it **will** reach production on push): 72 services (006), maintenance services and plans (014; plans inactive, Q8).
 
@@ -191,8 +190,6 @@ erDiagram
     support_tickets ||--o{ support_ticket_messages : "ticket_id"
     AUTH_USERS ||--o{ erasure_requests : "user_id"
     erasure_requests ||--o{ erasure_audit_log : "request_id"
-    renovation_requests ||--o{ lead_attachments : "request_id (PLANNED)"
-    AUTH_USERS ||--o{ lead_attachments : "uploaded_by (PLANNED)"
 ```
 
 No foreign keys, so not drawn: `theme_saves`, `admin_audit_log` (only `actor_id`), `contractor_applications` (only reviewer / approved-user ids).
@@ -244,7 +241,6 @@ R = read, W = write. "own" = rows linked to the signed-in user. Admin has full a
 | `admin_audit_log`                              | –                   | –                                                                                                    | –                         | R + insert only       |
 | `erasure_audit_log`, `contractor_applications` | – (careers via API) | –                                                                                                    | –                         | all                   |
 | `theme_saves`                                  | – (via API)         | – (via API)                                                                                          | –                         | – (service role only) |
-| `lead_attachments` **PLANNED**                 | –                   | R / insert / delete own, on own leads only                                                           | –                         | all                   |
 
 **No table is writable by the public.** Public submissions (leads, careers, erasure, theme saves) go through validated, rate-limited API routes that use the service role.
 
@@ -269,12 +265,12 @@ Rule for new code: use `server.ts` (RLS applies) unless RLS can't express the ac
 
 All created by migrations (005, 012). **None exist live yet** (DIFF-1).
 
-| Bucket              | Public | Limit | Types                | Access                                                                                              |
-| ------------------- | ------ | ----- | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `avatars`           | yes    | 2 MB  | jpeg, png, webp      | anyone reads; a user writes only `{uid}/…` (no upload UI yet, Q-DB5)                                |
-| `project-media`     | no     | 15 MB | jpeg, png, webp, pdf | admin manages; homeowner reads files linked in `project_photos` for own bookings (signed URLs, 027) |
-| `lead-attachments`  | no     | 10 MB | jpeg, png, webp, pdf | admin manages. **PLANNED 035:** homeowner insert / read / delete in own `{uid}/…` folder            |
-| `maintenance-media` | no     | 8 MB  | jpeg, png, webp      | admin manages; homeowner and assigned technician read linked files                                  |
+| Bucket              | Public | Limit | Types                | Access                                                                                                    |
+| ------------------- | ------ | ----- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `avatars`           | yes    | 2 MB  | jpeg, png, webp      | anyone reads; a user writes only `{uid}/…` (no upload UI yet: later task T7.3)                            |
+| `project-media`     | no     | 15 MB | jpeg, png, webp, pdf | admin manages; homeowner reads files linked in `project_photos` for own bookings (signed URLs, 027)       |
+| `lead-attachments`  | no     | 10 MB | jpeg, png, webp, pdf | admin manages. Not used by the app yet; customer uploads are a later task (T7.1, needs its own migration) |
+| `maintenance-media` | no     | 8 MB  | jpeg, png, webp      | admin manages; homeowner and assigned technician read linked files                                        |
 
 Project gallery and design/blog images stay in code for now (Q4, Q2), so no public content bucket is planned.
 
@@ -306,7 +302,7 @@ Every change is a migration file. Because production is empty (DIFF-1), **no pla
 | –    | `supabase/seed.sql` (new, **local only**) | Test admin, homeowner and contractor (`@example.test`, local-only password); a lead → site visit → sent quotation → accepted project with 30/40/30 milestones, a payment, an update and a message; published and unpublished reviews; a property and an active membership (a plan activated **locally only**); a support ticket. No services (006 loads them) | testing every portal locally                                                                | none (never pushed: `db push` without `--include-seed`). **Done 2026-11-23**                                                                                                                          |
 | –    | `src/types/database.ts` (generated)       | `supabase gen types typescript`; used by new and reconnected code                                                                                                                                                                                                                                                                                             | typed queries                                                                               | none. **Done 2026-11-23** (from local DB at 036). Typing the three shared clients is a later task (BUILD-PLAN T7.2)                                                                                   |
 
-Frontend work after the push, one page per commit: `/estimate` + `/get-started` send and store the finish tier (033); `/get-started` upload box (035, if approved); admin lead page shows the tier and attachments; review publish/unpublish action (Q14). The projects static data file (Q4) is frontend-only work under T4.3.
+Frontend work after the push, one page per commit: `/estimate` + `/get-started` send and store the finish tier (033); admin lead page shows the tier; review publish/unpublish action (Q14). The projects static data file (Q4) is frontend-only work under T4.3.
 
 ---
 
@@ -349,16 +345,16 @@ Agents never hold production credentials. The owner runs every command that need
 
 ## 12. Open questions
 
-| ID    | Question                                                                                                                                                                                            | Recommendation                                      |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Q-DB1 | Lead form uploads: build `lead_attachments` (035) now? Only for signed-in homeowners (as the form text says), or also anonymous visitors (needs server-issued signed upload URLs and abuse limits)? | Yes, signed-in only                                 |
-| Q14   | Reviews: auto-publish or admin approval?                                                                                                                                                            | **Answered 2026-11-23:** admin approval first (036) |
-| Q-DB2 | Types: use `src/types/database.ts` only in new/reconnected code, or also type the three shared clients now (likely many type errors to fix across the app)?                                         | New code first                                      |
-| Q-DB3 | Supabase CLI: `npx supabase@<pinned version>` with nothing added to `package.json`, or a pinned dev dependency?                                                                                     | `npx`, pinned                                       |
-| Q-DB4 | Backups folder: `../../supabase-backups/` (next to `homeserve-planning/`, outside the repo) OK?                                                                                                     | Yes                                                 |
-| Q-DB5 | Avatar upload UI on the profile pages: in scope now, or later?                                                                                                                                      | Later                                               |
-| Q-DB6 | `user_profiles: select` let any signed-in user read the contractor’s profile row                                                                                                                    | **Answered 2026-11-23:** not intended; fixed by 035 |
-| Q1    | (existing) Real contact details: unrelated to the database, listed for completeness                                                                                                                 | –                                                   |
+| ID    | Question                                                                            | Recommendation                                                                      |
+| ----- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Q-DB1 | Lead form uploads now?                                                              | **Answered 2026-11-23:** not now; placeholder hidden; later task T7.1               |
+| Q14   | Reviews: auto-publish or admin approval?                                            | **Answered 2026-11-23:** admin approval first (036)                                 |
+| Q-DB2 | Generated types: new code only, or type the shared clients too?                     | **Answered 2026-11-23:** new and reconnected code only; shared clients later (T7.2) |
+| Q-DB3 | Supabase CLI: `npx` or a pinned dev dependency?                                     | **Answered 2026-11-23:** pinned dev dependency (`supabase` 2.122.1)                 |
+| Q-DB4 | Backups folder?                                                                     | **Answered 2026-11-23:** `../../supabase-backups/`, never committed                 |
+| Q-DB5 | Avatar upload UI now or later?                                                      | **Answered 2026-11-23:** later (T7.3)                                               |
+| Q-DB6 | `user_profiles: select` let any signed-in user read the contractor’s profile row    | **Answered 2026-11-23:** not intended; fixed by 035                                 |
+| Q1    | (existing) Real contact details: unrelated to the database, listed for completeness | –                                                                                   |
 
 ---
 
@@ -1502,3 +1498,4 @@ RLS policies:
 | 2026-11-23 | `035_contractor_profile_visibility.sql`                          | Policy `user_profiles: select` re-created: a contractor's row is visible only to the contractor, admins (aal2) and homeowners with a booking assigned to that contractor (new helper `private.has_booking_with_contractor`). pgTAP test 035: contractor, admin aal2 (sees), admin aal1 (doesn't), assigned homeowner (sees), signed-in homeowner with no booking (doesn't), user without profile (doesn't), anon (nothing), and visibility after a booking is assigned. Negative control: the old 005 policy leaks the phone to the unbooked homeowner | Owner decision Q-DB6: contractor contact details were readable by any signed-in user |
 | 2026-11-23 | `036_reviews_unpublished_by_default.sql`                         | `reviews.published` default `true` → `false`; policy unchanged (public sees published only). pgTAP test 036: default, new review hidden from anon and other homeowners, owner and admin (aal2) see it, admin publish makes it public                                                                                                                                                                                                                                                                                                                   | Owner decision Q14: admin approval before publishing                                 |
 | 2026-11-23 | none (types)                                                     | Generated `src/types/database.ts` with `npx supabase gen types typescript --local` after 001–036; not yet imported anywhere                                                                                                                                                                                                                                                                                                                                                                                                                            | Typed queries for new and reconnected code (owner decision)                          |
+| 2026-11-23 | none                                                             | Dropped the planned `lead_attachments` table (owner: not now); removed it from §4, §5, §6.2, §7, §9; open questions Q-DB1–Q-DB6 and Q14 answered                                                                                                                                                                                                                                                                                                                                                                                                       | Owner decisions after Phase 2                                                        |
