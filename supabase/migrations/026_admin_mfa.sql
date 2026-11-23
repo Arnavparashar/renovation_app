@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
 ALTER TABLE admin_audit_log ENABLE ROW LEVEL SECURITY;
 
 -- Admin can read the audit log; nobody can delete or update it.
+-- 016 already creates this exact policy; drop it first so a fresh replay doesn't fail
+-- (T2.6, 2026-11-23). Same definition, so the end state is unchanged.
+DROP POLICY IF EXISTS "admin_audit_log: admin select" ON admin_audit_log;
 CREATE POLICY "admin_audit_log: admin select" ON admin_audit_log FOR SELECT
   USING ((SELECT private.is_admin()));
 CREATE POLICY "admin_audit_log: admin insert" ON admin_audit_log FOR INSERT
