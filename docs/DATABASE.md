@@ -58,7 +58,7 @@ Audited 2026-11-23, read-only (SELECT queries in the SQL Editor, Authentication 
 
 - `.env.local` holds a **placeholder** Supabase URL (`your-project-ref.supabase.co`), so no local run has talked to a real database. The owner puts the production URL and keys there after the push (`.env.local` is gitignored).
 - `supabase/seeds/001_services.sql` duplicates migration 006 and has no conflict handling. It stays unused; local test data goes in the new `supabase/seed.sql`.
-- No `supabase/config.toml`, no generated `Database` types: the clients in `src/lib/supabase/` are untyped and `src/types/index.ts` is hand-written.
+- Local stack: `supabase/config.toml` (added 2026-11-23: Postgres 17, TOTP on, seed `./seed.sql`). No generated `Database` types yet: the clients in `src/lib/supabase/` are untyped and `src/types/index.ts` is hand-written.
 
 ---
 
@@ -314,14 +314,14 @@ Frontend work after the push, one page per commit: `/estimate` + `/get-started` 
 
 | Step                                   | Command                                                                                                                         | Who   |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Create local config (one-off)          | `npx supabase@<pinned version> init`                                                                                            | agent |
+| Create local config (one-off)          | `npx supabase init` (done: CLI `supabase` 2.122.1 is a pinned dev dependency)                                                   | agent |
 | Start the local stack (Docker running) | `npx supabase start`                                                                                                            | agent |
 | Replay all migrations + `seed.sql`     | `npx supabase db reset` (**local only**)                                                                                        | agent |
 | Check a migration                      | SQL against the local DB: tables, `relrowsecurity`, `pg_policies`, test queries as `anon` / homeowner / aal1 admin / aal2 admin | agent |
 | Generate types                         | `npx supabase gen types typescript --local > src/types/database.ts`                                                             | agent |
 | Gates                                  | `npm ci`, `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`                                                       | agent |
 
-The CLI usually names migrations with a timestamp; the repo uses `001_…`. The CLI takes the numeric prefix as the version. **UNVERIFIED** until the first local `supabase start`; if it is rejected, I'll stop and propose a fix before renaming anything.
+The repo's `001_…` file names work with the CLI (the numeric prefix is the version): verified 2026-11-23, the local stack applied 001–025 on Postgres 17 and stopped at 026 with the known duplicate-policy error (DIFF-6).
 
 ---
 
@@ -1498,3 +1498,4 @@ RLS policies:
 | ---------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | 2026-11-23 | none           | First version (draft at repo root): frontend audit, schema of 001–032, proposals                                                                                                                                                                                                                                                                                      | Owner asked for a database plan |
 | 2026-11-23 | none           | Moved to `docs/DATABASE.md` as the single source of truth; schema detail moved here from `docs/AUDIT.md` §4/§9; added live-vs-migrations audit of production `bswcryjjogsroxdtaqwa` (empty: DIFF-1–DIFF-6); planned changes revised to the owner's decisions (Q4: projects stay static, so no portfolio table or public bucket); push plan added. No database changed | Owner brief, Phase 2            |
+| 2026-11-23 | none           | Local stack: `supabase` CLI 2.122.1 as pinned dev dependency, `supabase/config.toml` (Postgres 17, project id `homeserve`, TOTP enrol/verify on, redirect `/auth/callback`). First local start applied 001–025 and failed at 026 (DIFF-6 confirmed)                                                                                                                   | Phase 3 step 1                  |
