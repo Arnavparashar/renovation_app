@@ -17,7 +17,7 @@
 -- Track admin audit actions from the MFA flow alongside other admin actions.
 -- admin_audit_log already exists from migration 020; we extend it here if not done.
 CREATE TABLE IF NOT EXISTS admin_audit_log (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   actor_id    UUID NOT NULL REFERENCES auth.users(id),
   action      TEXT NOT NULL,
   entity_type TEXT NOT NULL,

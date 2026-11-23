@@ -17,7 +17,7 @@ CREATE TYPE support_ticket_status AS ENUM ('open', 'in_progress', 'resolved', 'c
 CREATE TYPE support_ticket_category AS ENUM ('general', 'renovation', 'maintenance', 'billing', 'account', 'other');
 
 CREATE TABLE support_tickets (
-  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   ticket_number  TEXT NOT NULL UNIQUE,
   user_id        UUID REFERENCES auth.users(id),   -- null for an anonymous contact-form submission
   name           TEXT NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE support_tickets (
 );
 
 CREATE TABLE support_ticket_messages (
-  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   ticket_id    UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
   sender_role  TEXT NOT NULL CHECK (sender_role IN ('customer', 'homeserve')),
   body         TEXT NOT NULL,

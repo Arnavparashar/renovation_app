@@ -43,14 +43,15 @@ Audited 2026-11-23, read-only (SELECT queries in the SQL Editor, Authentication 
 
 ### 2.2 Differences
 
-| Difference                                              | Detail                                                                                                                                                          | Action                                                                                        |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **DIFF-1** Everything in the migrations is missing live | 001–032: 32 tables, 31 enums, all functions/triggers, all RLS policies, 4 buckets + storage policies, the `private` schema, the profile trigger on `auth.users` | Push 001–032 + the planned migrations ([§11](#11-push-plan))                                  |
-| **DIFF-2** Nothing live that isn't in a migration       | none                                                                                                                                                            | none; no `migration repair` needed                                                            |
-| **DIFF-3** Extension `pg_trgm`                          | created by 001, not installed live                                                                                                                              | 001 installs it (`CREATE EXTENSION IF NOT EXISTS`)                                            |
-| **DIFF-4** Google sign-in                               | the app shows a Google button; the provider is off live                                                                                                         | owner enables it in the dashboard (client id/secret, redirect URL) if wanted                  |
-| **DIFF-5** Postgres version                             | migrations were only checked on Postgres 16 containers                                                                                                          | local stack runs Postgres 17 (`config.toml`), and every migration replays there before a push |
-| **DIFF-6** Migration 026 cannot replay                  | 026 re-creates policy `admin_audit_log: admin select` (already made by 016), so a fresh database fails at 026                                                   | **Fixed 2026-11-23** in 026 (T2.6): fresh replay of 001–032 on local Postgres 17 succeeds     |
+| Difference                                              | Detail                                                                                                                                                                                                                                                                                                                                                  | Action                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **DIFF-1** Everything in the migrations is missing live | 001–032: 32 tables, 31 enums, all functions/triggers, all RLS policies, 4 buckets + storage policies, the `private` schema, the profile trigger on `auth.users`                                                                                                                                                                                         | Push 001–032 + the planned migrations ([§11](#11-push-plan))                                                                                                                                                                                           |
+| **DIFF-2** Nothing live that isn't in a migration       | none                                                                                                                                                                                                                                                                                                                                                    | none; no `migration repair` needed                                                                                                                                                                                                                     |
+| **DIFF-3** Extension `pg_trgm`                          | created by 001, not installed live                                                                                                                                                                                                                                                                                                                      | 001 installs it in the `extensions` schema (`CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions`); nothing uses it yet                                                                                                                      |
+| **DIFF-4** Google sign-in                               | the app shows a Google button; the provider is off live                                                                                                                                                                                                                                                                                                 | owner enables it in the dashboard (client id/secret, redirect URL) if wanted                                                                                                                                                                           |
+| **DIFF-5** Postgres version                             | migrations were only checked on Postgres 16 containers                                                                                                                                                                                                                                                                                                  | local stack runs Postgres 17 (`config.toml`), and every migration replays there before a push                                                                                                                                                          |
+| **DIFF-6** Migration 026 cannot replay                  | 026 re-creates policy `admin_audit_log: admin select` (already made by 016), so a fresh database fails at 026                                                                                                                                                                                                                                           | **Fixed 2026-11-23** in 026 (T2.6): fresh replay of 001–032 on local Postgres 17 succeeds                                                                                                                                                              |
+| **DIFF-7** First push failed at 001                     | 2026-11-23: `db push` stopped at 001 with `function uuid_generate_v4() does not exist` (42883). On hosted Supabase `uuid-ossp` lives in `extensions`, and the CLI push login role has only `public` on its search path; the local `postgres` role also has `extensions`, so local replays passed. Nothing was applied (Remote column empty for 001–036) | **Fixed 2026-11-23** (T6.6a): every `uuid_generate_v4()` → built-in `gen_random_uuid()`; 001 creates `pg_trgm` `WITH SCHEMA extensions` and no longer creates `uuid-ossp`. `scripts/db-replay-search-path.sh` replays all 36 with `search_path=public` |
 
 **PRD Q6 answered for production:** the live project is at migration 000; neither 026 nor any other migration has run there.
 
@@ -291,16 +292,17 @@ Project gallery and design/blog images stay in code for now (Q4, Q2), so no publ
 
 Every change is a migration file. Because production is empty (DIFF-1), **no planned migration ALTERs or DROPs anything that exists live today.** Items 033–036 do alter objects created earlier **in the same push** (marked "alters 0NN").
 
-| #    | File                                      | What it does                                                                                                                                                                                                                                                                                                                                                  | Why                                                                                         | Alters / drops                                                                                                                                                                                        |
-| ---- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T2.6 | `026_admin_mfa.sql` (**edit**)            | Adds `DROP POLICY IF EXISTS "admin_audit_log: admin select" ON admin_audit_log;` before its `CREATE POLICY`                                                                                                                                                                                                                                                   | fresh replay fails at 026 (DIFF-6); owner-instructed fix                                    | **Done 2026-11-23.** Edits a migration file never applied to production; drops only a policy created by 016 earlier in the same replay                                                                |
-| 033  | `033_lead_estimate_quality.sql`           | `ALTER TABLE renovation_requests ADD COLUMN estimate_quality TEXT CHECK (estimate_quality IN ('Essential','Standard','Premium','Luxury'))`, nullable                                                                                                                                                                                                          | the estimator's finish tier is only free text in `notes`                                    | alters 002 (adds a nullable column). **Written + tested locally 2026-11-23** (`033_*.test.sql`)                                                                                                       |
-| 034  | `034_google_profile_fields.sql`           | `CREATE OR REPLACE FUNCTION handle_new_user()`: name falls back to `raw_user_meta_data->>'name'`; copies `avatar_url` when present. Role still forced to `homeowner`; same `SECURITY DEFINER` and `search_path`                                                                                                                                               | Google sends `name` and `avatar_url`; profiles miss them                                    | replaces the 018 function. **Written + tested locally 2026-11-23** (`034_*.test.sql`)                                                                                                                 |
-| 035  | `035_contractor_profile_visibility.sql`   | New helper `private.has_booking_with_contractor(uuid)` (SECURITY DEFINER, `search_path=''`, EXECUTE for anon/authenticated/service_role). Re-creates policy `user_profiles: select`: own row, admin (aal2), or a contractor's row when the reader has a booking assigned to that contractor                                                                   | Any signed-in user could read the contractor's phone and email (owner: not intended, Q-DB6) | drops + re-creates the 005 policy `user_profiles: select`. **Written + tested locally 2026-11-23** (`035_*.test.sql`, 12 assertions incl. a signed-in homeowner with no booking)                      |
-| 036  | `036_reviews_unpublished_by_default.sql`  | `ALTER TABLE reviews ALTER COLUMN published SET DEFAULT false`                                                                                                                                                                                                                                                                                                | Owner decision Q14 (2026-11-23): reviews are public only after admin approval               | alters the 015 default; existing rows unchanged. **Written + tested locally 2026-11-23** (`036_*.test.sql`). Until the admin publish action exists (T6.7), new reviews stay hidden from the home page |
-| –    | `supabase/config.toml` (new)              | `supabase init`; Postgres `major_version = 17`; seed path `./seed.sql`                                                                                                                                                                                                                                                                                        | local stack matching production                                                             | none                                                                                                                                                                                                  |
-| –    | `supabase/seed.sql` (new, **local only**) | Test admin, homeowner and contractor (`@example.test`, local-only password); a lead → site visit → sent quotation → accepted project with 30/40/30 milestones, a payment, an update and a message; published and unpublished reviews; a property and an active membership (a plan activated **locally only**); a support ticket. No services (006 loads them) | testing every portal locally                                                                | none (never pushed: `db push` without `--include-seed`). **Done 2026-11-23**                                                                                                                          |
-| –    | `src/types/database.ts` (generated)       | `supabase gen types typescript`; used by new and reconnected code                                                                                                                                                                                                                                                                                             | typed queries                                                                               | none. **Done 2026-11-23** (from local DB at 036). Typing the three shared clients is a later task (BUILD-PLAN T7.2)                                                                                   |
+| #     | File                                                             | What it does                                                                                                                                                                                                                                                                                                                                                  | Why                                                                                         | Alters / drops                                                                                                                                                                                        |
+| ----- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T2.6  | `026_admin_mfa.sql` (**edit**)                                   | Adds `DROP POLICY IF EXISTS "admin_audit_log: admin select" ON admin_audit_log;` before its `CREATE POLICY`                                                                                                                                                                                                                                                   | fresh replay fails at 026 (DIFF-6); owner-instructed fix                                    | **Done 2026-11-23.** Edits a migration file never applied to production; drops only a policy created by 016 earlier in the same replay                                                                |
+| T6.6a | 001, 002, 004, 011, 016, 020, 022, 026, 027, 028, 030 (**edit**) | 33 primary-key defaults `uuid_generate_v4()` → `gen_random_uuid()` (built into Postgres 13+); 001: `CREATE SCHEMA IF NOT EXISTS extensions`, `pg_trgm` `WITH SCHEMA extensions`, `uuid-ossp` no longer created (unused)                                                                                                                                       | first push failed at 001 (DIFF-7)                                                           | **Done 2026-11-23.** Owner-instructed edit; production has no migration applied. Resulting schema identical to before apart from the default expression                                               |
+| 033   | `033_lead_estimate_quality.sql`                                  | `ALTER TABLE renovation_requests ADD COLUMN estimate_quality TEXT CHECK (estimate_quality IN ('Essential','Standard','Premium','Luxury'))`, nullable                                                                                                                                                                                                          | the estimator's finish tier is only free text in `notes`                                    | alters 002 (adds a nullable column). **Written + tested locally 2026-11-23** (`033_*.test.sql`)                                                                                                       |
+| 034   | `034_google_profile_fields.sql`                                  | `CREATE OR REPLACE FUNCTION handle_new_user()`: name falls back to `raw_user_meta_data->>'name'`; copies `avatar_url` when present. Role still forced to `homeowner`; same `SECURITY DEFINER` and `search_path`                                                                                                                                               | Google sends `name` and `avatar_url`; profiles miss them                                    | replaces the 018 function. **Written + tested locally 2026-11-23** (`034_*.test.sql`)                                                                                                                 |
+| 035   | `035_contractor_profile_visibility.sql`                          | New helper `private.has_booking_with_contractor(uuid)` (SECURITY DEFINER, `search_path=''`, EXECUTE for anon/authenticated/service_role). Re-creates policy `user_profiles: select`: own row, admin (aal2), or a contractor's row when the reader has a booking assigned to that contractor                                                                   | Any signed-in user could read the contractor's phone and email (owner: not intended, Q-DB6) | drops + re-creates the 005 policy `user_profiles: select`. **Written + tested locally 2026-11-23** (`035_*.test.sql`, 12 assertions incl. a signed-in homeowner with no booking)                      |
+| 036   | `036_reviews_unpublished_by_default.sql`                         | `ALTER TABLE reviews ALTER COLUMN published SET DEFAULT false`                                                                                                                                                                                                                                                                                                | Owner decision Q14 (2026-11-23): reviews are public only after admin approval               | alters the 015 default; existing rows unchanged. **Written + tested locally 2026-11-23** (`036_*.test.sql`). Until the admin publish action exists (T6.7), new reviews stay hidden from the home page |
+| –     | `supabase/config.toml` (new)                                     | `supabase init`; Postgres `major_version = 17`; seed path `./seed.sql`                                                                                                                                                                                                                                                                                        | local stack matching production                                                             | none                                                                                                                                                                                                  |
+| –     | `supabase/seed.sql` (new, **local only**)                        | Test admin, homeowner and contractor (`@example.test`, local-only password); a lead → site visit → sent quotation → accepted project with 30/40/30 milestones, a payment, an update and a message; published and unpublished reviews; a property and an active membership (a plan activated **locally only**); a support ticket. No services (006 loads them) | testing every portal locally                                                                | none (never pushed: `db push` without `--include-seed`). **Done 2026-11-23**                                                                                                                          |
+| –     | `src/types/database.ts` (generated)                              | `supabase gen types typescript`; used by new and reconnected code                                                                                                                                                                                                                                                                                             | typed queries                                                                               | none. **Done 2026-11-23** (from local DB at 036). Typing the three shared clients is a later task (BUILD-PLAN T7.2)                                                                                   |
 
 Frontend work after the push, one page per commit: `/estimate` + `/get-started` send and store the finish tier (033); admin lead page shows the tier; review publish/unpublish action (Q14). The projects static data file (Q4) is frontend-only work under T4.3.
 
@@ -308,15 +310,18 @@ Frontend work after the push, one page per commit: `/estimate` + `/get-started` 
 
 ## 10. Local workflow
 
-| Step                                   | Command                                                                                                                                    | Who   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Create local config (one-off)          | `npx supabase init` (done: CLI `supabase` 2.122.1 is a pinned dev dependency)                                                              | agent |
-| Start the local stack (Docker running) | `npx supabase start`                                                                                                                       | agent |
-| Replay all migrations + `seed.sql`     | `npx supabase db reset` (**local only**)                                                                                                   | agent |
-| Check a migration                      | SQL against the local DB: tables, `relrowsecurity`, `pg_policies`, test queries as `anon` / homeowner / aal1 admin / aal2 admin            | agent |
-| Run the database tests                 | `npx supabase test db supabase/tests/database` (pgTAP; `000_rls_baseline`: RLS on every table, `anon` can’t insert/update/delete anywhere) | agent |
-| Generate types                         | `npx supabase gen types typescript --local > src/types/database.ts`                                                                        | agent |
-| Gates                                  | `npm ci`, `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`                                                                  | agent |
+| Step                                   | Command                                                                                                                                                                          | Who   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Create local config (one-off)          | `npx supabase init` (done: CLI `supabase` 2.122.1 is a pinned dev dependency)                                                                                                    | agent |
+| Start the local stack (Docker running) | `npx supabase start`                                                                                                                                                             | agent |
+| Replay all migrations + `seed.sql`     | `npx supabase db reset` (**local only**)                                                                                                                                         | agent |
+| Check a migration                      | SQL against the local DB: tables, `relrowsecurity`, `pg_policies`, test queries as `anon` / homeowner / aal1 admin / aal2 admin                                                  | agent |
+| Run the database tests                 | `npx supabase test db supabase/tests/database` (pgTAP; `000_rls_baseline`: RLS on every table, `anon` can’t insert/update/delete anywhere)                                       | agent |
+| Generate types                         | `npx supabase gen types typescript --local > src/types/database.ts`                                                                                                              | agent |
+| Replay as the hosted push sees it      | `bash scripts/db-replay-search-path.sh` (empty baseline, every migration with `search_path=public`, then `npx supabase db reset` to restore the seed). Must pass before any push | agent |
+| Gates                                  | `npm ci`, `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`                                                                                                        | agent |
+
+**Extension rule:** never rely on the search path for an extension object. Use a built-in (`gen_random_uuid()`), or schema-qualify (`extensions.crypt(…)`, `extensions.gin_trgm_ops`), also inside functions with a pinned `search_path`; `CREATE EXTENSION … WITH SCHEMA extensions`.
 
 The repo's `001_…` file names work with the CLI (the numeric prefix is the version): verified 2026-11-23, the local stack applied 001–025 on Postgres 17 and stopped at 026 with the known duplicate-policy error (DIFF-6).
 
@@ -332,7 +337,7 @@ Agents never hold production credentials. The owner runs every command that need
    - `npx supabase db dump -f ../../supabase-backups/2026-MM-DD/schema.sql`
    - `npx supabase db dump --data-only -f ../../supabase-backups/2026-MM-DD/data.sql`
    - (also `--role-only` for roles). Production is empty today, so these are small, but they prove the restore path.
-4. **Owner:** `npx supabase db push --dry-run` and share the output. It must list exactly 001–032 plus the approved new migrations, in order, and nothing else.
+4. **Owner:** `npx supabase db push --dry-run` and share the output. It must list exactly 001–036, in order, and nothing else. Before this step the agent has run `scripts/db-replay-search-path.sh` on the final migrations (DIFF-7).
 5. **Owner:** after an explicit go-ahead, `npx supabase db push` (**no `--include-seed`**).
 6. **Agent (read-only):** in the dashboard, check tables, RLS flags, policies, functions, buckets and `schema_migrations` against this document; record the result in the Change log.
 7. **Owner, after the push:**
@@ -412,16 +417,16 @@ Generated from the LOCAL database after replaying migrations 001–036 (`npx sup
 
 _Created in `016_maintenance_completion.sql`._
 
-| Column        | Type                     | Null | Default            | Keys / notes        |
-| ------------- | ------------------------ | ---- | ------------------ | ------------------- |
-| `id`          | uuid                     | no   | uuid_generate_v4() | PK                  |
-| `actor_id`    | uuid                     | yes  |                    | FK → auth.users(id) |
-| `action`      | text                     | no   |                    |                     |
-| `entity_type` | text                     | no   |                    |                     |
-| `entity_id`   | uuid                     | yes  |                    |                     |
-| `summary`     | text                     | no   |                    |                     |
-| `details`     | jsonb                    | no   | '{}'::jsonb        |                     |
-| `created_at`  | timestamp with time zone | no   | now()              |                     |
+| Column        | Type                     | Null | Default           | Keys / notes        |
+| ------------- | ------------------------ | ---- | ----------------- | ------------------- |
+| `id`          | uuid                     | no   | gen_random_uuid() | PK                  |
+| `actor_id`    | uuid                     | yes  |                   | FK → auth.users(id) |
+| `action`      | text                     | no   |                   |                     |
+| `entity_type` | text                     | no   |                   |                     |
+| `entity_id`   | uuid                     | yes  |                   |                     |
+| `summary`     | text                     | no   |                   |                     |
+| `details`     | jsonb                    | no   | '{}'::jsonb       |                     |
+| `created_at`  | timestamp with time zone | no   | now()             |                     |
 
 Indexes (besides PK/unique constraints): `idx_admin_audit_log_actor` (actor_id, created_at DESC), `idx_admin_audit_log_entity` (entity_type, entity_id), `idx_audit_actor` (actor_id), `idx_audit_created` (created_at DESC), `idx_audit_entity` (entity_type, entity_id)
 
@@ -438,7 +443,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column                | Type                     | Null | Default                   | Keys / notes                                                                                       |
 | --------------------- | ------------------------ | ---- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `id`                  | uuid                     | no   | uuid_generate_v4()        | PK                                                                                                 |
+| `id`                  | uuid                     | no   | gen_random_uuid()         | PK                                                                                                 |
 | `booking_number`      | text                     | no   |                           | unique                                                                                             |
 | `homeowner_id`        | uuid                     | no   |                           | FK → user_profiles(user_id)                                                                        |
 | `contractor_id`       | uuid                     | yes  |                           | FK → user_profiles(user_id)                                                                        |
@@ -489,7 +494,7 @@ _Created in `030_contractor_applications.sql`._
 
 | Column             | Type                          | Null | Default                                  | Keys / notes        |
 | ------------------ | ----------------------------- | ---- | ---------------------------------------- | ------------------- |
-| `id`               | uuid                          | no   | uuid_generate_v4()                       | PK                  |
+| `id`               | uuid                          | no   | gen_random_uuid()                        | PK                  |
 | `full_name`        | text                          | no   |                                          |                     |
 | `email`            | text                          | yes  |                                          |                     |
 | `phone`            | text                          | no   |                                          |                     |
@@ -519,7 +524,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column             | Type                     | Null | Default                        | Keys / notes                        |
 | ------------------ | ------------------------ | ---- | ------------------------------ | ----------------------------------- |
-| `id`               | uuid                     | no   | uuid_generate_v4()             | PK                                  |
+| `id`               | uuid                     | no   | gen_random_uuid()              | PK                                  |
 | `user_id`          | uuid                     | no   |                                | unique; FK → user_profiles(user_id) |
 | `contractor_type`  | contractor_type          | no   | 'marketplace'::contractor_type |                                     |
 | `specializations`  | service_category[]       | no   | '{}'::service_category[]       |                                     |
@@ -548,21 +553,21 @@ RLS policies:
 
 _Created in `011_maintenance_core.sql`._
 
-| Column          | Type                     | Null | Default            | Keys / notes                                                                                                                              |
-| --------------- | ------------------------ | ---- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | uuid                     | no   | uuid_generate_v4() | PK                                                                                                                                        |
-| `user_id`       | uuid                     | no   |                    | FK → auth.users(id) ON DELETE CASCADE                                                                                                     |
-| `label`         | text                     | no   | 'My home'::text    |                                                                                                                                           |
-| `address_line`  | text                     | no   |                    |                                                                                                                                           |
-| `locality`      | text                     | yes  |                    |                                                                                                                                           |
-| `city`          | text                     | no   |                    | check ((city = ANY (ARRAY['Delhi'::text, 'Noida'::text, 'Greater Noida'::text, 'Ghaziabad'::text, 'Gurugram'::text, 'Faridabad'::text]))) |
-| `pincode`       | text                     | yes  |                    | check (((pincode IS NULL) OR (pincode ~ '^[0-9]{6}$'::text)))                                                                             |
-| `property_type` | text                     | yes  |                    |                                                                                                                                           |
-| `area_sqft`     | numeric(10,2)            | yes  |                    | check (((area_sqft IS NULL) OR ((area_sqft > (0)::numeric) AND (area_sqft <= (100000)::numeric))))                                        |
-| `booking_id`    | uuid                     | yes  |                    | FK → bookings(id) ON DELETE SET NULL                                                                                                      |
-| `is_default`    | boolean                  | no   | false              |                                                                                                                                           |
-| `created_at`    | timestamp with time zone | no   | now()              |                                                                                                                                           |
-| `updated_at`    | timestamp with time zone | no   | now()              |                                                                                                                                           |
+| Column          | Type                     | Null | Default           | Keys / notes                                                                                                                              |
+| --------------- | ------------------------ | ---- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | uuid                     | no   | gen_random_uuid() | PK                                                                                                                                        |
+| `user_id`       | uuid                     | no   |                   | FK → auth.users(id) ON DELETE CASCADE                                                                                                     |
+| `label`         | text                     | no   | 'My home'::text   |                                                                                                                                           |
+| `address_line`  | text                     | no   |                   |                                                                                                                                           |
+| `locality`      | text                     | yes  |                   |                                                                                                                                           |
+| `city`          | text                     | no   |                   | check ((city = ANY (ARRAY['Delhi'::text, 'Noida'::text, 'Greater Noida'::text, 'Ghaziabad'::text, 'Gurugram'::text, 'Faridabad'::text]))) |
+| `pincode`       | text                     | yes  |                   | check (((pincode IS NULL) OR (pincode ~ '^[0-9]{6}$'::text)))                                                                             |
+| `property_type` | text                     | yes  |                   |                                                                                                                                           |
+| `area_sqft`     | numeric(10,2)            | yes  |                   | check (((area_sqft IS NULL) OR ((area_sqft > (0)::numeric) AND (area_sqft <= (100000)::numeric))))                                        |
+| `booking_id`    | uuid                     | yes  |                   | FK → bookings(id) ON DELETE SET NULL                                                                                                      |
+| `is_default`    | boolean                  | no   | false             |                                                                                                                                           |
+| `created_at`    | timestamp with time zone | no   | now()             |                                                                                                                                           |
+| `updated_at`    | timestamp with time zone | no   | now()             |                                                                                                                                           |
 
 Indexes (besides PK/unique constraints): `idx_customer_properties_booking` (booking_id), `idx_customer_properties_user` (user_id)
 
@@ -579,14 +584,14 @@ RLS policies:
 
 _Created in `028_data_erasure.sql`._
 
-| Column       | Type                     | Null | Default            | Keys / notes                                |
-| ------------ | ------------------------ | ---- | ------------------ | ------------------------------------------- |
-| `id`         | uuid                     | no   | uuid_generate_v4() | PK                                          |
-| `request_id` | uuid                     | no   |                    | FK → erasure_requests(id) ON DELETE CASCADE |
-| `actor_id`   | uuid                     | yes  |                    | FK → auth.users(id)                         |
-| `action`     | text                     | no   |                    |                                             |
-| `details`    | jsonb                    | no   | '{}'::jsonb        |                                             |
-| `created_at` | timestamp with time zone | no   | now()              |                                             |
+| Column       | Type                     | Null | Default           | Keys / notes                                |
+| ------------ | ------------------------ | ---- | ----------------- | ------------------------------------------- |
+| `id`         | uuid                     | no   | gen_random_uuid() | PK                                          |
+| `request_id` | uuid                     | no   |                   | FK → erasure_requests(id) ON DELETE CASCADE |
+| `actor_id`   | uuid                     | yes  |                   | FK → auth.users(id)                         |
+| `action`     | text                     | no   |                   |                                             |
+| `details`    | jsonb                    | no   | '{}'::jsonb       |                                             |
+| `created_at` | timestamp with time zone | no   | now()             |                                             |
 
 Indexes (besides PK/unique constraints): none
 
@@ -602,7 +607,7 @@ _Created in `028_data_erasure.sql`._
 
 | Column             | Type                     | Null | Default                           | Keys / notes        |
 | ------------------ | ------------------------ | ---- | --------------------------------- | ------------------- |
-| `id`               | uuid                     | no   | uuid_generate_v4()                | PK                  |
+| `id`               | uuid                     | no   | gen_random_uuid()                 | PK                  |
 | `request_number`   | text                     | no   |                                   | unique              |
 | `user_id`          | uuid                     | no   |                                   | FK → auth.users(id) |
 | `email_at_request` | text                     | no   |                                   |                     |
@@ -638,7 +643,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column                | Type                     | Null | Default                   | Keys / notes                                                             |
 | --------------------- | ------------------------ | ---- | ------------------------- | ------------------------------------------------------------------------ |
-| `id`                  | uuid                     | no   | uuid_generate_v4()        | PK                                                                       |
+| `id`                  | uuid                     | no   | gen_random_uuid()         | PK                                                                       |
 | `user_id`             | uuid                     | no   |                           | FK → auth.users(id)                                                      |
 | `kind`                | text                     | no   |                           | check ((kind = ANY (ARRAY['membership'::text, 'request_charge'::text]))) |
 | `subscription_id`     | uuid                     | yes  |                           | FK → maintenance_subscriptions(id)                                       |
@@ -676,7 +681,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column                          | Type                          | Null | Default                               | Keys / notes                                                                             |
 | ------------------------------- | ----------------------------- | ---- | ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `id`                            | uuid                          | no   | uuid_generate_v4()                    | PK                                                                                       |
+| `id`                            | uuid                          | no   | gen_random_uuid()                     | PK                                                                                       |
 | `code`                          | text                          | no   |                                       | unique                                                                                   |
 | `name`                          | text                          | no   |                                       |                                                                                          |
 | `tagline`                       | text                          | yes  |                                       |                                                                                          |
@@ -721,19 +726,19 @@ RLS policies:
 
 _Created in `011_maintenance_core.sql`._
 
-| Column                | Type                       | Null | Default            | Keys / notes                                                                                                                                                                                                                 |
-| --------------------- | -------------------------- | ---- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | uuid                       | no   | uuid_generate_v4() | PK                                                                                                                                                                                                                           |
-| `request_id`          | uuid                       | no   |                    | FK → maintenance_requests(id) ON DELETE CASCADE                                                                                                                                                                              |
-| `actor_id`            | uuid                       | yes  |                    | FK → auth.users(id)                                                                                                                                                                                                          |
-| `actor_role`          | text                       | no   |                    | check ((actor_role = ANY (ARRAY['customer'::text, 'homeserve'::text, 'system'::text])))                                                                                                                                      |
-| `event_type`          | text                       | no   |                    | check ((event_type = ANY (ARRAY['created'::text, 'status_change'::text, 'message'::text, 'note'::text, 'assignment'::text, 'visit'::text, 'charges'::text, 'materials'::text, 'benefit'::text, 'payment'::text, 'media'::tex |
-| `from_status`         | maintenance_request_status | yes  |                    |                                                                                                                                                                                                                              |
-| `to_status`           | maintenance_request_status | yes  |                    |                                                                                                                                                                                                                              |
-| `body`                | text                       | yes  |                    |                                                                                                                                                                                                                              |
-| `visible_to_customer` | boolean                    | no   | true               |                                                                                                                                                                                                                              |
-| `metadata`            | jsonb                      | no   | '{}'::jsonb        |                                                                                                                                                                                                                              |
-| `created_at`          | timestamp with time zone   | no   | now()              |                                                                                                                                                                                                                              |
+| Column                | Type                       | Null | Default           | Keys / notes                                                                                                                                                                                                                 |
+| --------------------- | -------------------------- | ---- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | uuid                       | no   | gen_random_uuid() | PK                                                                                                                                                                                                                           |
+| `request_id`          | uuid                       | no   |                   | FK → maintenance_requests(id) ON DELETE CASCADE                                                                                                                                                                              |
+| `actor_id`            | uuid                       | yes  |                   | FK → auth.users(id)                                                                                                                                                                                                          |
+| `actor_role`          | text                       | no   |                   | check ((actor_role = ANY (ARRAY['customer'::text, 'homeserve'::text, 'system'::text])))                                                                                                                                      |
+| `event_type`          | text                       | no   |                   | check ((event_type = ANY (ARRAY['created'::text, 'status_change'::text, 'message'::text, 'note'::text, 'assignment'::text, 'visit'::text, 'charges'::text, 'materials'::text, 'benefit'::text, 'payment'::text, 'media'::tex |
+| `from_status`         | maintenance_request_status | yes  |                   |                                                                                                                                                                                                                              |
+| `to_status`           | maintenance_request_status | yes  |                   |                                                                                                                                                                                                                              |
+| `body`                | text                       | yes  |                   |                                                                                                                                                                                                                              |
+| `visible_to_customer` | boolean                    | no   | true              |                                                                                                                                                                                                                              |
+| `metadata`            | jsonb                      | no   | '{}'::jsonb       |                                                                                                                                                                                                                              |
+| `created_at`          | timestamp with time zone   | no   | now()             |                                                                                                                                                                                                                              |
 
 Indexes (besides PK/unique constraints): `idx_mevent_actor` (actor_id), `idx_mevent_request` (request_id, created_at)
 
@@ -752,7 +757,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column                | Type                     | Null | Default                | Keys / notes                                                                                            |
 | --------------------- | ------------------------ | ---- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `id`                  | uuid                     | no   | uuid_generate_v4()     | PK                                                                                                      |
+| `id`                  | uuid                     | no   | gen_random_uuid()      | PK                                                                                                      |
 | `request_id`          | uuid                     | no   |                        | FK → maintenance_requests(id) ON DELETE CASCADE                                                         |
 | `storage_path`        | text                     | no   |                        | unique                                                                                                  |
 | `kind`                | text                     | no   | 'customer_photo'::text | check ((kind = ANY (ARRAY['customer_photo'::text, 'before'::text, 'after'::text, 'completion'::text]))) |
@@ -779,7 +784,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column                   | Type                       | Null | Default                                 | Keys / notes                                                                                                                           |
 | ------------------------ | -------------------------- | ---- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | uuid                       | no   | uuid_generate_v4()                      | PK                                                                                                                                     |
+| `id`                     | uuid                       | no   | gen_random_uuid()                       | PK                                                                                                                                     |
 | `request_number`         | text                       | no   |                                         | unique                                                                                                                                 |
 | `user_id`                | uuid                       | no   |                                         | FK → auth.users(id)                                                                                                                    |
 | `service_id`             | uuid                       | no   |                                         | FK → maintenance_services(id)                                                                                                          |
@@ -832,26 +837,26 @@ RLS policies:
 
 _Created in `011_maintenance_core.sql`._
 
-| Column                  | Type                     | Null | Default            | Keys / notes                                                                                                     |
-| ----------------------- | ------------------------ | ---- | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `id`                    | uuid                     | no   | uuid_generate_v4() | PK                                                                                                               |
-| `slug`                  | text                     | no   |                    | unique                                                                                                           |
-| `category`              | maintenance_category     | no   |                    |                                                                                                                  |
-| `name`                  | text                     | no   |                    |                                                                                                                  |
-| `summary`               | text                     | no   |                    |                                                                                                                  |
-| `description`           | text                     | no   |                    |                                                                                                                  |
-| `inclusions`            | text[]                   | no   | '{}'::text[]       |                                                                                                                  |
-| `exclusions`            | text[]                   | no   | '{}'::text[]       |                                                                                                                  |
-| `indicative_price_from` | numeric(12,2)            | yes  |                    | check (((indicative_price_from IS NULL) OR (indicative_price_from >= (0)::numeric)))                             |
-| `indicative_price_to`   | numeric(12,2)            | yes  |                    | check (((indicative_price_to IS NULL) OR (indicative_price_to >= (0)::numeric)))                                 |
-| `price_unit`            | text                     | no   | 'per_visit'::text  | check ((price_unit = ANY (ARRAY['per_visit'::text, 'per_unit'::text, 'per_sqft'::text, 'on_inspection'::text]))) |
-| `price_note`            | text                     | yes  |                    |                                                                                                                  |
-| `photos_helpful`        | boolean                  | no   | true               |                                                                                                                  |
-| `membership_eligible`   | boolean                  | no   | true               |                                                                                                                  |
-| `is_active`             | boolean                  | no   | true               |                                                                                                                  |
-| `sort_order`            | integer                  | no   | 0                  |                                                                                                                  |
-| `created_at`            | timestamp with time zone | no   | now()              |                                                                                                                  |
-| `updated_at`            | timestamp with time zone | no   | now()              |                                                                                                                  |
+| Column                  | Type                     | Null | Default           | Keys / notes                                                                                                     |
+| ----------------------- | ------------------------ | ---- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `id`                    | uuid                     | no   | gen_random_uuid() | PK                                                                                                               |
+| `slug`                  | text                     | no   |                   | unique                                                                                                           |
+| `category`              | maintenance_category     | no   |                   |                                                                                                                  |
+| `name`                  | text                     | no   |                   |                                                                                                                  |
+| `summary`               | text                     | no   |                   |                                                                                                                  |
+| `description`           | text                     | no   |                   |                                                                                                                  |
+| `inclusions`            | text[]                   | no   | '{}'::text[]      |                                                                                                                  |
+| `exclusions`            | text[]                   | no   | '{}'::text[]      |                                                                                                                  |
+| `indicative_price_from` | numeric(12,2)            | yes  |                   | check (((indicative_price_from IS NULL) OR (indicative_price_from >= (0)::numeric)))                             |
+| `indicative_price_to`   | numeric(12,2)            | yes  |                   | check (((indicative_price_to IS NULL) OR (indicative_price_to >= (0)::numeric)))                                 |
+| `price_unit`            | text                     | no   | 'per_visit'::text | check ((price_unit = ANY (ARRAY['per_visit'::text, 'per_unit'::text, 'per_sqft'::text, 'on_inspection'::text]))) |
+| `price_note`            | text                     | yes  |                   |                                                                                                                  |
+| `photos_helpful`        | boolean                  | no   | true              |                                                                                                                  |
+| `membership_eligible`   | boolean                  | no   | true              |                                                                                                                  |
+| `is_active`             | boolean                  | no   | true              |                                                                                                                  |
+| `sort_order`            | integer                  | no   | 0                 |                                                                                                                  |
+| `created_at`            | timestamp with time zone | no   | now()             |                                                                                                                  |
+| `updated_at`            | timestamp with time zone | no   | now()             |                                                                                                                  |
 
 Table constraints: `maintenance_services_check` CHECK (((indicative_price_to IS NULL) OR (indicative_price_from IS NULL) OR (indicative_price_to >= indicative_price_from)))
 
@@ -872,7 +877,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column                     | Type                     | Null | Default                              | Keys / notes                         |
 | -------------------------- | ------------------------ | ---- | ------------------------------------ | ------------------------------------ |
-| `id`                       | uuid                     | no   | uuid_generate_v4()                   | PK                                   |
+| `id`                       | uuid                     | no   | gen_random_uuid()                    | PK                                   |
 | `user_id`                  | uuid                     | no   |                                      | FK → auth.users(id)                  |
 | `plan_id`                  | uuid                     | no   |                                      | FK → maintenance_plans(id)           |
 | `property_id`              | uuid                     | no   |                                      | FK → customer_properties(id)         |
@@ -909,7 +914,7 @@ _Created in `011_maintenance_core.sql`._
 
 | Column           | Type                     | Null | Default                               | Keys / notes                                                                                          |
 | ---------------- | ------------------------ | ---- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `id`             | uuid                     | no   | uuid_generate_v4()                    | PK                                                                                                    |
+| `id`             | uuid                     | no   | gen_random_uuid()                     | PK                                                                                                    |
 | `request_id`     | uuid                     | no   |                                       | FK → maintenance_requests(id) ON DELETE CASCADE                                                       |
 | `scheduled_date` | date                     | no   |                                       |                                                                                                       |
 | `time_window`    | text                     | no   | 'any'::text                           | check ((time_window = ANY (ARRAY['morning'::text, 'afternoon'::text, 'evening'::text, 'any'::text]))) |
@@ -939,7 +944,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column             | Type                     | Null | Default                     | Keys / notes                        |
 | ------------------ | ------------------------ | ---- | --------------------------- | ----------------------------------- |
-| `id`               | uuid                     | no   | uuid_generate_v4()          | PK                                  |
+| `id`               | uuid                     | no   | gen_random_uuid()           | PK                                  |
 | `booking_id`       | uuid                     | no   |                             | FK → bookings(id) ON DELETE CASCADE |
 | `milestone_number` | smallint                 | no   |                             |                                     |
 | `title`            | text                     | no   |                             |                                     |
@@ -968,22 +973,22 @@ RLS policies:
 
 _Created in `001_initial_schema.sql`._
 
-| Column           | Type                     | Null | Default            | Keys / notes                                                                  |
-| ---------------- | ------------------------ | ---- | ------------------ | ----------------------------------------------------------------------------- |
-| `id`             | uuid                     | no   | uuid_generate_v4() | PK                                                                            |
-| `user_id`        | uuid                     | no   |                    | FK → auth.users(id)                                                           |
-| `booking_id`     | uuid                     | yes  |                    | FK → bookings(id)                                                             |
-| `event`          | notification_event       | no   |                    |                                                                               |
-| `channel`        | notification_channel     | no   |                    |                                                                               |
-| `recipient`      | text                     | no   |                    |                                                                               |
-| `status`         | text                     | no   | 'pending'::text    | check ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text]))) |
-| `provider_id`    | text                     | yes  |                    |                                                                               |
-| `error`          | text                     | yes  |                    |                                                                               |
-| `sent_at`        | timestamp with time zone | yes  |                    |                                                                               |
-| `created_at`     | timestamp with time zone | no   | now()              |                                                                               |
-| `read_at`        | timestamp with time zone | yes  |                    |                                                                               |
-| `reference_type` | text                     | yes  |                    |                                                                               |
-| `reference_id`   | uuid                     | yes  |                    |                                                                               |
+| Column           | Type                     | Null | Default           | Keys / notes                                                                  |
+| ---------------- | ------------------------ | ---- | ----------------- | ----------------------------------------------------------------------------- |
+| `id`             | uuid                     | no   | gen_random_uuid() | PK                                                                            |
+| `user_id`        | uuid                     | no   |                   | FK → auth.users(id)                                                           |
+| `booking_id`     | uuid                     | yes  |                   | FK → bookings(id)                                                             |
+| `event`          | notification_event       | no   |                   |                                                                               |
+| `channel`        | notification_channel     | no   |                   |                                                                               |
+| `recipient`      | text                     | no   |                   |                                                                               |
+| `status`         | text                     | no   | 'pending'::text   | check ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text]))) |
+| `provider_id`    | text                     | yes  |                   |                                                                               |
+| `error`          | text                     | yes  |                   |                                                                               |
+| `sent_at`        | timestamp with time zone | yes  |                   |                                                                               |
+| `created_at`     | timestamp with time zone | no   | now()             |                                                                               |
+| `read_at`        | timestamp with time zone | yes  |                   |                                                                               |
+| `reference_type` | text                     | yes  |                   |                                                                               |
+| `reference_id`   | uuid                     | yes  |                   |                                                                               |
 
 Indexes (besides PK/unique constraints): `idx_notification_logs_booking` (booking_id), `idx_notification_logs_event` (event), `idx_notification_logs_reference` (reference_type, reference_id), `idx_notification_logs_unread` (user_id) WHERE (read_at IS NULL), `idx_notification_logs_user` (user_id)
 
@@ -1002,7 +1007,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column                | Type                     | Null | Default                   | Keys / notes                    |
 | --------------------- | ------------------------ | ---- | ------------------------- | ------------------------------- |
-| `id`                  | uuid                     | no   | uuid_generate_v4()        | PK                              |
+| `id`                  | uuid                     | no   | gen_random_uuid()         | PK                              |
 | `booking_id`          | uuid                     | no   |                           | FK → bookings(id)               |
 | `milestone_id`        | uuid                     | yes  |                           | FK → milestones(id)             |
 | `razorpay_order_id`   | text                     | no   |                           | unique                          |
@@ -1031,16 +1036,16 @@ RLS policies:
 
 _Created in `004_project_updates.sql`._
 
-| Column            | Type                     | Null | Default            | Keys / notes                        |
-| ----------------- | ------------------------ | ---- | ------------------ | ----------------------------------- |
-| `id`              | uuid                     | no   | uuid_generate_v4() | PK                                  |
-| `booking_id`      | uuid                     | no   |                    | FK → bookings(id) ON DELETE CASCADE |
-| `sender`          | message_sender           | no   |                    |                                     |
-| `sender_id`       | uuid                     | no   |                    | FK → auth.users(id)                 |
-| `body`            | text                     | yes  |                    |                                     |
-| `attachment_urls` | text[]                   | no   | '{}'::text[]       |                                     |
-| `is_read`         | boolean                  | no   | false              |                                     |
-| `created_at`      | timestamp with time zone | no   | now()              |                                     |
+| Column            | Type                     | Null | Default           | Keys / notes                        |
+| ----------------- | ------------------------ | ---- | ----------------- | ----------------------------------- |
+| `id`              | uuid                     | no   | gen_random_uuid() | PK                                  |
+| `booking_id`      | uuid                     | no   |                   | FK → bookings(id) ON DELETE CASCADE |
+| `sender`          | message_sender           | no   |                   |                                     |
+| `sender_id`       | uuid                     | no   |                   | FK → auth.users(id)                 |
+| `body`            | text                     | yes  |                   |                                     |
+| `attachment_urls` | text[]                   | no   | '{}'::text[]      |                                     |
+| `is_read`         | boolean                  | no   | false             |                                     |
+| `created_at`      | timestamp with time zone | no   | now()             |                                     |
 
 Indexes (besides PK/unique constraints): `idx_project_messages_booking` (booking_id), `idx_project_messages_created` (created_at), `idx_project_messages_sender` (sender_id)
 
@@ -1057,17 +1062,17 @@ RLS policies:
 
 _Created in `027_project_photos.sql`._
 
-| Column                | Type                     | Null | Default            | Keys / notes                                                                                                         |
-| --------------------- | ------------------------ | ---- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | uuid                     | no   | uuid_generate_v4() | PK                                                                                                                   |
-| `booking_id`          | uuid                     | no   |                    | FK → bookings(id) ON DELETE CASCADE                                                                                  |
-| `update_id`           | uuid                     | yes  |                    | FK → project_updates(id) ON DELETE SET NULL                                                                          |
-| `storage_path`        | text                     | no   |                    | unique                                                                                                               |
-| `kind`                | text                     | no   | 'progress'::text   | check ((kind = ANY (ARRAY['before'::text, 'progress'::text, 'milestone'::text, 'after'::text, 'completion'::text]))) |
-| `caption`             | text                     | yes  |                    |                                                                                                                      |
-| `visible_to_customer` | boolean                  | no   | true               |                                                                                                                      |
-| `uploaded_by`         | uuid                     | yes  |                    | FK → auth.users(id)                                                                                                  |
-| `created_at`          | timestamp with time zone | no   | now()              |                                                                                                                      |
+| Column                | Type                     | Null | Default           | Keys / notes                                                                                                         |
+| --------------------- | ------------------------ | ---- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | uuid                     | no   | gen_random_uuid() | PK                                                                                                                   |
+| `booking_id`          | uuid                     | no   |                   | FK → bookings(id) ON DELETE CASCADE                                                                                  |
+| `update_id`           | uuid                     | yes  |                   | FK → project_updates(id) ON DELETE SET NULL                                                                          |
+| `storage_path`        | text                     | no   |                   | unique                                                                                                               |
+| `kind`                | text                     | no   | 'progress'::text  | check ((kind = ANY (ARRAY['before'::text, 'progress'::text, 'milestone'::text, 'after'::text, 'completion'::text]))) |
+| `caption`             | text                     | yes  |                   |                                                                                                                      |
+| `visible_to_customer` | boolean                  | no   | true              |                                                                                                                      |
+| `uploaded_by`         | uuid                     | yes  |                   | FK → auth.users(id)                                                                                                  |
+| `created_at`          | timestamp with time zone | no   | now()             |                                                                                                                      |
 
 Indexes (besides PK/unique constraints): `idx_project_photos_booking` (booking_id), `idx_project_photos_update` (update_id), `idx_project_photos_uploader` (uploaded_by)
 
@@ -1084,7 +1089,7 @@ _Created in `004_project_updates.sql`._
 
 | Column        | Type                     | Null | Default                     | Keys / notes                        |
 | ------------- | ------------------------ | ---- | --------------------------- | ----------------------------------- |
-| `id`          | uuid                     | no   | uuid_generate_v4()          | PK                                  |
+| `id`          | uuid                     | no   | gen_random_uuid()           | PK                                  |
 | `booking_id`  | uuid                     | no   |                             | FK → bookings(id) ON DELETE CASCADE |
 | `category`    | update_category          | no   | 'progress'::update_category |                                     |
 | `title`       | text                     | yes  |                             |                                     |
@@ -1112,7 +1117,7 @@ _Created in `002_renovation_requests.sql`._
 
 | Column                 | Type                     | Null | Default                   | Keys / notes                                                                                                               |
 | ---------------------- | ------------------------ | ---- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `id`                   | uuid                     | no   | uuid_generate_v4()        | PK                                                                                                                         |
+| `id`                   | uuid                     | no   | gen_random_uuid()         | PK                                                                                                                         |
 | `quotation_number`     | text                     | no   |                           | unique                                                                                                                     |
 | `request_id`           | uuid                     | no   |                           | FK → renovation_requests(id)                                                                                               |
 | `site_visit_id`        | uuid                     | yes  |                           | FK → site_visits(id)                                                                                                       |
@@ -1160,7 +1165,7 @@ _Created in `002_renovation_requests.sql`._
 
 | Column                   | Type                     | Null | Default                  | Keys / notes                                                                                                                      |
 | ------------------------ | ------------------------ | ---- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                     | uuid                     | no   | uuid_generate_v4()       | PK                                                                                                                                |
+| `id`                     | uuid                     | no   | gen_random_uuid()        | PK                                                                                                                                |
 | `request_number`         | text                     | no   |                          | unique                                                                                                                            |
 | `city`                   | ncr_city                 | no   |                          |                                                                                                                                   |
 | `locality`               | text                     | no   |                          |                                                                                                                                   |
@@ -1212,18 +1217,18 @@ RLS policies:
 
 _Created in `001_initial_schema.sql`._
 
-| Column                   | Type                     | Null | Default            | Keys / notes                                                               |
-| ------------------------ | ------------------------ | ---- | ------------------ | -------------------------------------------------------------------------- |
-| `id`                     | uuid                     | no   | uuid_generate_v4() | PK                                                                         |
-| `booking_id`             | uuid                     | yes  |                    | FK → bookings(id)                                                          |
-| `homeowner_id`           | uuid                     | no   |                    | FK → auth.users(id)                                                        |
-| `contractor_id`          | uuid                     | yes  |                    | FK → auth.users(id)                                                        |
-| `rating`                 | smallint                 | no   |                    | check (((rating >= 1) AND (rating <= 5)))                                  |
-| `comment`                | text                     | yes  |                    |                                                                            |
-| `created_at`             | timestamp with time zone | no   | now()              |                                                                            |
-| `maintenance_request_id` | uuid                     | yes  |                    | FK → maintenance_requests(id) ON DELETE CASCADE                            |
-| `subject_type`           | text                     | no   | 'project'::text    | check ((subject_type = ANY (ARRAY['project'::text, 'maintenance'::text]))) |
-| `published`              | boolean                  | no   | false              |                                                                            |
+| Column                   | Type                     | Null | Default           | Keys / notes                                                               |
+| ------------------------ | ------------------------ | ---- | ----------------- | -------------------------------------------------------------------------- |
+| `id`                     | uuid                     | no   | gen_random_uuid() | PK                                                                         |
+| `booking_id`             | uuid                     | yes  |                   | FK → bookings(id)                                                          |
+| `homeowner_id`           | uuid                     | no   |                   | FK → auth.users(id)                                                        |
+| `contractor_id`          | uuid                     | yes  |                   | FK → auth.users(id)                                                        |
+| `rating`                 | smallint                 | no   |                   | check (((rating >= 1) AND (rating <= 5)))                                  |
+| `comment`                | text                     | yes  |                   |                                                                            |
+| `created_at`             | timestamp with time zone | no   | now()             |                                                                            |
+| `maintenance_request_id` | uuid                     | yes  |                   | FK → maintenance_requests(id) ON DELETE CASCADE                            |
+| `subject_type`           | text                     | no   | 'project'::text   | check ((subject_type = ANY (ARRAY['project'::text, 'maintenance'::text]))) |
+| `published`              | boolean                  | no   | false             |                                                                            |
 
 Table constraints: `reviews_subject_check` CHECK ((((subject_type = 'project'::text) AND (booking_id IS NOT NULL) AND (maintenance_request_id IS NULL)) OR ((subject_type = 'maintenance'::text) AND (maintenance_request_id IS NOT NULL) AND (book
 
@@ -1244,7 +1249,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column               | Type                     | Null | Default             | Keys / notes |
 | -------------------- | ------------------------ | ---- | ------------------- | ------------ |
-| `id`                 | uuid                     | no   | uuid_generate_v4()  | PK           |
+| `id`                 | uuid                     | no   | gen_random_uuid()   | PK           |
 | `category`           | service_category         | no   |                     |              |
 | `name`               | text                     | no   |                     |              |
 | `description`        | text                     | no   |                     |              |
@@ -1276,7 +1281,7 @@ _Created in `002_renovation_requests.sql`._
 
 | Column                | Type                     | Null | Default                        | Keys / notes                                                                                                                  |
 | --------------------- | ------------------------ | ---- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | uuid                     | no   | uuid_generate_v4()             | PK                                                                                                                            |
+| `id`                  | uuid                     | no   | gen_random_uuid()              | PK                                                                                                                            |
 | `request_id`          | uuid                     | no   |                                | FK → renovation_requests(id)                                                                                                  |
 | `scheduled_date`      | date                     | yes  |                                |                                                                                                                               |
 | `scheduled_time`      | time without time zone   | yes  |                                |                                                                                                                               |
@@ -1311,18 +1316,18 @@ RLS policies:
 
 _Created in `011_maintenance_core.sql`._
 
-| Column            | Type                     | Null | Default            | Keys / notes                                                                                                                    |
-| ----------------- | ------------------------ | ---- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `id`              | uuid                     | no   | uuid_generate_v4() | PK                                                                                                                              |
-| `subscription_id` | uuid                     | no   |                    | FK → maintenance_subscriptions(id) ON DELETE CASCADE                                                                            |
-| `request_id`      | uuid                     | yes  |                    | FK → maintenance_requests(id) ON DELETE CASCADE                                                                                 |
-| `usage_type`      | text                     | no   |                    | check ((usage_type = ANY (ARRAY['visit'::text, 'inspection'::text, 'discount'::text, 'credit'::text, 'visit_coverage'::text]))) |
-| `category`        | maintenance_category     | yes  |                    |                                                                                                                                 |
-| `quantity`        | integer                  | no   | 1                  | check ((quantity >= 0))                                                                                                         |
-| `amount`          | numeric(12,2)            | no   | 0                  | check ((amount >= (0)::numeric))                                                                                                |
-| `note`            | text                     | yes  |                    |                                                                                                                                 |
-| `created_by`      | uuid                     | yes  |                    | FK → auth.users(id)                                                                                                             |
-| `created_at`      | timestamp with time zone | no   | now()              |                                                                                                                                 |
+| Column            | Type                     | Null | Default           | Keys / notes                                                                                                                    |
+| ----------------- | ------------------------ | ---- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | uuid                     | no   | gen_random_uuid() | PK                                                                                                                              |
+| `subscription_id` | uuid                     | no   |                   | FK → maintenance_subscriptions(id) ON DELETE CASCADE                                                                            |
+| `request_id`      | uuid                     | yes  |                   | FK → maintenance_requests(id) ON DELETE CASCADE                                                                                 |
+| `usage_type`      | text                     | no   |                   | check ((usage_type = ANY (ARRAY['visit'::text, 'inspection'::text, 'discount'::text, 'credit'::text, 'visit_coverage'::text]))) |
+| `category`        | maintenance_category     | yes  |                   |                                                                                                                                 |
+| `quantity`        | integer                  | no   | 1                 | check ((quantity >= 0))                                                                                                         |
+| `amount`          | numeric(12,2)            | no   | 0                 | check ((amount >= (0)::numeric))                                                                                                |
+| `note`            | text                     | yes  |                   |                                                                                                                                 |
+| `created_by`      | uuid                     | yes  |                   | FK → auth.users(id)                                                                                                             |
+| `created_at`      | timestamp with time zone | no   | now()             |                                                                                                                                 |
 
 Indexes (besides PK/unique constraints): `idx_susage_created_by` (created_by), `idx_susage_request` (request_id), `idx_susage_subscription` (subscription_id, usage_type)
 
@@ -1339,13 +1344,13 @@ RLS policies:
 
 _Created in `022_support_tickets.sql`._
 
-| Column        | Type                     | Null | Default            | Keys / notes                                                             |
-| ------------- | ------------------------ | ---- | ------------------ | ------------------------------------------------------------------------ |
-| `id`          | uuid                     | no   | uuid_generate_v4() | PK                                                                       |
-| `ticket_id`   | uuid                     | no   |                    | FK → support_tickets(id) ON DELETE CASCADE                               |
-| `sender_role` | text                     | no   |                    | check ((sender_role = ANY (ARRAY['customer'::text, 'homeserve'::text]))) |
-| `body`        | text                     | no   |                    |                                                                          |
-| `created_at`  | timestamp with time zone | no   | now()              |                                                                          |
+| Column        | Type                     | Null | Default           | Keys / notes                                                             |
+| ------------- | ------------------------ | ---- | ----------------- | ------------------------------------------------------------------------ |
+| `id`          | uuid                     | no   | gen_random_uuid() | PK                                                                       |
+| `ticket_id`   | uuid                     | no   |                   | FK → support_tickets(id) ON DELETE CASCADE                               |
+| `sender_role` | text                     | no   |                   | check ((sender_role = ANY (ARRAY['customer'::text, 'homeserve'::text]))) |
+| `body`        | text                     | no   |                   |                                                                          |
+| `created_at`  | timestamp with time zone | no   | now()             |                                                                          |
 
 Indexes (besides PK/unique constraints): `idx_support_ticket_msgs_tkt` (ticket_id)
 
@@ -1364,7 +1369,7 @@ _Created in `022_support_tickets.sql`._
 
 | Column          | Type                     | Null | Default                            | Keys / notes                                                            |
 | --------------- | ------------------------ | ---- | ---------------------------------- | ----------------------------------------------------------------------- |
-| `id`            | uuid                     | no   | uuid_generate_v4()                 | PK                                                                      |
+| `id`            | uuid                     | no   | gen_random_uuid()                  | PK                                                                      |
 | `ticket_number` | text                     | no   |                                    | unique                                                                  |
 | `user_id`       | uuid                     | yes  |                                    | FK → auth.users(id)                                                     |
 | `name`          | text                     | no   |                                    |                                                                         |
@@ -1394,12 +1399,12 @@ RLS policies:
 
 _Created in `020_theme_saves.sql`._
 
-| Column       | Type                     | Null | Default            | Keys / notes |
-| ------------ | ------------------------ | ---- | ------------------ | ------------ |
-| `id`         | uuid                     | no   | uuid_generate_v4() | PK           |
-| `theme_slug` | text                     | no   |                    |              |
-| `device_id`  | uuid                     | no   |                    |              |
-| `created_at` | timestamp with time zone | no   | now()              |              |
+| Column       | Type                     | Null | Default           | Keys / notes |
+| ------------ | ------------------------ | ---- | ----------------- | ------------ |
+| `id`         | uuid                     | no   | gen_random_uuid() | PK           |
+| `theme_slug` | text                     | no   |                   |              |
+| `device_id`  | uuid                     | no   |                   |              |
+| `created_at` | timestamp with time zone | no   | now()             |              |
 
 Table constraints: `theme_saves_theme_slug_device_id_key` UNIQUE (theme_slug, device_id)
 
@@ -1415,7 +1420,7 @@ _Created in `001_initial_schema.sql`._
 
 | Column         | Type                     | Null | Default                | Keys / notes                                  |
 | -------------- | ------------------------ | ---- | ---------------------- | --------------------------------------------- |
-| `id`           | uuid                     | no   | uuid_generate_v4()     | PK                                            |
+| `id`           | uuid                     | no   | gen_random_uuid()      | PK                                            |
 | `user_id`      | uuid                     | no   |                        | unique; FK → auth.users(id) ON DELETE CASCADE |
 | `role`         | user_role                | no   | 'homeowner'::user_role |                                               |
 | `full_name`    | text                     | no   |                        |                                               |
@@ -1445,7 +1450,7 @@ _Created in `002_renovation_requests.sql`._
 
 | Column                 | Type                     | Null | Default                        | Keys / notes        |
 | ---------------------- | ------------------------ | ---- | ------------------------------ | ------------------- |
-| `id`                   | uuid                     | no   | uuid_generate_v4()             | PK                  |
+| `id`                   | uuid                     | no   | gen_random_uuid()              | PK                  |
 | `booking_id`           | uuid                     | yes  |                                | FK → bookings(id)   |
 | `quotation_id`         | uuid                     | yes  |                                | FK → quotations(id) |
 | `user_id`              | uuid                     | no   |                                | FK → auth.users(id) |
@@ -1488,14 +1493,15 @@ RLS policies:
 
 ## Change log
 
-| Date       | Migration file                                                   | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Why                                                                                  |
-| ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 2026-11-23 | none                                                             | First version (draft at repo root): frontend audit, schema of 001–032, proposals                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Owner asked for a database plan                                                      |
-| 2026-11-23 | none                                                             | Moved to `docs/DATABASE.md` as the single source of truth; schema detail moved here from `docs/AUDIT.md` §4/§9; added live-vs-migrations audit of production `bswcryjjogsroxdtaqwa` (empty: DIFF-1–DIFF-6); planned changes revised to the owner's decisions (Q4: projects stay static, so no portfolio table or public bucket); push plan added. No database changed                                                                                                                                                                                  | Owner brief, Phase 2                                                                 |
-| 2026-11-23 | none                                                             | Local stack: `supabase` CLI 2.122.1 as pinned dev dependency, `supabase/config.toml` (Postgres 17, project id `homeserve`, TOTP enrol/verify on, redirect `/auth/callback`). First local start applied 001–025 and failed at 026 (DIFF-6 confirmed)                                                                                                                                                                                                                                                                                                    | Phase 3 step 1                                                                       |
-| 2026-11-23 | `026_admin_mfa.sql` (edited, never applied to production)        | `DROP POLICY IF EXISTS "admin_audit_log: admin select"` before its `CREATE POLICY` (T2.6). Added `supabase/seed.sql` (4 test accounts, lead → visit → accepted quote → project with 30/40/30 milestones and a payment, published + unpublished review, membership, ticket) and pgTAP test `000_rls_baseline`. Verified locally: 001–032 + seed replay on Postgres 17; 32/32 tables with RLS; 115 table + 8 storage policies, 484 columns, all identical to §13; anon writes rejected on every table                                                    | Fresh replay failed at 026 (DIFF-6); local test data and a no-public-write guarantee |
-| 2026-11-23 | `033_lead_estimate_quality.sql`, `034_google_profile_fields.sql` | 033: `renovation_requests.estimate_quality` TEXT NULL, CHECK in Essential/Standard/Premium/Luxury. 034: `handle_new_user()` name fallback full_name → name → email → `User`, avatar from `avatar_url` or `picture`; role still forced to homeowner. pgTAP tests 033 (5) and 034 (7). §13.3 is now generated from the local database (`pg_catalog`, `pg_policies`) instead of AUDIT text: 485 columns, 104 indexes, 115 + 8 policies                                                                                                                    | Store the estimator tier as data; Google sign-ups get name and photo                 |
-| 2026-11-23 | `035_contractor_profile_visibility.sql`                          | Policy `user_profiles: select` re-created: a contractor's row is visible only to the contractor, admins (aal2) and homeowners with a booking assigned to that contractor (new helper `private.has_booking_with_contractor`). pgTAP test 035: contractor, admin aal2 (sees), admin aal1 (doesn't), assigned homeowner (sees), signed-in homeowner with no booking (doesn't), user without profile (doesn't), anon (nothing), and visibility after a booking is assigned. Negative control: the old 005 policy leaks the phone to the unbooked homeowner | Owner decision Q-DB6: contractor contact details were readable by any signed-in user |
-| 2026-11-23 | `036_reviews_unpublished_by_default.sql`                         | `reviews.published` default `true` → `false`; policy unchanged (public sees published only). pgTAP test 036: default, new review hidden from anon and other homeowners, owner and admin (aal2) see it, admin publish makes it public                                                                                                                                                                                                                                                                                                                   | Owner decision Q14: admin approval before publishing                                 |
-| 2026-11-23 | none (types)                                                     | Generated `src/types/database.ts` with `npx supabase gen types typescript --local` after 001–036; not yet imported anywhere                                                                                                                                                                                                                                                                                                                                                                                                                            | Typed queries for new and reconnected code (owner decision)                          |
-| 2026-11-23 | none                                                             | Dropped the planned `lead_attachments` table (owner: not now); removed it from §4, §5, §6.2, §7, §9; open questions Q-DB1–Q-DB6 and Q14 answered                                                                                                                                                                                                                                                                                                                                                                                                       | Owner decisions after Phase 2                                                        |
+| Date       | Migration file                                                                              | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Why                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| 2026-11-23 | none                                                                                        | First version (draft at repo root): frontend audit, schema of 001–032, proposals                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Owner asked for a database plan                                                        |
+| 2026-11-23 | none                                                                                        | Moved to `docs/DATABASE.md` as the single source of truth; schema detail moved here from `docs/AUDIT.md` §4/§9; added live-vs-migrations audit of production `bswcryjjogsroxdtaqwa` (empty: DIFF-1–DIFF-6); planned changes revised to the owner's decisions (Q4: projects stay static, so no portfolio table or public bucket); push plan added. No database changed                                                                                                                                                                                  | Owner brief, Phase 2                                                                   |
+| 2026-11-23 | none                                                                                        | Local stack: `supabase` CLI 2.122.1 as pinned dev dependency, `supabase/config.toml` (Postgres 17, project id `homeserve`, TOTP enrol/verify on, redirect `/auth/callback`). First local start applied 001–025 and failed at 026 (DIFF-6 confirmed)                                                                                                                                                                                                                                                                                                    | Phase 3 step 1                                                                         |
+| 2026-11-23 | `026_admin_mfa.sql` (edited, never applied to production)                                   | `DROP POLICY IF EXISTS "admin_audit_log: admin select"` before its `CREATE POLICY` (T2.6). Added `supabase/seed.sql` (4 test accounts, lead → visit → accepted quote → project with 30/40/30 milestones and a payment, published + unpublished review, membership, ticket) and pgTAP test `000_rls_baseline`. Verified locally: 001–032 + seed replay on Postgres 17; 32/32 tables with RLS; 115 table + 8 storage policies, 484 columns, all identical to §13; anon writes rejected on every table                                                    | Fresh replay failed at 026 (DIFF-6); local test data and a no-public-write guarantee   |
+| 2026-11-23 | `033_lead_estimate_quality.sql`, `034_google_profile_fields.sql`                            | 033: `renovation_requests.estimate_quality` TEXT NULL, CHECK in Essential/Standard/Premium/Luxury. 034: `handle_new_user()` name fallback full_name → name → email → `User`, avatar from `avatar_url` or `picture`; role still forced to homeowner. pgTAP tests 033 (5) and 034 (7). §13.3 is now generated from the local database (`pg_catalog`, `pg_policies`) instead of AUDIT text: 485 columns, 104 indexes, 115 + 8 policies                                                                                                                    | Store the estimator tier as data; Google sign-ups get name and photo                   |
+| 2026-11-23 | `035_contractor_profile_visibility.sql`                                                     | Policy `user_profiles: select` re-created: a contractor's row is visible only to the contractor, admins (aal2) and homeowners with a booking assigned to that contractor (new helper `private.has_booking_with_contractor`). pgTAP test 035: contractor, admin aal2 (sees), admin aal1 (doesn't), assigned homeowner (sees), signed-in homeowner with no booking (doesn't), user without profile (doesn't), anon (nothing), and visibility after a booking is assigned. Negative control: the old 005 policy leaks the phone to the unbooked homeowner | Owner decision Q-DB6: contractor contact details were readable by any signed-in user   |
+| 2026-11-23 | `036_reviews_unpublished_by_default.sql`                                                    | `reviews.published` default `true` → `false`; policy unchanged (public sees published only). pgTAP test 036: default, new review hidden from anon and other homeowners, owner and admin (aal2) see it, admin publish makes it public                                                                                                                                                                                                                                                                                                                   | Owner decision Q14: admin approval before publishing                                   |
+| 2026-11-23 | none (types)                                                                                | Generated `src/types/database.ts` with `npx supabase gen types typescript --local` after 001–036; not yet imported anywhere                                                                                                                                                                                                                                                                                                                                                                                                                            | Typed queries for new and reconnected code (owner decision)                            |
+| 2026-11-23 | none                                                                                        | Dropped the planned `lead_attachments` table (owner: not now); removed it from §4, §5, §6.2, §7, §9; open questions Q-DB1–Q-DB6 and Q14 answered                                                                                                                                                                                                                                                                                                                                                                                                       | Owner decisions after Phase 2                                                          |
+| 2026-11-23 | 001, 002, 004, 011, 016, 020, 022, 026, 027, 028, 030 (edited, never applied to production) | 33 `uuid_generate_v4()` defaults → `gen_random_uuid()`; 001 creates `pg_trgm` `WITH SCHEMA extensions` and no longer creates `uuid-ossp`. New `scripts/db-replay-search-path.sh`. Verified: replay of 001–036 with `search_path=public` passes (and fails at 001 on the old files, same error as live); `db reset` passes; both give an identical `public`/`private` schema dump and identical storage policies; 35/35 pgTAP on both. §13.3 regenerated (defaults)                                                                                     | First live push failed at 001 (DIFF-7); owner-instructed fix, live has nothing applied |
