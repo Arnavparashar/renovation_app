@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
 import { fontFamily } from 'tailwindcss/defaultTheme'
+import typography from '@tailwindcss/typography'
 
 const config: Config = {
   darkMode: 'class',
@@ -142,6 +143,12 @@ const config: Config = {
       },
 
       // ── Spacing — strict 8pt grid ──────────────────────────────────
+      screens: {
+        // Width at which the full marketing nav (7 links + Sign in + CTA in the mono face) fits on
+        // one line, with room for a desktop scrollbar. Below it the nav collapses to the hamburger.
+        nav: '1152px',
+      },
+
       spacing: {
         '4.5': '1.125rem',
         '13': '3.25rem',
@@ -340,7 +347,7 @@ const config: Config = {
     },
   },
   plugins: [
-    require('@tailwindcss/typography'),
+    typography,
     // coarse: — touch screens (phones, tablets), regardless of width. Used for 44px tap targets.
     ({ addVariant }: { addVariant: (n: string, d: string) => void }) =>
       addVariant('coarse', '@media (pointer: coarse)'),

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createBrowserClient } from '@supabase/ssr'
 import { Button } from '@/components/ui/button'
 import { AuthAlert } from '@/components/auth/AuthShell'
+import { GOOGLE_STATUS_MESSAGE, googleProviderStatus } from '@/lib/auth/google'
 
 function GoogleMark() {
   return (
@@ -29,10 +30,11 @@ function GoogleMark() {
 }
 
 /**
- * Google is not switched on in Supabase yet (Authentication → Providers → Google needs a Google Cloud
- * OAuth client id/secret, which only the account owner can create), so this will currently fail with a
- * clear message rather than a broken redirect. The button and callback wiring are ready for the moment
- * it's turned on — no further code changes needed then.
+ * Needs Google switched on in Supabase (Authentication → Sign In / Providers → Google, with a Google
+ * Cloud OAuth client id/secret that only the account owner can create) and this site's
+ * `/auth/callback` in Supabase's Redirect URLs. Before redirecting, the button checks that Google is
+ * enabled (see `googleProviderStatus`), so a disabled provider shows a clear message here instead of
+ * Supabase's raw JSON error page.
  */
 export function GoogleSignInButton({ next, disabled }: { next?: string | null; disabled?: boolean }) {
   const [loading, setLoading] = useState(false)
@@ -41,10 +43,15 @@ export function GoogleSignInButton({ next, disabled }: { next?: string | null; d
   async function handleClick() {
     setLoading(true)
     setError(null)
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    )
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    const status = await googleProviderStatus(url, anonKey)
+    if (status === 'disabled' || status === 'unreachable') {
+      setError(GOOGLE_STATUS_MESSAGE[status])
+      setLoading(false)
+      return
+    }
+    const supabase = createBrowserClient(url, anonKey)
     const redirectTo = new URL('/auth/callback', window.location.origin)
     if (next) redirectTo.searchParams.set('next', next)
     const { error: authError } = await supabase.auth.signInWithOAuth({
