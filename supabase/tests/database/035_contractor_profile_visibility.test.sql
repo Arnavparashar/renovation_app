@@ -51,7 +51,9 @@ SELECT is(pg_temp.contractor_row_as('f0000000-0000-4000-8000-0000000000ff', 'aal
 -- Visitor (anon).
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);  -- a visitor has no user claims
 SET LOCAL ROLE anon;
-SELECT is((SELECT count(*)::int FROM public.user_profiles), 0, 'anon sees no profiles at all');
+-- Since 037 a visitor has no SELECT grant on user_profiles at all: the query is denied (stricter
+-- than "no rows").
+SELECT throws_ok('SELECT count(*) FROM public.user_profiles', '42501', NULL, 'anon cannot read profiles at all');
 RESET ROLE;
 
 -- Homeowner2 still sees exactly their own row, and nobody else's.
