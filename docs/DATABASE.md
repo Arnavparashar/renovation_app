@@ -1,0 +1,1500 @@
+# DATABASE.md: HomeServe database (Supabase)
+
+**Single source of truth for the database.** Production project: `bswcryjjogsroxdtaqwa` ("Homeserve"). **Status (2026-11-23): plan, awaiting owner approval. Nothing has been applied to production.**
+
+**Rule:** `supabase/migrations/` is the truth. If this document and the migrations disagree, the migrations win: fix this document and tell the owner ([AGENTS.md rule 9](../AGENTS.md#rules-for-agents)). Sections marked **PLANNED** describe migrations that don't exist yet.
+
+Contents: [1 Overview](#1-overview) · [2 Live state vs migrations](#2-live-state-vs-migrations) · [3 Frontend data audit](#3-frontend-data-audit) · [4 Tables](#4-tables) · [5 Relationships](#5-relationships) · [6 Roles and access](#6-roles-and-access) · [7 Storage](#7-storage) · [8 Auth](#8-auth) · [9 Planned changes](#9-planned-changes) · [10 Local workflow](#10-local-workflow) · [11 Push plan](#11-push-plan) · [12 Open questions](#12-open-questions) · [13 Reference (column level)](#13-reference-column-level) · [Change log](#change-log)
+
+---
+
+## 1. Overview
+
+The database runs the business side of HomeServe: leads, site visits and measurements, quotations, renovation projects with milestone payments (Razorpay), project updates, messages and photos, warranty, reviews, maintenance memberships and requests, support tickets, contractor applications and DPDP data-erasure requests.
+
+| Supabase feature | How it is used                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Postgres         | 32 tables in `public`, 31 enum types, helper functions in schema `private`, `SECURITY DEFINER` functions for money, erasure and retention ([§13.2](#132-functions-and-triggers))                 |
+| RLS              | Enabled on **every** table. Reads: owner, assigned technician or admin; public reads only for active catalogue rows and published reviews. Writes: mostly admin-only ([§6](#6-roles-and-access)) |
+| Auth             | Email + password, Google OAuth, TOTP MFA (required for admins, `aal2`). A trigger creates a `user_profiles` row for every new user ([§8](#8-auth))                                               |
+| Storage          | 4 buckets: `avatars` (public), `project-media`, `lead-attachments`, `maintenance-media` (private) ([§7](#7-storage))                                                                             |
+| Not used         | Edge Functions, Realtime, `pg_cron`. Scheduled work is a Vercel cron (`/api/cron/memberships` → `roll_memberships`). `enforce_retention_schedule()` exists but stays unscheduled (PRD Q9)        |
+
+**The service role bypasses RLS.** Most route handlers write with the service-role client (`src/lib/supabase/admin.ts`, `import 'server-only'`). On those paths authorization is enforced in app code (`requireAuthApi` / `requireAdminApi` + ownership checks); RLS protects direct calls made with the public anon key. [§6.3](#63-where-the-service-role-bypasses-rls) lists the main bypass paths.
+
+---
+
+## 2. Live state vs migrations
+
+Audited 2026-11-23, read-only (SELECT queries in the SQL Editor, Authentication → Providers page). Nothing was changed.
+
+### 2.1 Live project `bswcryjjogsroxdtaqwa`
+
+| Area                                    | Live                                                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Postgres                                | 17.12                                                                                                                             |
+| `public` schema                         | **empty**: no tables, views, functions, enum types or policies                                                                    |
+| `private` schema                        | does not exist                                                                                                                    |
+| `supabase_migrations.schema_migrations` | does not exist: no migration has ever been recorded                                                                               |
+| Storage                                 | 0 buckets, 0 storage policies                                                                                                     |
+| Auth users                              | 0; no trigger on `auth.users`                                                                                                     |
+| Extensions                              | `plpgsql`, `pg_stat_statements`, `uuid-ossp`, `pgcrypto`, `supabase_vault`                                                        |
+| Auth providers                          | Email **on**; Google **off**; all others off. Sign-ups allowed, email confirmation on, anonymous sign-ins off, manual linking off |
+
+### 2.2 Differences
+
+| Difference                                              | Detail                                                                                                                                                          | Action                                                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **DIFF-1** Everything in the migrations is missing live | 001–032: 32 tables, 31 enums, all functions/triggers, all RLS policies, 4 buckets + storage policies, the `private` schema, the profile trigger on `auth.users` | Push 001–032 + the planned migrations ([§11](#11-push-plan))                                  |
+| **DIFF-2** Nothing live that isn't in a migration       | none                                                                                                                                                            | none; no `migration repair` needed                                                            |
+| **DIFF-3** Extension `pg_trgm`                          | created by 001, not installed live                                                                                                                              | 001 installs it (`CREATE EXTENSION IF NOT EXISTS`)                                            |
+| **DIFF-4** Google sign-in                               | the app shows a Google button; the provider is off live                                                                                                         | owner enables it in the dashboard (client id/secret, redirect URL) if wanted                  |
+| **DIFF-5** Postgres version                             | migrations were only checked on Postgres 16 containers                                                                                                          | local stack runs Postgres 17 (`config.toml`), and every migration replays there before a push |
+| **DIFF-6** Migration 026 cannot replay                  | 026 re-creates policy `admin_audit_log: admin select` (already made by 016), so a fresh database fails at 026                                                   | fix in 026 before any push (T2.6, [§9](#9-planned-changes))                                   |
+
+**PRD Q6 answered for production:** the live project is at migration 000; neither 026 nor any other migration has run there.
+
+### 2.3 Repo state
+
+- `.env.local` holds a **placeholder** Supabase URL (`your-project-ref.supabase.co`), so no local run has talked to a real database. The owner puts the production URL and keys there after the push (`.env.local` is gitignored).
+- `supabase/seeds/001_services.sql` duplicates migration 006 and has no conflict handling. It stays unused; local test data goes in the new `supabase/seed.sql`.
+- No `supabase/config.toml`, no generated `Database` types: the clients in `src/lib/supabase/` are untyped and `src/types/index.ts` is hand-written.
+
+---
+
+## 3. Frontend data audit
+
+"Static" = data in a TypeScript file, shipped with the build. Decisions that keep data in code: Q2 (services), Q4 (projects start as a static file, decided 2026-11-23).
+
+### 3.1 Public pages
+
+| Feature                          | Routes / components                                                                       | Data source                                                                                                                                                                                 | Needs from the DB                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Services                         | `/services`, `/services/[slug]`, home `ServicesIndex`, `/locations/[city]`                | **Static** `src/lib/services/data.ts` (Q2). DB `services` (72 rows from 006) is used only by `/admin/services` and `POST /api/bookings`                                                     | nothing new                                                                       |
+| Designs                          | `/themes`, `/themes/[slug]`, `HomepageThemesCarousel`, `SavedThemesDrawer`                | **Static** `src/lib/themes/data.ts` (44 themes). Save counts from `theme_saves` (anonymous device id); the moodboard list is `localStorage`                                                 | `theme_saves` (exists in 020)                                                     |
+| Projects                         | `/projects`, home `BeforeAfter`                                                           | **Hardcoded** constants with stock photos. Q4: becomes one static data file (T4.3), not a table                                                                                             | nothing                                                                           |
+| Blog & Guides                    | `/blog`, `/blog/[slug]`                                                                   | **Static** `src/lib/blog/data.ts` (8 posts)                                                                                                                                                 | nothing                                                                           |
+| Cost calculator                  | `/estimate`, home `EstimateWidget`                                                        | Rates **static** in `src/lib/estimate.ts`. "Save my estimate" → `renovation_requests` via `POST /api/renovation-requests`                                                                   | `renovation_requests`; the finish tier is only written into `notes` (PLANNED 033) |
+| How It Works, FAQs, About, legal | `/how-it-works`, `/faqs`, `/about`, `/privacy`, `/terms`, `/refund-policy`, home sections | **Static**                                                                                                                                                                                  | nothing                                                                           |
+| Contact                          | `/contact`                                                                                | **Static** tel/mailto (Q1 open)                                                                                                                                                             | nothing                                                                           |
+| Booking / free measurement       | `/get-started` (3 steps)                                                                  | `renovation_requests` (service role, Zod-validated, linked to the user if signed in). Measurements are recorded later by an admin (`renovation_requests.measurements`, `/admin/leads/[id]`) | `renovation_requests`; **the upload box is a placeholder** (PLANNED 035, Q-DB1)   |
+| Testimonials                     | home `Testimonials`                                                                       | `reviews` where `published`, via `GET /api/reviews`                                                                                                                                         | `reviews`                                                                         |
+| Maintenance                      | `/maintenance`, `/maintenance/[slug]`, `/maintenance/plans`                               | `maintenance_services`, `maintenance_plans` (active rows; plans inactive until priced, Q8)                                                                                                  | those tables                                                                      |
+| Careers                          | `/careers`                                                                                | `contractor_applications`                                                                                                                                                                   | that table                                                                        |
+| Privacy rights                   | `/privacy/rights`                                                                         | `erasure_requests`                                                                                                                                                                          | that table                                                                        |
+
+### 3.2 Auth, account and portals
+
+| Area              | Routes                                                                                                  | Data source                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Sign up / sign in | `/signup`, `/login`, `/auth/callback`, `/forgot-password`, `/auth/reset-password`, `/auth/verify-email` | Supabase Auth; `handle_new_user` creates the profile; the callback reads `user_profiles.role` to choose the portal |
+| Admin MFA         | `/admin/mfa/setup`, `/admin/mfa/verify`                                                                 | Auth TOTP; middleware and `private.is_admin()` require `aal2`                                                      |
+| Profiles          | `/homeowner/profile`, `/admin/profile`, `/contractor/profile`                                           | `user_profiles`, `contractor_profiles`. The avatar is displayed but **there is no upload UI** (Q-DB5)              |
+| Homeowner portal  | 20 pages under `/homeowner`                                                                             | fully wired to the tables in [§4](#4-tables); no mock data found                                                   |
+| Admin portal      | 30+ pages under `/admin`                                                                                | fully wired                                                                                                        |
+| Contractor portal | `/contractor` dashboard, jobs, visits, notifications, profile                                           | fully wired                                                                                                        |
+
+**Summary:** every database-backed page is already written against the tables in the migrations. What's missing today is the database itself (DIFF-1). The only new database work the frontend needs is the lead upload box, the estimator's finish tier, and (optionally) Google profile data.
+
+---
+
+## 4. Tables
+
+Full columns, keys, indexes and policies per table: [§13.3](#133-tables).
+
+| Domain      | Table                        | Purpose                                                                                    | Used by (main pages / routes)                                                                          |
+| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Identity    | `user_profiles`              | One row per auth user: role, name, phone, email, city                                      | every portal layout, middleware, `/auth/callback`, profile pages                                       |
+|             | `contractor_profiles`        | Contractor details: specialisations, experience, verification, rating                      | `/contractor/profile`, `/admin/team`, contractor-application approval                                  |
+| Leads       | `renovation_requests`        | Leads from `/get-started` and the estimator; status pipeline; measurements; estimate range | `/get-started`, `/estimate`, `/admin/leads`, `/homeowner/requests`                                     |
+|             | `site_visits`                | Measurement / survey visits for a lead                                                     | `/admin/site-visits`, `/admin/leads/[id]`                                                              |
+|             | `quotations`                 | Itemised quotes (lines, GST, payment schedule)                                             | `/admin/quotations`, `/homeowner/quotations/[id]`                                                      |
+| Projects    | `bookings`                   | Renovation projects (from an accepted quote) and instant service jobs                      | `/homeowner/projects`, `/homeowner/bookings`, `/admin/projects`, `/admin/bookings`, `/contractor/jobs` |
+|             | `milestones`                 | Payment stages of a project (stored split, default 30/40/30)                               | project pages, `/api/payments/milestone`                                                               |
+|             | `payments`                   | Razorpay orders/payments for bookings and milestones                                       | `/homeowner/payments`, `/admin/payments`, webhook                                                      |
+|             | `project_updates`            | Progress posts on a project                                                                | project pages                                                                                          |
+|             | `project_messages`           | Homeowner ↔ HomeServe messages on a project                                                | project pages                                                                                          |
+|             | `project_photos`             | Private project photos (paths in `project-media`)                                          | project pages, `/api/project-photos`                                                                   |
+|             | `warranty_requests`          | Post-handover warranty claims                                                              | `/homeowner/warranty`                                                                                  |
+|             | `reviews`                    | Ratings for projects and maintenance jobs; `published` rows are public                     | `/homeowner/reviews`, home testimonials                                                                |
+| Catalogue   | `services`                   | Bookable service catalogue (admin side only, Q2)                                           | `/admin/services`, `POST /api/bookings`                                                                |
+| Maintenance | `customer_properties`        | A customer's homes                                                                         | membership and maintenance pages                                                                       |
+|             | `maintenance_services`       | Maintenance service catalogue                                                              | `/maintenance/*`, admin maintenance                                                                    |
+|             | `maintenance_plans`          | Membership plans (inactive until priced, Q8)                                               | `/maintenance/plans`, `/homeowner/membership/join`                                                     |
+|             | `maintenance_subscriptions`  | A customer's membership for a property                                                     | `/homeowner/membership`, `/admin/maintenance/memberships`                                              |
+|             | `maintenance_requests`       | Maintenance jobs                                                                           | `/homeowner/maintenance`, `/admin/maintenance`                                                         |
+|             | `maintenance_visits`         | Technician visits                                                                          | admin and contractor visit pages                                                                       |
+|             | `maintenance_request_events` | Timeline of a maintenance request                                                          | maintenance detail pages                                                                               |
+|             | `maintenance_request_media`  | Photos for a maintenance request (`maintenance-media`)                                     | maintenance detail pages                                                                               |
+|             | `subscription_usage`         | Visits / benefits used from a membership                                                   | membership pages                                                                                       |
+|             | `maintenance_payments`       | Payments for memberships and maintenance requests                                          | membership pages, `/admin/dashboard`                                                                   |
+| Support     | `support_tickets`            | Customer support tickets                                                                   | `/homeowner/support`, `/admin/tickets`                                                                 |
+|             | `support_ticket_messages`    | Messages on a ticket                                                                       | ticket detail pages                                                                                    |
+| Ops / DPDP  | `notification_logs`          | Every email/SMS/WhatsApp sent; in-app notification feed                                    | notifications pages, portal layouts                                                                    |
+|             | `admin_audit_log`            | Append-only log of admin changes                                                           | `/admin/maintenance/audit`                                                                             |
+|             | `erasure_requests`           | DPDP erasure requests                                                                      | `/privacy/rights`, admin erasure API                                                                   |
+|             | `erasure_audit_log`          | Audit trail of erasure execution                                                           | admin erasure API                                                                                      |
+|             | `contractor_applications`    | Applications from `/careers`                                                               | `/careers`, `/admin/contractor-applications`                                                           |
+| Content     | `theme_saves`                | Anonymous theme saves (slug + device id) for real save counts                              | `/themes`, `/api/themes/[slug]/save`                                                                   |
+| **PLANNED** | `lead_attachments`           | Files a signed-in customer attaches to their own lead (035, only if Q-DB1 = yes)           | `/get-started`, `/admin/leads/[id]`                                                                    |
+
+Seed data that ships with the migrations (so it **will** reach production on push): 72 services (006), maintenance services and plans (014; plans inactive, Q8).
+
+---
+
+## 5. Relationships
+
+Key columns only. The "who did it" columns pointing at `auth.users` (`created_by`, `reviewed_by`, `actor_id`, `recorded_by`, `uploaded_by`, `assigned_to`, `approved_by`, `executed_by`) are left out for readability; see [§13.3](#133-tables). Since 019, `bookings.homeowner_id` / `contractor_id` and `contractor_profiles.user_id` also reference `user_profiles.user_id`.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| user_profiles : "user_id"
+    AUTH_USERS ||--o| contractor_profiles : "user_id"
+    AUTH_USERS |o--o{ renovation_requests : "user_id (nullable)"
+    renovation_requests ||--o{ site_visits : "request_id"
+    renovation_requests ||--o{ quotations : "request_id"
+    site_visits |o--o{ quotations : "site_visit_id"
+    renovation_requests |o--o{ bookings : "request_id"
+    quotations |o--o{ bookings : "quotation_id"
+    services |o--o{ bookings : "service_id"
+    AUTH_USERS ||--o{ bookings : "homeowner_id"
+    AUTH_USERS |o--o{ bookings : "contractor_id"
+    bookings ||--o{ milestones : "booking_id"
+    bookings ||--o{ payments : "booking_id"
+    milestones |o--o{ payments : "milestone_id"
+    bookings ||--o{ project_updates : "booking_id"
+    bookings ||--o{ project_messages : "booking_id"
+    bookings ||--o{ project_photos : "booking_id"
+    project_updates |o--o{ project_photos : "update_id"
+    bookings |o--o{ warranty_requests : "booking_id"
+    quotations |o--o{ warranty_requests : "quotation_id"
+    bookings |o--o{ reviews : "booking_id"
+    maintenance_requests |o--o{ reviews : "maintenance_request_id"
+    bookings |o--o{ notification_logs : "booking_id"
+    AUTH_USERS ||--o{ customer_properties : "user_id"
+    bookings |o--o{ customer_properties : "booking_id"
+    maintenance_plans ||--o{ maintenance_subscriptions : "plan_id"
+    customer_properties ||--o{ maintenance_subscriptions : "property_id"
+    maintenance_subscriptions |o--o{ maintenance_subscriptions : "renewed_from_id"
+    customer_properties ||--o{ maintenance_requests : "property_id"
+    maintenance_services ||--o{ maintenance_requests : "service_id"
+    maintenance_subscriptions |o--o{ maintenance_requests : "subscription_id"
+    bookings |o--o{ maintenance_requests : "booking_id"
+    maintenance_requests ||--o{ maintenance_visits : "request_id"
+    maintenance_requests ||--o{ maintenance_request_events : "request_id"
+    maintenance_requests ||--o{ maintenance_request_media : "request_id"
+    maintenance_subscriptions ||--o{ subscription_usage : "subscription_id"
+    maintenance_requests |o--o{ subscription_usage : "request_id"
+    maintenance_subscriptions |o--o{ maintenance_payments : "subscription_id"
+    maintenance_requests |o--o{ maintenance_payments : "request_id"
+    AUTH_USERS |o--o{ support_tickets : "user_id"
+    support_tickets ||--o{ support_ticket_messages : "ticket_id"
+    AUTH_USERS ||--o{ erasure_requests : "user_id"
+    erasure_requests ||--o{ erasure_audit_log : "request_id"
+    renovation_requests ||--o{ lead_attachments : "request_id (PLANNED)"
+    AUTH_USERS ||--o{ lead_attachments : "uploaded_by (PLANNED)"
+```
+
+No foreign keys, so not drawn: `theme_saves`, `admin_audit_log` (only `actor_id`), `contractor_applications` (only reviewer / approved-user ids).
+
+---
+
+## 6. Roles and access
+
+### 6.1 Roles
+
+| Role                    | Who                                                     | How Postgres sees it                                                                     |
+| ----------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Public visitor          | not signed in                                           | `anon`                                                                                   |
+| Homeowner               | anyone who signs up                                     | `authenticated`, `user_profiles.role = 'homeowner'`                                      |
+| Contractor / technician | HomeServe's own contractor, created by an admin         | `authenticated`, `role = 'contractor'`                                                   |
+| Admin                   | HomeServe staff, created by an admin, **TOTP required** | `authenticated`, `role = 'admin'` **and** JWT `aal = 'aal2'` (`private.is_admin()`, 032) |
+| Server                  | route handlers, cron, Razorpay webhook                  | `service_role`: **bypasses RLS**                                                         |
+
+### 6.2 Access matrix
+
+R = read, W = write. "own" = rows linked to the signed-in user. Admin has full access to every table unless noted. Exact policy text: [§13.3](#133-tables).
+
+| Table                                          | Visitor             | Homeowner                                                              | Contractor                | Admin                 |
+| ---------------------------------------------- | ------------------- | ---------------------------------------------------------------------- | ------------------------- | --------------------- |
+| `user_profiles`                                | –                   | R/W own (role and user_id locked by trigger); R contractor rows        | R/W own                   | all                   |
+| `contractor_profiles`                          | R verified          | R verified                                                             | R/W own (guarded columns) | all                   |
+| `services`                                     | R active            | R active                                                               | R active                  | all                   |
+| `renovation_requests`                          | – (insert via API)  | R own                                                                  | –                         | all                   |
+| `site_visits`                                  | –                   | R for own leads                                                        | –                         | all                   |
+| `quotations`                                   | –                   | R own non-draft; update own only while `sent`/`viewed` (guard trigger) | –                         | all                   |
+| `bookings`                                     | –                   | R own                                                                  | R assigned                | all                   |
+| `milestones`                                   | –                   | R own bookings                                                         | R assigned bookings       | all                   |
+| `payments`                                     | –                   | R own bookings                                                         | –                         | all                   |
+| `project_updates`                              | –                   | R own bookings where `is_public`                                       | –                         | all                   |
+| `project_messages`                             | –                   | R own bookings; insert as `homeowner`                                  | –                         | all                   |
+| `project_photos`                               | –                   | R own bookings where `visible_to_customer`                             | –                         | all                   |
+| `warranty_requests`                            | –                   | R own; insert own (status `new`, admin fields empty)                   | –                         | all                   |
+| `reviews`                                      | R published         | R published + own (insert via API)                                     | R published               | all                   |
+| `customer_properties`                          | –                   | R/W own                                                                | –                         | all                   |
+| `maintenance_services`, `maintenance_plans`    | R active            | R active                                                               | R active                  | all                   |
+| `maintenance_subscriptions`                    | –                   | R own                                                                  | –                         | all                   |
+| `maintenance_requests`                         | –                   | R own                                                                  | R assigned                | all                   |
+| `maintenance_visits`                           | –                   | R for own requests                                                     | R own visits              | all                   |
+| `maintenance_request_events`, `_media`         | –                   | R own where `visible_to_customer`                                      | R media for own visits    | all                   |
+| `subscription_usage`, `maintenance_payments`   | –                   | R own                                                                  | –                         | all                   |
+| `support_tickets`, `support_ticket_messages`   | –                   | R own                                                                  | –                         | all                   |
+| `notification_logs`                            | –                   | R own                                                                  | R own                     | all                   |
+| `erasure_requests`                             | –                   | R own (insert via API)                                                 | –                         | all                   |
+| `admin_audit_log`                              | –                   | –                                                                      | –                         | R + insert only       |
+| `erasure_audit_log`, `contractor_applications` | – (careers via API) | –                                                                      | –                         | all                   |
+| `theme_saves`                                  | – (via API)         | – (via API)                                                            | –                         | – (service role only) |
+| `lead_attachments` **PLANNED**                 | –                   | R / insert / delete own, on own leads only                             | –                         | all                   |
+
+**No table is writable by the public.** Public submissions (leads, careers, erasure, theme saves) go through validated, rate-limited API routes that use the service role.
+
+### 6.3 Where the service role bypasses RLS
+
+`src/lib/supabase/admin.ts` is imported by 61 non-test files under `src/` (2026-11-23). The main paths:
+
+| Path                                                                                              | Why the service role                                                  | App-side check                              |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| `POST /api/renovation-requests`, `/api/contractor-applications`, `/api/themes/[slug]/save`        | anonymous visitors have no insert policy                              | Zod validation + rate limit (middleware)    |
+| `POST /api/reviews`, `/api/privacy/erasure`, `/api/support/tickets`, `/api/project-messages` etc. | inserts that RLS reserves for admins, or that write several tables    | `requireAuthApi()` + ownership check        |
+| `/api/admin/**`, admin pages                                                                      | cross-user reads/writes                                               | `requireAdminApi()` / `isMfaAdmin()` (aal2) |
+| `/api/payments/**`, Razorpay webhook, `/api/maintenance/payments/verify`                          | money goes through `SECURITY DEFINER` functions (`settle_payment`, …) | signature check (`safeEqual`)               |
+| `/api/cron/memberships`                                                                           | `roll_memberships()`                                                  | `CRON_SECRET` bearer                        |
+| `getThemeSaveCounts()` (`/themes` page)                                                           | `theme_save_counts()` is revoked from client roles                    | none needed (counts only)                   |
+
+Rule for new code: use `server.ts` (RLS applies) unless RLS can't express the access, and keep the app-side check whenever the service role is used.
+
+---
+
+## 7. Storage
+
+All created by migrations (005, 012). **None exist live yet** (DIFF-1).
+
+| Bucket              | Public | Limit | Types                | Access                                                                                              |
+| ------------------- | ------ | ----- | -------------------- | --------------------------------------------------------------------------------------------------- |
+| `avatars`           | yes    | 2 MB  | jpeg, png, webp      | anyone reads; a user writes only `{uid}/…` (no upload UI yet, Q-DB5)                                |
+| `project-media`     | no     | 15 MB | jpeg, png, webp, pdf | admin manages; homeowner reads files linked in `project_photos` for own bookings (signed URLs, 027) |
+| `lead-attachments`  | no     | 10 MB | jpeg, png, webp, pdf | admin manages. **PLANNED 035:** homeowner insert / read / delete in own `{uid}/…` folder            |
+| `maintenance-media` | no     | 8 MB  | jpeg, png, webp      | admin manages; homeowner and assigned technician read linked files                                  |
+
+Project gallery and design/blog images stay in code for now (Q4, Q2), so no public content bucket is planned.
+
+---
+
+## 8. Auth
+
+- **Providers:** email + password with email confirmation (on live). Google OAuth is supported by the app but **off live** (DIFF-4).
+- **Profile link:** `auth.users.id` → `user_profiles.user_id` (unique, ON DELETE CASCADE). Trigger `on_auth_user_created` → `handle_new_user()` (latest: 018) creates the profile with `role = 'homeowner'`, name and phone from sign-up metadata, and the email. PLANNED 034 adds Google's `name` / `avatar_url`.
+- **Roles:** `user_profiles.role` (`user_role` enum). Public sign-up can only create homeowners: the trigger ignores any role in the metadata, and `guard_user_profiles` blocks role and user_id changes by non-privileged users. Admin and contractor accounts are created with `node scripts/set-role.mjs <email> <admin|contractor>` (service role, run by the owner).
+- **Helpers (schema `private`):** `current_user_role()`, `is_admin()` (role `admin` **and** `aal2`, 032), `is_privileged()`, `is_assigned_technician()`, `is_service_context()`.
+- **Admin MFA:** enforced in three layers: middleware (`/admin` needs `aal2`), API helpers (`isMfaAdmin`), and the database (`is_admin()`). An admin who has signed in with only a password sees no admin data until they complete TOTP.
+- **Routing:** `/auth/callback` reads the role and sends the user to `/homeowner`, `/contractor` or `/admin`.
+
+---
+
+## 9. Planned changes
+
+Every change is a migration file. Because production is empty (DIFF-1), **no planned migration ALTERs or DROPs anything that exists live today.** Items 033–036 do alter objects created earlier **in the same push** (marked "alters 0NN").
+
+| #    | File                                                                       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Why                                                       | Alters / drops                                                                                                                              |
+| ---- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| T2.6 | `026_admin_mfa.sql` (**edit**)                                             | Adds `DROP POLICY IF EXISTS "admin_audit_log: admin select" ON admin_audit_log;` before its `CREATE POLICY`                                                                                                                                                                                                                                                                                                                                                                                                                                                            | fresh replay fails at 026 (DIFF-6); owner-instructed fix  | edits a migration file that has **never been applied to production**; drops only a policy created two statements earlier in the same replay |
+| 033  | `033_lead_estimate_quality.sql`                                            | `ALTER TABLE renovation_requests ADD COLUMN estimate_quality TEXT CHECK (estimate_quality IN ('Essential','Standard','Premium','Luxury'))`, nullable                                                                                                                                                                                                                                                                                                                                                                                                                   | the estimator's finish tier is only free text in `notes`  | alters 002 (adds a nullable column)                                                                                                         |
+| 034  | `034_google_profile_fields.sql`                                            | `CREATE OR REPLACE FUNCTION handle_new_user()`: name falls back to `raw_user_meta_data->>'name'`; copies `avatar_url` when present. Role still forced to `homeowner`; same `SECURITY DEFINER` and `search_path`                                                                                                                                                                                                                                                                                                                                                        | Google sends `name` and `avatar_url`; profiles miss them  | replaces the 018 function                                                                                                                   |
+| 035  | `035_lead_attachments.sql` (**only if Q-DB1 = yes**)                       | Table `lead_attachments` (`id` PK, `request_id` FK → `renovation_requests` ON DELETE CASCADE, `uploaded_by` FK → `auth.users`, `storage_path` unique, `kind` check photo/floor_plan/inspiration/other, `file_name`, `mime_type` check = bucket types, `size_bytes` check ≤ 10 MB, `created_at`); indexes on `request_id`, `uploaded_by`; RLS on: homeowner select/insert/delete own on own leads (max 10 per lead, trigger), admin all, no update. Storage policies on `lead-attachments` for the owner's `{uid}/` folder. `execute_erasure()` also deletes these rows | the lead form promises uploads; the bucket already exists | alters 028 (`execute_erasure` replaced)                                                                                                     |
+| 036  | `036_reviews_unpublished_by_default.sql` (**only if Q14 = approve first**) | `ALTER TABLE reviews ALTER COLUMN published SET DEFAULT false`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | review moderation (AGENTS known issue 17)                 | alters 015 default                                                                                                                          |
+| –    | `supabase/config.toml` (new)                                               | `supabase init`; Postgres `major_version = 17`; seed path `./seed.sql`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | local stack matching production                           | none                                                                                                                                        |
+| –    | `supabase/seed.sql` (new, **local only**)                                  | Test admin, homeowner and contractor (`@example.test`, local-only password); a lead → site visit → sent quotation → accepted project with 30/40/30 milestones, a payment, an update and a message; published and unpublished reviews; a property and an active membership (a plan activated **locally only**); a support ticket. No services (006 loads them)                                                                                                                                                                                                          | testing every portal locally                              | none (never pushed: `db push` without `--include-seed`)                                                                                     |
+| –    | `src/types/database.ts` (generated)                                        | `supabase gen types typescript`; used by new and reconnected code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | typed queries                                             | none                                                                                                                                        |
+
+Frontend work after the push, one page per commit: `/estimate` + `/get-started` send and store the finish tier (033); `/get-started` upload box (035, if approved); admin lead page shows the tier and attachments; review publish/unpublish action (Q14). The projects static data file (Q4) is frontend-only work under T4.3.
+
+---
+
+## 10. Local workflow
+
+| Step                                   | Command                                                                                                                         | Who   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Create local config (one-off)          | `npx supabase@<pinned version> init`                                                                                            | agent |
+| Start the local stack (Docker running) | `npx supabase start`                                                                                                            | agent |
+| Replay all migrations + `seed.sql`     | `npx supabase db reset` (**local only**)                                                                                        | agent |
+| Check a migration                      | SQL against the local DB: tables, `relrowsecurity`, `pg_policies`, test queries as `anon` / homeowner / aal1 admin / aal2 admin | agent |
+| Generate types                         | `npx supabase gen types typescript --local > src/types/database.ts`                                                             | agent |
+| Gates                                  | `npm ci`, `npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`                                                       | agent |
+
+The CLI usually names migrations with a timestamp; the repo uses `001_…`. The CLI takes the numeric prefix as the version. **UNVERIFIED** until the first local `supabase start`; if it is rejected, I'll stop and propose a fix before renaming anything.
+
+---
+
+## 11. Push plan
+
+Agents never hold production credentials. The owner runs every command that needs them, in their own terminal.
+
+1. **Owner:** `npx supabase login`, then `npx supabase link --project-ref bswcryjjogsroxdtaqwa` (asks for the database password; never paste it in chat).
+2. **Owner:** `npx supabase migration list` and share the output. Expected: every local migration listed, the **Remote** column empty (production has no history, DIFF-1). If any remote version shows up, stop: propose `supabase migration repair` commands and wait for an explicit "yes". `db push` must never re-run an applied migration.
+3. **Owner:** backup to a folder **outside the repo** (never committed):
+   - `npx supabase db dump -f ../../supabase-backups/2026-MM-DD/schema.sql`
+   - `npx supabase db dump --data-only -f ../../supabase-backups/2026-MM-DD/data.sql`
+   - (also `--role-only` for roles). Production is empty today, so these are small, but they prove the restore path.
+4. **Owner:** `npx supabase db push --dry-run` and share the output. It must list exactly 001–032 plus the approved new migrations, in order, and nothing else.
+5. **Owner:** after an explicit go-ahead, `npx supabase db push` (**no `--include-seed`**).
+6. **Agent (read-only):** in the dashboard, check tables, RLS flags, policies, functions, buckets and `schema_migrations` against this document; record the result in the Change log.
+7. **Owner, after the push:**
+   - Create the first admin: `node scripts/set-role.mjs <email> admin "Name" "<password>"` (`.env.local` pointing at production), then enrol TOTP at `/admin/mfa/setup`.
+   - Auth → URL configuration: Site URL and redirect URL `<site>/auth/callback`; enable Google if wanted (DIFF-4).
+   - Put the production URL and keys in `.env.local` and in Vercel (the service-role key only server-side).
+8. **Agent:** `npx supabase gen types typescript --linked > src/types/database.ts` once linked (or `--local`; the schemas are identical after the push).
+
+---
+
+## 12. Open questions
+
+| ID    | Question                                                                                                                                                                                            | Recommendation             |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Q-DB1 | Lead form uploads: build `lead_attachments` (035) now? Only for signed-in homeowners (as the form text says), or also anonymous visitors (needs server-issued signed upload URLs and abuse limits)? | Yes, signed-in only        |
+| Q14   | Reviews: keep auto-publish and add an unpublish action, or default to unpublished with admin approval (036)?                                                                                        | Your call                  |
+| Q-DB2 | Types: use `src/types/database.ts` only in new/reconnected code, or also type the three shared clients now (likely many type errors to fix across the app)?                                         | New code first             |
+| Q-DB3 | Supabase CLI: `npx supabase@<pinned version>` with nothing added to `package.json`, or a pinned dev dependency?                                                                                     | `npx`, pinned              |
+| Q-DB4 | Backups folder: `../../supabase-backups/` (next to `homeserve-planning/`, outside the repo) OK?                                                                                                     | Yes                        |
+| Q-DB5 | Avatar upload UI on the profile pages: in scope now, or later?                                                                                                                                      | Later                      |
+| Q-DB6 | `user_profiles: select` lets any signed-in user read the contractor's profile row (name, phone, email). Intended?                                                                                   | Confirm; no change planned |
+| Q1    | (existing) Real contact details: unrelated to the database, listed for completeness                                                                                                                 | –                          |
+
+---
+
+## 13. Reference (column level)
+
+### 13.1 Enum types
+
+| Type                            | Values                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_role`                     | homeowner, contractor, admin                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `contractor_type`               | employed, marketplace                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `booking_type`                  | instant, project                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `booking_status`                | pending, payment_pending, confirmed, assigned, in_progress, milestone_1_done, milestone_2_done, completed, cancelled, refunded                                                                                                                                                                                                                                                                                                                                    |
+| `milestone_status`              | pending, in_progress, completed, approved                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `payment_status`                | created, authorized, captured, failed, refunded                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `payment_type`                  | booking_full, milestone_1, milestone_2, milestone_3                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `notification_channel`          | email, sms, whatsapp                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `notification_event`            | booking_created, booking_confirmed, booking_assigned, booking_started, milestone_completed, milestone_payment_due, booking_completed, booking_cancelled, payment_received, payment_failed, maintenance_request_received, maintenance_request_confirmed, maintenance_visit_scheduled, maintenance_completed, maintenance_payment_received, membership_purchased, membership_renewal_reminder, membership_expiry_notice, warranty_update, technician_visit_assigned |
+| `service_category`              | Plumbing, Electrical, Carpentry, Painting, Civil Work, Interior Design, Modular Kitchen, Home Cleaning, Pest Control, False Ceiling, Flooring, Waterproofing, AC Repair, Appliance Repair, Deep Cleaning, Bathroom Remodeling, Kitchen Remodeling, CCTV Installation, Solar Installation, Smart Home, Gardening & Landscaping, Custom Furniture                                                                                                                   |
+| `price_unit`                    | fixed, per_sqft, per_hour, per_unit                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `lead_status`                   | new, contacted, qualified, site_visit_scheduled, site_visit_completed, quote_preparation, quote_sent, negotiation, won, lost                                                                                                                                                                                                                                                                                                                                      |
+| `property_type`                 | 1BHK, 2BHK, 3BHK, 4BHK, Villa, Independent House, Other                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `ncr_city`                      | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Other                                                                                                                                                                                                                                                                                                                                                                                                |
+| `renovation_scope`              | full_home, kitchen, bathroom, living_room, bedroom, painting, flooring, false_ceiling, electrical, plumbing, carpentry, civil_work, other                                                                                                                                                                                                                                                                                                                         |
+| `budget_range`                  | under_5L, 5_10L, 10_20L, 20_30L, 30L_plus, not_sure                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `timeline_preference`           | immediately, within_1_month, 1_3_months, 3_6_months, just_exploring                                                                                                                                                                                                                                                                                                                                                                                               |
+| `site_visit_status`             | requested, scheduled, completed, rescheduled, cancelled                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `quotation_status`              | draft, sent, viewed, accepted, rejected, revision_requested, expired                                                                                                                                                                                                                                                                                                                                                                                              |
+| `warranty_request_status`       | new, under_review, site_visit_required, in_progress, resolved, closed                                                                                                                                                                                                                                                                                                                                                                                             |
+| `update_category`               | before, progress, milestone, completion, general                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `message_sender`                | homeowner, homeserve                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `maintenance_category`          | plumbing, electrical, carpentry, ac_servicing, appliance_servicing, pest_control, deep_cleaning, painting_touchups, waterproofing_inspection, bathroom_maintenance, kitchen_maintenance, home_inspection                                                                                                                                                                                                                                                          |
+| `maintenance_request_status`    | requested, confirmed, scheduled, visit_underway, in_progress, completed, customer_confirmed, closed, cancelled                                                                                                                                                                                                                                                                                                                                                    |
+| `maintenance_visit_status`      | scheduled, completed, missed, rescheduled, cancelled                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `membership_status`             | pending_payment, active, upcoming, expired, cancelled                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `maintenance_emergency_support` | none, guidance_only, priority_response                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `support_ticket_status`         | open, in_progress, resolved, closed                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `support_ticket_category`       | general, renovation, maintenance, billing, account, other                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `erasure_request_status`        | pending, in_review, approved, executing, completed, rejected                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `contractor_application_status` | pending, approved, rejected                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+### 13.2 Functions and triggers
+
+**Functions:** `create_project_milestones` (latest: 031, 30/40/30), `current_user_role`, `enforce_retention_schedule` (029, unscheduled), `execute_erasure` (028), `fail_payment`, `fail_maintenance_payment`, `generate_*_number` (booking, erasure, maintenance request, quotation, request, support ticket), `guard_contractor_profiles`, `guard_quotations`, `guard_user_profiles`, `handle_new_user` (latest: 018), `recalculate_request_charges`, `refund_payment`, `refund_maintenance_payment`, `refund_maintenance_payment_by_order` (017), `roll_memberships`, `settle_payment` (009), `settle_maintenance_payment`, `theme_save_count`, `theme_save_counts` (020), `update_contractor_stats`, `update_updated_at`; schema `private`: `is_admin` (latest: 032, requires `aal2`), `is_privileged`, `is_assigned_technician`, `is_service_context`, `current_user_role`.
+
+EXECUTE is revoked from `PUBLIC` / `anon` / `authenticated` on the payment, refund, erasure, retention and theme-count functions.
+
+**Triggers:** `on_auth_user_created` (auth.users → profile); `auto_create_milestones` (bookings); `on_review_inserted` (contractor stats); `guard_*` on `user_profiles`, `contractor_profiles`, `quotations`; number generators on `bookings`, `renovation_requests`, `quotations`, `maintenance_requests`, `support_tickets`, `erasure_requests`; `*_updated_at` on 17 tables.
+
+### 13.3 Tables
+
+Generated 2026-11-23 from the repo: columns by replaying `CREATE TABLE` / `ALTER TABLE` across migrations 001–032 (031 and 032 change functions only); indexes from `CREATE/DROP INDEX`; policies from `CREATE/DROP POLICY`, including 005's drop-all-and-rewrite. "added in NNN" = column added by a later migration. Policy role `public` means every role (`anon` and `authenticated`); the `USING` expression decides who matches. Long expressions are cut at 160 characters; the migrations are authoritative. Regenerate this section after every migration.
+
+#### `user_profiles`
+
+_Created in `001_initial_schema.sql`._
+
+| Column         | Type        | Null | Default            | Keys / notes                                 |
+| -------------- | ----------- | ---- | ------------------ | -------------------------------------------- |
+| `id`           | UUID        | no   | uuid_generate_v4() | PK                                           |
+| `user_id`      | UUID        | no   |                    | unique; FK → auth.users.id ON DELETE CASCADE |
+| `role`         | user_role   | no   | 'homeowner'        |                                              |
+| `full_name`    | TEXT        | no   |                    |                                              |
+| `phone`        | TEXT        | yes  |                    |                                              |
+| `avatar_url`   | TEXT        | yes  |                    |                                              |
+| `city`         | TEXT        | yes  |                    |                                              |
+| `state`        | TEXT        | yes  |                    |                                              |
+| `created_at`   | TIMESTAMPTZ | no   | NOW()              |                                              |
+| `updated_at`   | TIMESTAMPTZ | no   | NOW()              |                                              |
+| `email`        | TEXT        | yes  |                    | added in 003                                 |
+| `retain_until` | DATE        | yes  |                    | added in 029                                 |
+
+Indexes (besides PK/unique constraints): `idx_user_profiles_role` (role)
+
+RLS policies:
+
+| Policy                      | Command | Roles  | USING                                                                                                                         | WITH CHECK                                                                |
+| --------------------------- | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| user_profiles: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                               |                                                                           |
+| user_profiles: insert own   | INSERT  | public |                                                                                                                               | `(user_id = (SELECT auth.uid()) AND role IN ('homeowner', 'contractor'))` |
+| user_profiles: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()) OR (role = 'contractor' AND (SELECT auth.uid()) IS NOT NULL))` |                                                                           |
+| user_profiles: update       | UPDATE  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))`                                                              | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))`          |
+
+#### `contractor_profiles`
+
+_Created in `001_initial_schema.sql`._
+
+| Column             | Type               | Null | Default            | Keys / notes                                 |
+| ------------------ | ------------------ | ---- | ------------------ | -------------------------------------------- |
+| `id`               | UUID               | no   | uuid_generate_v4() | PK                                           |
+| `user_id`          | UUID               | no   |                    | unique; FK → auth.users.id ON DELETE CASCADE |
+| `contractor_type`  | contractor_type    | no   | 'marketplace'      |                                              |
+| `specializations`  | service_category[] | no   | '{}'               |                                              |
+| `experience_years` | INTEGER            | no   | 0                  |                                              |
+| `bio`              | TEXT               | yes  |                    |                                              |
+| `is_verified`      | BOOLEAN            | no   | FALSE              |                                              |
+| `is_available`     | BOOLEAN            | no   | TRUE               |                                              |
+| `rating`           | NUMERIC(3,2)       | no   | 0                  |                                              |
+| `total_jobs`       | INTEGER            | no   | 0                  |                                              |
+| `city`             | TEXT               | yes  |                    |                                              |
+| `created_at`       | TIMESTAMPTZ        | no   | NOW()              |                                              |
+| `updated_at`       | TIMESTAMPTZ        | no   | NOW()              |                                              |
+
+Table constraints: contractor_profiles_user_profile_fkey FOREIGN KEY (user_id) REFERENCES public.user_profiles(user_id) [+019]
+
+Indexes (besides PK/unique constraints): `idx_contractor_profiles_available` (is_available), `idx_contractor_profiles_city` (city)
+
+RLS policies:
+
+| Policy                            | Command | Roles  | USING                                                                           | WITH CHECK                                                       |
+| --------------------------------- | ------- | ------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| contractor_profiles: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                 |                                                                  |
+| contractor_profiles: insert       | INSERT  | public |                                                                                 | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |
+| contractor_profiles: select       | SELECT  | public | `(is_verified OR user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                                                  |
+| contractor_profiles: update       | UPDATE  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))`                | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |
+
+#### `services`
+
+_Created in `001_initial_schema.sql`._
+
+| Column               | Type             | Null | Default            | Keys / notes |
+| -------------------- | ---------------- | ---- | ------------------ | ------------ |
+| `id`                 | UUID             | no   | uuid_generate_v4() | PK           |
+| `category`           | service_category | no   |                    |              |
+| `name`               | TEXT             | no   |                    |              |
+| `description`        | TEXT             | no   |                    |              |
+| `base_price`         | NUMERIC(12,2)    | no   | 0                  |              |
+| `price_unit`         | price_unit       | no   | 'fixed'            |              |
+| `min_duration_hours` | NUMERIC(5,2)     | no   | 1                  |              |
+| `max_duration_hours` | NUMERIC(5,2)     | no   | 8                  |              |
+| `image_url`          | TEXT             | yes  |                    |              |
+| `is_active`          | BOOLEAN          | no   | TRUE               |              |
+| `sort_order`         | INTEGER          | no   | 0                  |              |
+| `created_at`         | TIMESTAMPTZ      | no   | NOW()              |              |
+
+Table constraints: services_category_name_key UNIQUE (category, name) [+006]
+
+Indexes (besides PK/unique constraints): `idx_services_active` (is_active), `idx_services_category` (category)
+
+RLS policies:
+
+| Policy                 | Command | Roles  | USING                                        | WITH CHECK                      |
+| ---------------------- | ------- | ------ | -------------------------------------------- | ------------------------------- |
+| services: admin delete | DELETE  | public | `((SELECT private.is_admin()))`              |                                 |
+| services: admin insert | INSERT  | public |                                              | `((SELECT private.is_admin()))` |
+| services: admin update | UPDATE  | public | `((SELECT private.is_admin()))`              | `((SELECT private.is_admin()))` |
+| services: select       | SELECT  | public | `(is_active OR (SELECT private.is_admin()))` |                                 |
+
+#### `bookings`
+
+_Created in `001_initial_schema.sql`._
+
+| Column                | Type             | Null | Default            | Keys / notes                                                                      |
+| --------------------- | ---------------- | ---- | ------------------ | --------------------------------------------------------------------------------- |
+| `id`                  | UUID             | no   | uuid_generate_v4() | PK                                                                                |
+| `booking_number`      | TEXT             | no   |                    | unique                                                                            |
+| `homeowner_id`        | UUID             | no   |                    | FK → auth.users.id                                                                |
+| `contractor_id`       | UUID             | yes  |                    | FK → auth.users.id                                                                |
+| `service_id`          | UUID             | yes  |                    | FK → services.id; nullable 003                                                    |
+| `service_category`    | service_category | no   |                    |                                                                                   |
+| `booking_type`        | booking_type     | no   | 'instant'          |                                                                                   |
+| `status`              | booking_status   | no   | 'pending'          |                                                                                   |
+| `description`         | TEXT             | no   |                    |                                                                                   |
+| `address`             | TEXT             | no   |                    |                                                                                   |
+| `city`                | TEXT             | no   |                    |                                                                                   |
+| `scheduled_date`      | DATE             | no   |                    |                                                                                   |
+| `scheduled_time`      | TIME             | no   |                    |                                                                                   |
+| `total_amount`        | NUMERIC(12,2)    | no   |                    |                                                                                   |
+| `paid_amount`         | NUMERIC(12,2)    | no   | 0                  |                                                                                   |
+| `razorpay_order_id`   | TEXT             | yes  |                    |                                                                                   |
+| `razorpay_payment_id` | TEXT             | yes  |                    |                                                                                   |
+| `admin_notes`         | TEXT             | yes  |                    |                                                                                   |
+| `cancellation_reason` | TEXT             | yes  |                    |                                                                                   |
+| `cancelled_at`        | TIMESTAMPTZ      | yes  |                    |                                                                                   |
+| `completed_at`        | TIMESTAMPTZ      | yes  |                    |                                                                                   |
+| `created_at`          | TIMESTAMPTZ      | no   | NOW()              |                                                                                   |
+| `updated_at`          | TIMESTAMPTZ      | no   | NOW()              |                                                                                   |
+| `request_id`          | UUID             | yes  |                    | FK → renovation_requests.id; added in 003                                         |
+| `quotation_id`        | UUID             | yes  |                    | FK → quotations.id; added in 003                                                  |
+| `project_title`       | TEXT             | yes  |                    | added in 003                                                                      |
+| `area_sqft`           | NUMERIC(10,2)    | yes  |                    | check: area_sqft IS NULL OR (area_sqft > 0 AND area_sqft <= 100000); added in 008 |
+| `handover_date`       | DATE             | yes  |                    | added in 015                                                                      |
+| `warranty_months`     | INTEGER          | yes  |                    | check: warranty_months IS NULL OR warranty_months BETWEEN 1 AND 600; added in 015 |
+| `warranty_terms`      | TEXT             | yes  |                    | added in 015                                                                      |
+| `retain_until`        | DATE             | yes  |                    | added in 029                                                                      |
+
+Table constraints: bookings_amounts_nonneg CHECK (total_amount >= 0 AND paid_amount >= 0) [+005] \| bookings_homeowner_profile_fkey FOREIGN KEY (homeowner_id) REFERENCES public.user_profiles(user_id) [+019] \| bookings_contractor_profile_fkey FOREIGN KEY (contractor_id) REFERENCES public.user_profiles(user_id) [+019]
+
+Indexes (besides PK/unique constraints): `idx_bookings_contractor` (contractor_id), `idx_bookings_created` (created_at DESC), `idx_bookings_homeowner` (homeowner_id), `idx_bookings_quotation_id` (quotation_id), `idx_bookings_request_id` (request_id), `idx_bookings_scheduled` (scheduled_date), `idx_bookings_service` (service_id), `idx_bookings_status` (status)
+
+RLS policies:
+
+| Policy                 | Command | Roles  | USING                                                                                                        | WITH CHECK                      |
+| ---------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| bookings: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                              |                                 |
+| bookings: admin insert | INSERT  | public |                                                                                                              | `((SELECT private.is_admin()))` |
+| bookings: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                              | `((SELECT private.is_admin()))` |
+| bookings: select       | SELECT  | public | `(homeowner_id = (SELECT auth.uid()) OR contractor_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `milestones`
+
+_Created in `001_initial_schema.sql`._
+
+| Column             | Type             | Null | Default            | Keys / notes                       |
+| ------------------ | ---------------- | ---- | ------------------ | ---------------------------------- |
+| `id`               | UUID             | no   | uuid_generate_v4() | PK                                 |
+| `booking_id`       | UUID             | no   |                    | FK → bookings.id ON DELETE CASCADE |
+| `milestone_number` | SMALLINT         | no   |                    | check dropped 003                  |
+| `title`            | TEXT             | no   |                    |                                    |
+| `description`      | TEXT             | yes  |                    |                                    |
+| `percentage`       | SMALLINT         | no   |                    | check dropped 003                  |
+| `amount`           | NUMERIC(12,2)    | no   |                    |                                    |
+| `status`           | milestone_status | no   | 'pending'          |                                    |
+| `completed_at`     | TIMESTAMPTZ      | yes  |                    |                                    |
+| `approved_at`      | TIMESTAMPTZ      | yes  |                    |                                    |
+| `notes`            | TEXT             | yes  |                    |                                    |
+
+Table constraints: UNIQUE(booking_id, milestone_number) \| milestones_amount_nonneg CHECK (amount >= 0) [+005]
+
+Indexes (besides PK/unique constraints): `idx_milestones_booking` (booking_id), `idx_milestones_status` (status)
+
+RLS policies:
+
+| Policy                   | Command | Roles  | USING                                                                                                                                                      | WITH CHECK                      |
+| ------------------------ | ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| milestones: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                                            |                                 |
+| milestones: admin insert | INSERT  | public |                                                                                                                                                            | `((SELECT private.is_admin()))` |
+| milestones: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                                                            | `((SELECT private.is_admin()))` |
+| milestones: select       | SELECT  | public | `((SELECT private.is_admin()) OR booking_id IN (SELECT id FROM bookings WHERE homeowner_id = (SELECT auth.uid()) OR contractor_id = (SELECT auth.uid())))` |                                 |
+
+#### `payments`
+
+_Created in `001_initial_schema.sql`._
+
+| Column                | Type           | Null | Default            | Keys / notes       |
+| --------------------- | -------------- | ---- | ------------------ | ------------------ |
+| `id`                  | UUID           | no   | uuid_generate_v4() | PK                 |
+| `booking_id`          | UUID           | no   |                    | FK → bookings.id   |
+| `milestone_id`        | UUID           | yes  |                    | FK → milestones.id |
+| `razorpay_order_id`   | TEXT           | no   |                    | unique             |
+| `razorpay_payment_id` | TEXT           | yes  |                    |                    |
+| `amount`              | NUMERIC(12,2)  | no   |                    |                    |
+| `currency`            | TEXT           | no   | 'INR'              |                    |
+| `status`              | payment_status | no   | 'created'          |                    |
+| `payment_type`        | payment_type   | no   |                    |                    |
+| `razorpay_signature`  | TEXT           | yes  |                    |                    |
+| `raw_webhook_payload` | JSONB          | yes  |                    |                    |
+| `created_at`          | TIMESTAMPTZ    | no   | NOW()              |                    |
+| `updated_at`          | TIMESTAMPTZ    | no   | NOW()              |                    |
+
+Table constraints: payments_amount_positive CHECK (amount > 0) [+005]
+
+Indexes (besides PK/unique constraints): `idx_payments_booking` (booking_id), `idx_payments_milestone` (milestone_id), `idx_payments_razorpay_payment` (razorpay_payment_id), `idx_payments_status` (status), `payments_booking_payment_type_key` UNIQUE (booking_id, payment_type)
+
+RLS policies:
+
+| Policy                 | Command | Roles  | USING                                                                                                               | WITH CHECK                      |
+| ---------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| payments: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                     |                                 |
+| payments: admin insert | INSERT  | public |                                                                                                                     | `((SELECT private.is_admin()))` |
+| payments: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                     | `((SELECT private.is_admin()))` |
+| payments: select       | SELECT  | public | `((SELECT private.is_admin()) OR booking_id IN (SELECT id FROM bookings WHERE homeowner_id = (SELECT auth.uid())))` |                                 |
+
+#### `notification_logs`
+
+_Created in `001_initial_schema.sql`._
+
+| Column           | Type                 | Null | Default            | Keys / notes                                   |
+| ---------------- | -------------------- | ---- | ------------------ | ---------------------------------------------- |
+| `id`             | UUID                 | no   | uuid_generate_v4() | PK                                             |
+| `user_id`        | UUID                 | no   |                    | FK → auth.users.id                             |
+| `booking_id`     | UUID                 | yes  |                    | FK → bookings.id                               |
+| `event`          | notification_event   | no   |                    |                                                |
+| `channel`        | notification_channel | no   |                    |                                                |
+| `recipient`      | TEXT                 | no   |                    |                                                |
+| `status`         | TEXT                 | no   | 'pending'          | check: status IN ('pending', 'sent', 'failed') |
+| `provider_id`    | TEXT                 | yes  |                    |                                                |
+| `error`          | TEXT                 | yes  |                    |                                                |
+| `sent_at`        | TIMESTAMPTZ          | yes  |                    |                                                |
+| `created_at`     | TIMESTAMPTZ          | no   | NOW()              |                                                |
+| `read_at`        | TIMESTAMPTZ          | yes  |                    | added in 005                                   |
+| `reference_type` | TEXT                 | yes  |                    | added in 015                                   |
+| `reference_id`   | UUID                 | yes  |                    | added in 015                                   |
+
+Indexes (besides PK/unique constraints): `idx_notification_logs_booking` (booking_id), `idx_notification_logs_event` (event), `idx_notification_logs_reference` (reference_type, reference_id), `idx_notification_logs_unread` (user_id) WHERE read_at IS NULL, `idx_notification_logs_user` (user_id)
+
+RLS policies:
+
+| Policy                          | Command | Roles  | USING                                                            | WITH CHECK                      |
+| ------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| notification_logs: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| notification_logs: admin insert | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| notification_logs: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| notification_logs: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `reviews`
+
+_Created in `001_initial_schema.sql`._
+
+| Column                   | Type        | Null | Default            | Keys / notes                                                                                    |
+| ------------------------ | ----------- | ---- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| `id`                     | UUID        | no   | uuid_generate_v4() | PK                                                                                              |
+| `booking_id`             | UUID        | yes  |                    | FK → bookings.id; nullable added in UNIQUE dropped 015; unique index (booking_id, homeowner_id) |
+| `homeowner_id`           | UUID        | no   |                    | FK → auth.users.id                                                                              |
+| `contractor_id`          | UUID        | yes  |                    | FK → auth.users.id; nullable 015                                                                |
+| `rating`                 | SMALLINT    | no   |                    | check: rating BETWEEN 1 AND 5                                                                   |
+| `comment`                | TEXT        | yes  |                    |                                                                                                 |
+| `created_at`             | TIMESTAMPTZ | no   | NOW()              |                                                                                                 |
+| `maintenance_request_id` | UUID        | yes  |                    | FK → maintenance_requests.id ON DELETE CASCADE; added in 015                                    |
+| `subject_type`           | TEXT        | no   | 'project'          | check: subject_type IN ('project', 'maintenance'); added in 015                                 |
+| `published`              | BOOLEAN     | no   | TRUE               | added in 015                                                                                    |
+
+Table constraints: reviews_subject_check CHECK ( (subject_type = 'project' AND booking_id IS NOT NULL AND maintenance_request_id IS NULL) O
+
+Indexes (besides PK/unique constraints): `idx_reviews_contractor` (contractor_id), `idx_reviews_homeowner` (homeowner_id), `idx_reviews_maintenance_request` (maintenance_request_id), `uq_reviews_booking_homeowner` UNIQUE (booking_id, homeowner_id), `uq_reviews_maintenance_homeowner` UNIQUE (maintenance_request_id, homeowner_id)
+
+RLS policies:
+
+| Policy                | Command | Roles  | USING                                                                              | WITH CHECK                      |
+| --------------------- | ------- | ------ | ---------------------------------------------------------------------------------- | ------------------------------- |
+| reviews: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                    |                                 |
+| reviews: admin insert | INSERT  | public |                                                                                    | `((SELECT private.is_admin()))` |
+| reviews: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                    | `((SELECT private.is_admin()))` |
+| reviews: select       | SELECT  | public | `(published OR homeowner_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `renovation_requests`
+
+_Created in `002_renovation_requests.sql`._
+
+| Column                   | Type                | Null | Default            | Keys / notes                                                                                                 |
+| ------------------------ | ------------------- | ---- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `id`                     | UUID                | no   | uuid_generate_v4() | PK                                                                                                           |
+| `request_number`         | TEXT                | no   |                    | unique                                                                                                       |
+| `city`                   | ncr_city            | no   |                    |                                                                                                              |
+| `locality`               | TEXT                | no   |                    |                                                                                                              |
+| `property_type`          | property_type       | no   |                    |                                                                                                              |
+| `bhk`                    | TEXT                | yes  |                    |                                                                                                              |
+| `approximate_area`       | TEXT                | yes  |                    |                                                                                                              |
+| `is_new_property`        | BOOLEAN             | no   | FALSE              |                                                                                                              |
+| `scope`                  | renovation_scope[]  | no   | '{}'               |                                                                                                              |
+| `scope_other`            | TEXT                | yes  |                    |                                                                                                              |
+| `budget_range`           | budget_range        | yes  |                    |                                                                                                              |
+| `timeline_preference`    | timeline_preference | yes  |                    |                                                                                                              |
+| `full_name`              | TEXT                | no   |                    |                                                                                                              |
+| `mobile`                 | TEXT                | no   |                    |                                                                                                              |
+| `email`                  | TEXT                | yes  |                    |                                                                                                              |
+| `preferred_contact_time` | TEXT                | yes  |                    |                                                                                                              |
+| `notes`                  | TEXT                | yes  |                    |                                                                                                              |
+| `inspiration_theme`      | TEXT                | yes  |                    |                                                                                                              |
+| `attachment_urls`        | TEXT[]              | no   | '{}'               |                                                                                                              |
+| `status`                 | lead_status         | no   | 'new'              |                                                                                                              |
+| `assigned_to`            | UUID                | yes  |                    | FK → auth.users.id                                                                                           |
+| `admin_notes`            | TEXT                | yes  |                    |                                                                                                              |
+| `user_id`                | UUID                | yes  |                    | FK → auth.users.id                                                                                           |
+| `created_at`             | TIMESTAMPTZ         | no   | NOW()              |                                                                                                              |
+| `updated_at`             | TIMESTAMPTZ         | no   | NOW()              |                                                                                                              |
+| `contacted_at`           | TIMESTAMPTZ         | yes  |                    |                                                                                                              |
+| `won_at`                 | TIMESTAMPTZ         | yes  |                    |                                                                                                              |
+| `lost_at`                | TIMESTAMPTZ         | yes  |                    |                                                                                                              |
+| `lost_reason`            | TEXT                | yes  |                    |                                                                                                              |
+| `carpet_area_sqft`       | NUMERIC(10,2)       | yes  |                    | check: carpet_area_sqft IS NULL OR (carpet_area_sqft > 0 AND carpet_area_sqft <= 100000); added in 008       |
+| `size_input_mode`        | TEXT                | yes  |                    | check: size_input_mode IS NULL OR size_input_mode IN ('bhk_preset', 'total_area', 'room_wise'); added in 008 |
+| `rooms_detail`           | JSONB               | no   | '[]'::jsonb        | check: jsonb_typeof(rooms_detail) = 'array'; added in 008                                                    |
+| `estimate_low`           | NUMERIC(12,2)       | yes  |                    | check: estimate_low IS NULL OR estimate_low >= 0; added in 008                                               |
+| `estimate_high`          | NUMERIC(12,2)       | yes  |                    | check: estimate_high IS NULL OR estimate_high >= 0; added in 008                                             |
+| `retain_until`           | DATE                | yes  |                    | added in 029                                                                                                 |
+
+Indexes (besides PK/unique constraints): `idx_renovation_requests_assigned` (assigned_to), `idx_renovation_requests_city` (city), `idx_renovation_requests_created` (created_at DESC), `idx_renovation_requests_status` (status), `idx_renovation_requests_user` (user_id)
+
+RLS policies:
+
+| Policy                            | Command | Roles  | USING                                                            | WITH CHECK                      |
+| --------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| renovation_requests: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| renovation_requests: admin insert | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| renovation_requests: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| renovation_requests: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `site_visits`
+
+_Created in `002_renovation_requests.sql`._
+
+| Column                | Type              | Null | Default            | Keys / notes                                                                                                 |
+| --------------------- | ----------------- | ---- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `id`                  | UUID              | no   | uuid_generate_v4() | PK                                                                                                           |
+| `request_id`          | UUID              | no   |                    | FK → renovation_requests.id                                                                                  |
+| `scheduled_date`      | DATE              | yes  |                    |                                                                                                              |
+| `scheduled_time`      | TIME              | yes  |                    |                                                                                                              |
+| `address`             | TEXT              | yes  |                    |                                                                                                              |
+| `assigned_to`         | UUID              | yes  |                    | FK → auth.users.id                                                                                           |
+| `status`              | site_visit_status | no   | 'requested'        |                                                                                                              |
+| `measurements`        | JSONB             | yes  |                    |                                                                                                              |
+| `site_notes`          | TEXT              | yes  |                    |                                                                                                              |
+| `scope_confirmed`     | TEXT              | yes  |                    |                                                                                                              |
+| `estimated_duration`  | TEXT              | yes  |                    |                                                                                                              |
+| `photo_urls`          | TEXT[]            | no   | '{}'               |                                                                                                              |
+| `rescheduled_reason`  | TEXT              | yes  |                    |                                                                                                              |
+| `cancellation_reason` | TEXT              | yes  |                    |                                                                                                              |
+| `completed_at`        | TIMESTAMPTZ       | yes  |                    |                                                                                                              |
+| `created_at`          | TIMESTAMPTZ       | no   | NOW()              |                                                                                                              |
+| `updated_at`          | TIMESTAMPTZ       | no   | NOW()              |                                                                                                              |
+| `measured_area_sqft`  | NUMERIC(10,2)     | yes  |                    | check: measured_area_sqft IS NULL OR (measured_area_sqft > 0 AND measured_area_sqft <= 100000); added in 008 |
+| `measured_rooms`      | JSONB             | no   | '[]'::jsonb        | check: jsonb_typeof(measured_rooms) = 'array'; added in 008                                                  |
+
+Indexes (besides PK/unique constraints): `idx_site_visits_assigned` (assigned_to), `idx_site_visits_date` (scheduled_date), `idx_site_visits_request` (request_id), `idx_site_visits_status` (status)
+
+RLS policies:
+
+| Policy                    | Command | Roles  | USING                                                                                                                     | WITH CHECK                      |
+| ------------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| site_visits: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                           |                                 |
+| site_visits: admin insert | INSERT  | public |                                                                                                                           | `((SELECT private.is_admin()))` |
+| site_visits: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                           | `((SELECT private.is_admin()))` |
+| site_visits: select       | SELECT  | public | `((SELECT private.is_admin()) OR request_id IN (SELECT id FROM renovation_requests WHERE user_id = (SELECT auth.uid())))` |                                 |
+
+#### `quotations`
+
+_Created in `002_renovation_requests.sql`._
+
+| Column                 | Type             | Null | Default            | Keys / notes                                                                                              |
+| ---------------------- | ---------------- | ---- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `id`                   | UUID             | no   | uuid_generate_v4() | PK                                                                                                        |
+| `quotation_number`     | TEXT             | no   |                    | unique                                                                                                    |
+| `request_id`           | UUID             | no   |                    | FK → renovation_requests.id                                                                               |
+| `site_visit_id`        | UUID             | yes  |                    | FK → site_visits.id                                                                                       |
+| `customer_name`        | TEXT             | no   |                    |                                                                                                           |
+| `customer_mobile`      | TEXT             | no   |                    |                                                                                                           |
+| `customer_email`       | TEXT             | yes  |                    |                                                                                                           |
+| `project_address`      | TEXT             | no   |                    |                                                                                                           |
+| `project_title`        | TEXT             | no   |                    |                                                                                                           |
+| `project_scope`        | TEXT             | yes  |                    |                                                                                                           |
+| `line_items`           | JSONB            | no   | '[]'               |                                                                                                           |
+| `subtotal`             | NUMERIC(12,2)    | no   | 0                  |                                                                                                           |
+| `gst_rate`             | NUMERIC(5,2)     | no   | 18                 |                                                                                                           |
+| `gst_amount`           | NUMERIC(12,2)    | no   | 0                  |                                                                                                           |
+| `discount_amount`      | NUMERIC(12,2)    | no   | 0                  |                                                                                                           |
+| `total_amount`         | NUMERIC(12,2)    | no   | 0                  |                                                                                                           |
+| `payment_schedule`     | JSONB            | no   | '[]'               |                                                                                                           |
+| `status`               | quotation_status | no   | 'draft'            |                                                                                                           |
+| `validity_days`        | INTEGER          | no   | 30                 |                                                                                                           |
+| `terms_and_conditions` | TEXT             | yes  |                    |                                                                                                           |
+| `notes`                | TEXT             | yes  |                    |                                                                                                           |
+| `accepted_at`          | TIMESTAMPTZ      | yes  |                    |                                                                                                           |
+| `rejected_at`          | TIMESTAMPTZ      | yes  |                    |                                                                                                           |
+| `rejection_reason`     | TEXT             | yes  |                    |                                                                                                           |
+| `created_by`           | UUID             | yes  |                    | FK → auth.users.id                                                                                        |
+| `created_at`           | TIMESTAMPTZ      | no   | NOW()              |                                                                                                           |
+| `updated_at`           | TIMESTAMPTZ      | no   | NOW()              |                                                                                                           |
+| `sent_at`              | TIMESTAMPTZ      | yes  |                    |                                                                                                           |
+| `viewed_at`            | TIMESTAMPTZ      | yes  |                    |                                                                                                           |
+| `project_area_sqft`    | NUMERIC(10,2)    | yes  |                    | check: project_area_sqft IS NULL OR (project_area_sqft > 0 AND project_area_sqft <= 100000); added in 008 |
+
+Indexes (besides PK/unique constraints): `idx_quotations_created` (created_at DESC), `idx_quotations_created_by` (created_by), `idx_quotations_request` (request_id), `idx_quotations_site_visit` (site_visit_id), `idx_quotations_status` (status)
+
+RLS policies:
+
+| Policy                   | Command | Roles  | USING                                                                                                                                                        | WITH CHECK                                                                                                                |
+| ------------------------ | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| quotations: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                                              |                                                                                                                           |
+| quotations: admin insert | INSERT  | public |                                                                                                                                                              | `((SELECT private.is_admin()))`                                                                                           |
+| quotations: select       | SELECT  | public | `((SELECT private.is_admin()) OR (status <> 'draft' AND request_id IN (SELECT id FROM renovation_requests WHERE user_id = (SELECT auth.uid()))))`            |                                                                                                                           |
+| quotations: update       | UPDATE  | public | `((SELECT private.is_admin()) OR (status IN ('sent', 'viewed') AND request_id IN (SELECT id FROM renovation_requests WHERE user_id = (SELECT auth.uid()))))` | `((SELECT private.is_admin()) OR request_id IN (SELECT id FROM renovation_requests WHERE user_id = (SELECT auth.uid())))` |
+
+#### `warranty_requests`
+
+_Created in `002_renovation_requests.sql`._
+
+| Column                 | Type                    | Null | Default            | Keys / notes       |
+| ---------------------- | ----------------------- | ---- | ------------------ | ------------------ |
+| `id`                   | UUID                    | no   | uuid_generate_v4() | PK                 |
+| `booking_id`           | UUID                    | yes  |                    | FK → bookings.id   |
+| `quotation_id`         | UUID                    | yes  |                    | FK → quotations.id |
+| `user_id`              | UUID                    | no   |                    | FK → auth.users.id |
+| `issue_category`       | TEXT                    | no   |                    |                    |
+| `description`          | TEXT                    | no   |                    |                    |
+| `photo_urls`           | TEXT[]                  | no   | '{}'               |                    |
+| `preferred_visit_time` | TEXT                    | yes  |                    |                    |
+| `status`               | warranty_request_status | no   | 'new'              |                    |
+| `admin_notes`          | TEXT                    | yes  |                    |                    |
+| `resolution_notes`     | TEXT                    | yes  |                    |                    |
+| `resolved_at`          | TIMESTAMPTZ             | yes  |                    |                    |
+| `created_at`           | TIMESTAMPTZ             | no   | NOW()              |                    |
+| `updated_at`           | TIMESTAMPTZ             | no   | NOW()              |                    |
+
+Indexes (besides PK/unique constraints): `idx_warranty_requests_booking` (booking_id), `idx_warranty_requests_quotation` (quotation_id), `idx_warranty_requests_user` (user_id)
+
+RLS policies:
+
+| Policy                          | Command | Roles  | USING                                                            | WITH CHECK                                                                                                                                                         |
+| ------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| warranty_requests: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                                                                                                                                                    |
+| warranty_requests: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))`                                                                                                                                    |
+| warranty_requests: insert       | INSERT  | public |                                                                  | `((SELECT private.is_admin()) OR (user_id = (SELECT auth.uid()) AND status = 'new' AND admin_notes IS NULL AND resolution_notes IS NULL AND resolved_at IS NULL A` |
+| warranty_requests: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                                                                                                                                                    |
+
+#### `project_updates`
+
+_Created in `004_project_updates.sql`._
+
+| Column        | Type            | Null | Default            | Keys / notes                       |
+| ------------- | --------------- | ---- | ------------------ | ---------------------------------- |
+| `id`          | UUID            | no   | uuid_generate_v4() | PK                                 |
+| `booking_id`  | UUID            | no   |                    | FK → bookings.id ON DELETE CASCADE |
+| `category`    | update_category | no   | 'progress'         |                                    |
+| `title`       | TEXT            | yes  |                    |                                    |
+| `description` | TEXT            | yes  |                    |                                    |
+| `photo_urls`  | TEXT[]          | no   | '{}'               |                                    |
+| `created_by`  | UUID            | yes  |                    | FK → auth.users.id                 |
+| `is_public`   | BOOLEAN         | no   | TRUE               |                                    |
+| `created_at`  | TIMESTAMPTZ     | no   | NOW()              |                                    |
+| `updated_at`  | TIMESTAMPTZ     | no   | NOW()              |                                    |
+
+Indexes (besides PK/unique constraints): `idx_project_updates_booking` (booking_id), `idx_project_updates_created` (created_at DESC), `idx_project_updates_created_by` (created_by)
+
+RLS policies:
+
+| Policy                        | Command | Roles  | USING                                                                                                                               | WITH CHECK                      |
+| ----------------------------- | ------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| project_updates: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                     |                                 |
+| project_updates: admin insert | INSERT  | public |                                                                                                                                     | `((SELECT private.is_admin()))` |
+| project_updates: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                                     | `((SELECT private.is_admin()))` |
+| project_updates: select       | SELECT  | public | `((SELECT private.is_admin()) OR (is_public AND booking_id IN (SELECT id FROM bookings WHERE homeowner_id = (SELECT auth.uid()))))` |                                 |
+
+#### `project_messages`
+
+_Created in `004_project_updates.sql`._
+
+| Column            | Type           | Null | Default            | Keys / notes                       |
+| ----------------- | -------------- | ---- | ------------------ | ---------------------------------- |
+| `id`              | UUID           | no   | uuid_generate_v4() | PK                                 |
+| `booking_id`      | UUID           | no   |                    | FK → bookings.id ON DELETE CASCADE |
+| `sender`          | message_sender | no   |                    |                                    |
+| `sender_id`       | UUID           | no   |                    | FK → auth.users.id                 |
+| `body`            | TEXT           | yes  |                    |                                    |
+| `attachment_urls` | TEXT[]         | no   | '{}'               |                                    |
+| `is_read`         | BOOLEAN        | no   | FALSE              |                                    |
+| `created_at`      | TIMESTAMPTZ    | no   | NOW()              |                                    |
+
+Indexes (besides PK/unique constraints): `idx_project_messages_booking` (booking_id), `idx_project_messages_created` (created_at ASC), `idx_project_messages_sender` (sender_id)
+
+RLS policies:
+
+| Policy                         | Command | Roles  | USING                                                                                                               | WITH CHECK                                                                                                                                                         |
+| ------------------------------ | ------- | ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| project_messages: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                     |                                                                                                                                                                    |
+| project_messages: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                     | `((SELECT private.is_admin()))`                                                                                                                                    |
+| project_messages: insert       | INSERT  | public |                                                                                                                     | `((SELECT private.is_admin()) OR (sender = 'homeowner' AND sender_id = (SELECT auth.uid()) AND booking_id IN (SELECT id FROM bookings WHERE homeowner_id = (SELEC` |
+| project_messages: select       | SELECT  | public | `((SELECT private.is_admin()) OR booking_id IN (SELECT id FROM bookings WHERE homeowner_id = (SELECT auth.uid())))` |                                                                                                                                                                    |
+
+#### `customer_properties`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column          | Type          | Null | Default            | Keys / notes                                                                             |
+| --------------- | ------------- | ---- | ------------------ | ---------------------------------------------------------------------------------------- |
+| `id`            | UUID          | no   | uuid_generate_v4() | PK                                                                                       |
+| `user_id`       | UUID          | no   |                    | FK → auth.users.id ON DELETE CASCADE                                                     |
+| `label`         | TEXT          | no   | 'My home'          |                                                                                          |
+| `address_line`  | TEXT          | no   |                    |                                                                                          |
+| `locality`      | TEXT          | yes  |                    |                                                                                          |
+| `city`          | TEXT          | no   |                    | check: city IN ('Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurugram', 'Faridabad') |
+| `pincode`       | TEXT          | yes  |                    | check: pincode IS NULL OR pincode ~ '^[0-9]{6}$'                                         |
+| `property_type` | TEXT          | yes  |                    |                                                                                          |
+| `area_sqft`     | NUMERIC(10,2) | yes  |                    | check: area_sqft IS NULL OR (area_sqft > 0 AND area_sqft <= 100000)                      |
+| `booking_id`    | UUID          | yes  |                    | FK → bookings.id ON DELETE SET NULL                                                      |
+| `is_default`    | BOOLEAN       | no   | FALSE              |                                                                                          |
+| `created_at`    | TIMESTAMPTZ   | no   | NOW()              |                                                                                          |
+| `updated_at`    | TIMESTAMPTZ   | no   | NOW()              |                                                                                          |
+
+Indexes (besides PK/unique constraints): `idx_customer_properties_booking` (booking_id), `idx_customer_properties_user` (user_id)
+
+RLS policies:
+
+| Policy                          | Command | Roles  | USING                                                            | WITH CHECK                                                       |
+| ------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| customer_properties: delete own | DELETE  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                                                  |
+| customer_properties: insert own | INSERT  | public |                                                                  | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |
+| customer_properties: select     | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                                                  |
+| customer_properties: update own | UPDATE  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |
+
+#### `maintenance_services`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                  | Type                 | Null | Default            | Keys / notes                                                                |
+| ----------------------- | -------------------- | ---- | ------------------ | --------------------------------------------------------------------------- |
+| `id`                    | UUID                 | no   | uuid_generate_v4() | PK                                                                          |
+| `slug`                  | TEXT                 | no   |                    | unique                                                                      |
+| `category`              | maintenance_category | no   |                    |                                                                             |
+| `name`                  | TEXT                 | no   |                    |                                                                             |
+| `summary`               | TEXT                 | no   |                    |                                                                             |
+| `description`           | TEXT                 | no   |                    |                                                                             |
+| `inclusions`            | TEXT[]               | no   | '{}'               |                                                                             |
+| `exclusions`            | TEXT[]               | no   | '{}'               |                                                                             |
+| `indicative_price_from` | NUMERIC(12,2)        | yes  |                    | check: indicative_price_from IS NULL OR indicative_price_from >= 0          |
+| `indicative_price_to`   | NUMERIC(12,2)        | yes  |                    | check: indicative_price_to IS NULL OR indicative_price_to >= 0              |
+| `price_unit`            | TEXT                 | no   | 'per_visit'        | check: price_unit IN ('per_visit', 'per_unit', 'per_sqft', 'on_inspection') |
+| `price_note`            | TEXT                 | yes  |                    |                                                                             |
+| `photos_helpful`        | BOOLEAN              | no   | TRUE               |                                                                             |
+| `membership_eligible`   | BOOLEAN              | no   | TRUE               |                                                                             |
+| `is_active`             | BOOLEAN              | no   | TRUE               |                                                                             |
+| `sort_order`            | INTEGER              | no   | 0                  |                                                                             |
+| `created_at`            | TIMESTAMPTZ          | no   | NOW()              |                                                                             |
+| `updated_at`            | TIMESTAMPTZ          | no   | NOW()              |                                                                             |
+
+Table constraints: CHECK (indicative_price_to IS NULL OR indicative_price_from IS NULL OR indicative_price_to >= indicative_price_from)
+
+Indexes (besides PK/unique constraints): `idx_maintenance_services_active` (is_active, sort_order), `idx_maintenance_services_category` (category)
+
+RLS policies:
+
+| Policy                             | Command | Roles  | USING                                        | WITH CHECK                      |
+| ---------------------------------- | ------- | ------ | -------------------------------------------- | ------------------------------- |
+| maintenance_services: admin delete | DELETE  | public | `((SELECT private.is_admin()))`              |                                 |
+| maintenance_services: admin insert | INSERT  | public |                                              | `((SELECT private.is_admin()))` |
+| maintenance_services: admin update | UPDATE  | public | `((SELECT private.is_admin()))`              | `((SELECT private.is_admin()))` |
+| maintenance_services: select       | SELECT  | public | `(is_active OR (SELECT private.is_admin()))` |                                 |
+
+#### `maintenance_plans`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                          | Type                          | Null | Default            | Keys / notes                                                           |
+| ------------------------------- | ----------------------------- | ---- | ------------------ | ---------------------------------------------------------------------- |
+| `id`                            | UUID                          | no   | uuid_generate_v4() | PK                                                                     |
+| `code`                          | TEXT                          | no   |                    | unique                                                                 |
+| `name`                          | TEXT                          | no   |                    |                                                                        |
+| `tagline`                       | TEXT                          | yes  |                    |                                                                        |
+| `description`                   | TEXT                          | no   | ''                 |                                                                        |
+| `annual_price`                  | NUMERIC(12,2)                 | yes  |                    | check: annual_price IS NULL OR annual_price >= 0                       |
+| `monthly_price`                 | NUMERIC(12,2)                 | yes  |                    | check: monthly_price IS NULL OR monthly_price >= 0                     |
+| `term_months`                   | INTEGER                       | no   | 12                 | check: term_months BETWEEN 1 AND 36                                    |
+| `included_visits`               | INTEGER                       | no   | 0                  | check: included_visits >= 0                                            |
+| `inspection_frequency_per_year` | INTEGER                       | no   | 0                  | check: inspection_frequency_per_year BETWEEN 0 AND 12                  |
+| `discount_percent`              | NUMERIC(5,2)                  | no   | 0                  | check: discount_percent BETWEEN 0 AND 100                              |
+| `service_credit_amount`         | NUMERIC(12,2)                 | no   | 0                  | check: service_credit_amount >= 0                                      |
+| `max_benefit_per_service`       | NUMERIC(12,2)                 | yes  |                    | check: max_benefit_per_service IS NULL OR max_benefit_per_service >= 0 |
+| `max_annual_benefit`            | NUMERIC(12,2)                 | yes  |                    | check: max_annual_benefit IS NULL OR max_annual_benefit >= 0           |
+| `eligible_categories`           | maintenance_category[]        | no   | '{}'               |                                                                        |
+| `labour_included`               | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `parts_included`                | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `priority_booking`              | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `priority_support`              | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `emergency_support`             | maintenance_emergency_support | no   | 'none'             |                                                                        |
+| `emergency_notes`               | TEXT                          | yes  |                    |                                                                        |
+| `benefits`                      | TEXT[]                        | no   | '{}'               |                                                                        |
+| `exclusions`                    | TEXT[]                        | no   | '{}'               |                                                                        |
+| `eligibility_notes`             | TEXT                          | yes  |                    |                                                                        |
+| `requires_homeserve_project`    | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `is_active`                     | BOOLEAN                       | no   | FALSE              |                                                                        |
+| `sort_order`                    | INTEGER                       | no   | 0                  |                                                                        |
+| `created_at`                    | TIMESTAMPTZ                   | no   | NOW()              |                                                                        |
+| `updated_at`                    | TIMESTAMPTZ                   | no   | NOW()              |                                                                        |
+
+Indexes (besides PK/unique constraints): none
+
+RLS policies:
+
+| Policy                          | Command | Roles  | USING                                        | WITH CHECK                      |
+| ------------------------------- | ------- | ------ | -------------------------------------------- | ------------------------------- |
+| maintenance_plans: admin delete | DELETE  | public | `((SELECT private.is_admin()))`              |                                 |
+| maintenance_plans: admin insert | INSERT  | public |                                              | `((SELECT private.is_admin()))` |
+| maintenance_plans: admin update | UPDATE  | public | `((SELECT private.is_admin()))`              | `((SELECT private.is_admin()))` |
+| maintenance_plans: select       | SELECT  | public | `(is_active OR (SELECT private.is_admin()))` |                                 |
+
+#### `maintenance_subscriptions`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                     | Type              | Null | Default            | Keys / notes                      |
+| -------------------------- | ----------------- | ---- | ------------------ | --------------------------------- |
+| `id`                       | UUID              | no   | uuid_generate_v4() | PK                                |
+| `user_id`                  | UUID              | no   |                    | FK → auth.users.id                |
+| `plan_id`                  | UUID              | no   |                    | FK → maintenance_plans.id         |
+| `property_id`              | UUID              | no   |                    | FK → customer_properties.id       |
+| `status`                   | membership_status | no   | 'pending_payment'  |                                   |
+| `plan_snapshot`            | JSONB             | no   |                    |                                   |
+| `price_paid`               | NUMERIC(12,2)     | no   |                    | check: price_paid >= 0            |
+| `start_date`               | DATE              | yes  |                    |                                   |
+| `end_date`                 | DATE              | yes  |                    |                                   |
+| `renewed_from_id`          | UUID              | yes  |                    | FK → maintenance_subscriptions.id |
+| `cancel_at_period_end`     | BOOLEAN           | no   | FALSE              |                                   |
+| `cancelled_at`             | TIMESTAMPTZ       | yes  |                    |                                   |
+| `cancellation_reason`      | TEXT              | yes  |                    |                                   |
+| `renewal_reminder_sent_at` | TIMESTAMPTZ       | yes  |                    |                                   |
+| `expiry_notice_sent_at`    | TIMESTAMPTZ       | yes  |                    |                                   |
+| `razorpay_subscription_id` | TEXT              | yes  |                    |                                   |
+| `created_by`               | UUID              | yes  |                    | FK → auth.users.id                |
+| `created_at`               | TIMESTAMPTZ       | no   | NOW()              |                                   |
+| `updated_at`               | TIMESTAMPTZ       | no   | NOW()              |                                   |
+
+Indexes (besides PK/unique constraints): `idx_msub_created_by` (created_by), `idx_msub_plan` (plan_id), `idx_msub_property` (property_id), `idx_msub_renewed_from` (renewed_from_id), `idx_msub_status_end` (status, end_date), `idx_msub_user` (user_id), `uq_msub_active_per_property` UNIQUE (property_id) WHERE status = 'active', `uq_msub_pending_per_property` UNIQUE (property_id) WHERE status = 'pending_payment', `uq_msub_upcoming_per_property` UNIQUE (property_id) WHERE status = 'upcoming'
+
+RLS policies:
+
+| Policy                                  | Command | Roles  | USING                                                            | WITH CHECK                      |
+| --------------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| maintenance_subscriptions: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| maintenance_subscriptions: admin insert | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| maintenance_subscriptions: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| maintenance_subscriptions: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `maintenance_requests`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                   | Type                       | Null | Default            | Keys / notes                                                                                  |
+| ------------------------ | -------------------------- | ---- | ------------------ | --------------------------------------------------------------------------------------------- |
+| `id`                     | UUID                       | no   | uuid_generate_v4() | PK                                                                                            |
+| `request_number`         | TEXT                       | no   |                    | unique                                                                                        |
+| `user_id`                | UUID                       | no   |                    | FK → auth.users.id                                                                            |
+| `service_id`             | UUID                       | no   |                    | FK → maintenance_services.id                                                                  |
+| `category`               | maintenance_category       | no   |                    |                                                                                               |
+| `property_id`            | UUID                       | no   |                    | FK → customer_properties.id                                                                   |
+| `address_snapshot`       | TEXT                       | no   |                    |                                                                                               |
+| `city`                   | TEXT                       | no   |                    |                                                                                               |
+| `booking_id`             | UUID                       | yes  |                    | FK → bookings.id ON DELETE SET NULL                                                           |
+| `subscription_id`        | UUID                       | yes  |                    | FK → maintenance_subscriptions.id                                                             |
+| `status`                 | maintenance_request_status | no   | 'requested'        |                                                                                               |
+| `urgency`                | TEXT                       | no   | 'routine'          | check: urgency IN ('routine', 'urgent')                                                       |
+| `description`            | TEXT                       | no   |                    |                                                                                               |
+| `preferred_date`         | DATE                       | yes  |                    |                                                                                               |
+| `preferred_slot`         | TEXT                       | yes  |                    | check: preferred_slot IS NULL OR preferred_slot IN ('morning', 'afternoon', 'evening', 'any') |
+| `assigned_to`            | UUID                       | yes  |                    | FK → auth.users.id                                                                            |
+| `team_label`             | TEXT                       | yes  |                    |                                                                                               |
+| `visit_fee`              | NUMERIC(12,2)              | no   | 0                  | check: visit_fee >= 0                                                                         |
+| `labour_charge`          | NUMERIC(12,2)              | no   | 0                  | check: labour_charge >= 0                                                                     |
+| `materials_cost`         | NUMERIC(12,2)              | no   | 0                  | check: materials_cost >= 0                                                                    |
+| `materials`              | JSONB                      | no   | '[]'               |                                                                                               |
+| `membership_discount`    | NUMERIC(12,2)              | no   | 0                  | check: membership_discount >= 0                                                               |
+| `membership_credit_used` | NUMERIC(12,2)              | no   | 0                  | check: membership_credit_used >= 0                                                            |
+| `amount_due`             | NUMERIC(12,2)              | no   | 0                  | check: amount_due >= 0                                                                        |
+| `payment_status`         | TEXT                       | no   | 'not_required'     | check: payment_status IN ('not_required', 'pending', 'paid', 'waived')                        |
+| `paid_at`                | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `completion_summary`     | TEXT                       | yes  |                    |                                                                                               |
+| `confirmed_at`           | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `completed_at`           | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `customer_confirmed_at`  | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `closed_at`              | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `cancelled_at`           | TIMESTAMPTZ                | yes  |                    |                                                                                               |
+| `cancellation_reason`    | TEXT                       | yes  |                    |                                                                                               |
+| `created_at`             | TIMESTAMPTZ                | no   | NOW()              |                                                                                               |
+| `updated_at`             | TIMESTAMPTZ                | no   | NOW()              |                                                                                               |
+| `retain_until`           | DATE                       | yes  |                    | added in 029                                                                                  |
+
+Indexes (besides PK/unique constraints): `idx_mreq_assigned` (assigned_to), `idx_mreq_booking` (booking_id), `idx_mreq_property` (property_id), `idx_mreq_service` (service_id), `idx_mreq_status` (status, created_at DESC), `idx_mreq_subscription` (subscription_id), `idx_mreq_user` (user_id, created_at DESC)
+
+RLS policies:
+
+| Policy                                  | Command | Roles  | USING                                                            | WITH CHECK                      |
+| --------------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| maintenance_requests: admin delete      | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| maintenance_requests: admin insert      | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| maintenance_requests: admin update      | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| maintenance_requests: select            | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+| maintenance_requests: technician select | SELECT  | public | `(private.is_assigned_technician(id))`                           |                                 |
+
+#### `maintenance_visits`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column           | Type                     | Null | Default            | Keys / notes                                                     |
+| ---------------- | ------------------------ | ---- | ------------------ | ---------------------------------------------------------------- |
+| `id`             | UUID                     | no   | uuid_generate_v4() | PK                                                               |
+| `request_id`     | UUID                     | no   |                    | FK → maintenance_requests.id ON DELETE CASCADE                   |
+| `scheduled_date` | DATE                     | no   |                    |                                                                  |
+| `time_window`    | TEXT                     | no   | 'any'              | check: time_window IN ('morning', 'afternoon', 'evening', 'any') |
+| `status`         | maintenance_visit_status | no   | 'scheduled'        |                                                                  |
+| `notes`          | TEXT                     | yes  |                    |                                                                  |
+| `completed_at`   | TIMESTAMPTZ              | yes  |                    |                                                                  |
+| `created_by`     | UUID                     | yes  |                    | FK → auth.users.id                                               |
+| `created_at`     | TIMESTAMPTZ              | no   | NOW()              |                                                                  |
+| `updated_at`     | TIMESTAMPTZ              | no   | NOW()              |                                                                  |
+| `technician_id`  | UUID                     | yes  |                    | FK → auth.users.id; added in 021                                 |
+
+Indexes (besides PK/unique constraints): `idx_mvisit_created_by` (created_by), `idx_mvisit_date` (scheduled_date, status), `idx_mvisit_request` (request_id), `idx_mvisit_technician` (technician_id)
+
+RLS policies:
+
+| Policy                                | Command | Roles  | USING                                                                                                                      | WITH CHECK                      |
+| ------------------------------------- | ------- | ------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| maintenance_visits: admin delete      | DELETE  | public | `((SELECT private.is_admin()))`                                                                                            |                                 |
+| maintenance_visits: admin insert      | INSERT  | public |                                                                                                                            | `((SELECT private.is_admin()))` |
+| maintenance_visits: admin update      | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                            | `((SELECT private.is_admin()))` |
+| maintenance_visits: select            | SELECT  | public | `((SELECT private.is_admin()) OR request_id IN (SELECT id FROM maintenance_requests WHERE user_id = (SELECT auth.uid())))` |                                 |
+| maintenance_visits: technician select | SELECT  | public | `(technician_id = (SELECT auth.uid()))`                                                                                    |                                 |
+
+#### `maintenance_request_events`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                | Type                       | Null | Default            | Keys / notes                                             |
+| --------------------- | -------------------------- | ---- | ------------------ | -------------------------------------------------------- |
+| `id`                  | UUID                       | no   | uuid_generate_v4() | PK                                                       |
+| `request_id`          | UUID                       | no   |                    | FK → maintenance_requests.id ON DELETE CASCADE           |
+| `actor_id`            | UUID                       | yes  |                    | FK → auth.users.id                                       |
+| `actor_role`          | TEXT                       | no   |                    | check: actor_role IN ('customer', 'homeserve', 'system') |
+| `event_type`          | TEXT                       | no   |                    |                                                          |
+| `from_status`         | maintenance_request_status | yes  |                    |                                                          |
+| `to_status`           | maintenance_request_status | yes  |                    |                                                          |
+| `body`                | TEXT                       | yes  |                    |                                                          |
+| `visible_to_customer` | BOOLEAN                    | no   | TRUE               |                                                          |
+| `metadata`            | JSONB                      | no   | '{}'               |                                                          |
+| `created_at`          | TIMESTAMPTZ                | no   | NOW()              |                                                          |
+
+Indexes (besides PK/unique constraints): `idx_mevent_actor` (actor_id), `idx_mevent_request` (request_id, created_at)
+
+RLS policies:
+
+| Policy                                   | Command | Roles  | USING                                                                                                                                                | WITH CHECK                      |
+| ---------------------------------------- | ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| maintenance_request_events: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                                      |                                 |
+| maintenance_request_events: admin insert | INSERT  | public |                                                                                                                                                      | `((SELECT private.is_admin()))` |
+| maintenance_request_events: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                                                      | `((SELECT private.is_admin()))` |
+| maintenance_request_events: select       | SELECT  | public | `((SELECT private.is_admin()) OR (visible_to_customer AND request_id IN (SELECT id FROM maintenance_requests WHERE user_id = (SELECT auth.uid()))))` |                                 |
+
+#### `maintenance_request_media`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                | Type        | Null | Default            | Keys / notes                                                       |
+| --------------------- | ----------- | ---- | ------------------ | ------------------------------------------------------------------ |
+| `id`                  | UUID        | no   | uuid_generate_v4() | PK                                                                 |
+| `request_id`          | UUID        | no   |                    | FK → maintenance_requests.id ON DELETE CASCADE                     |
+| `storage_path`        | TEXT        | no   |                    | unique                                                             |
+| `kind`                | TEXT        | no   | 'customer_photo'   | check: kind IN ('customer_photo', 'before', 'after', 'completion') |
+| `caption`             | TEXT        | yes  |                    |                                                                    |
+| `visible_to_customer` | BOOLEAN     | no   | TRUE               |                                                                    |
+| `uploaded_by`         | UUID        | yes  |                    | FK → auth.users.id                                                 |
+| `created_at`          | TIMESTAMPTZ | no   | NOW()              |                                                                    |
+
+Indexes (besides PK/unique constraints): `idx_mmedia_request` (request_id), `idx_mmedia_uploader` (uploaded_by)
+
+RLS policies:
+
+| Policy                                       | Command | Roles  | USING                                                                                                                                                | WITH CHECK                      |
+| -------------------------------------------- | ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| maintenance_request_media: admin delete      | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                                      |                                 |
+| maintenance_request_media: admin insert      | INSERT  | public |                                                                                                                                                      | `((SELECT private.is_admin()))` |
+| maintenance_request_media: admin update      | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                                                      | `((SELECT private.is_admin()))` |
+| maintenance_request_media: select            | SELECT  | public | `((SELECT private.is_admin()) OR (visible_to_customer AND request_id IN (SELECT id FROM maintenance_requests WHERE user_id = (SELECT auth.uid()))))` |                                 |
+| maintenance_request_media: technician select | SELECT  | public | `(request_id IN (SELECT request_id FROM public.maintenance_visits WHERE technician_id = (SELECT auth.uid())))`                                       |                                 |
+
+#### `subscription_usage`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column            | Type                 | Null | Default            | Keys / notes                                                                         |
+| ----------------- | -------------------- | ---- | ------------------ | ------------------------------------------------------------------------------------ |
+| `id`              | UUID                 | no   | uuid_generate_v4() | PK                                                                                   |
+| `subscription_id` | UUID                 | no   |                    | FK → maintenance_subscriptions.id ON DELETE CASCADE                                  |
+| `request_id`      | UUID                 | yes  |                    | FK → maintenance_requests.id ON DELETE CASCADE                                       |
+| `usage_type`      | TEXT                 | no   |                    | check: usage_type IN ('visit', 'inspection', 'discount', 'credit', 'visit_coverage') |
+| `category`        | maintenance_category | yes  |                    |                                                                                      |
+| `quantity`        | INTEGER              | no   | 1                  | check: quantity >= 0                                                                 |
+| `amount`          | NUMERIC(12,2)        | no   | 0                  | check: amount >= 0                                                                   |
+| `note`            | TEXT                 | yes  |                    |                                                                                      |
+| `created_by`      | UUID                 | yes  |                    | FK → auth.users.id                                                                   |
+| `created_at`      | TIMESTAMPTZ          | no   | NOW()              |                                                                                      |
+
+Indexes (besides PK/unique constraints): `idx_susage_created_by` (created_by), `idx_susage_request` (request_id), `idx_susage_subscription` (subscription_id, usage_type)
+
+RLS policies:
+
+| Policy                           | Command | Roles  | USING                                                                                                                                | WITH CHECK                      |
+| -------------------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| subscription_usage: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                                                                                      |                                 |
+| subscription_usage: admin insert | INSERT  | public |                                                                                                                                      | `((SELECT private.is_admin()))` |
+| subscription_usage: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                                      | `((SELECT private.is_admin()))` |
+| subscription_usage: select       | SELECT  | public | `((SELECT private.is_admin()) OR subscription_id IN (SELECT id FROM maintenance_subscriptions WHERE user_id = (SELECT auth.uid())))` |                                 |
+
+#### `maintenance_payments`
+
+_Created in `011_maintenance_core.sql`._
+
+| Column                | Type           | Null | Default            | Keys / notes                                           |
+| --------------------- | -------------- | ---- | ------------------ | ------------------------------------------------------ |
+| `id`                  | UUID           | no   | uuid_generate_v4() | PK                                                     |
+| `user_id`             | UUID           | no   |                    | FK → auth.users.id                                     |
+| `kind`                | TEXT           | no   |                    | check: kind IN ('membership', 'request_charge')        |
+| `subscription_id`     | UUID           | yes  |                    | FK → maintenance_subscriptions.id                      |
+| `request_id`          | UUID           | yes  |                    | FK → maintenance_requests.id                           |
+| `razorpay_order_id`   | TEXT           | no   |                    | unique                                                 |
+| `razorpay_payment_id` | TEXT           | yes  |                    |                                                        |
+| `razorpay_signature`  | TEXT           | yes  |                    |                                                        |
+| `amount`              | NUMERIC(12,2)  | no   |                    | check: amount > 0                                      |
+| `currency`            | TEXT           | no   | 'INR'              |                                                        |
+| `status`              | payment_status | no   | 'created'          |                                                        |
+| `description`         | TEXT           | yes  |                    |                                                        |
+| `raw_webhook_payload` | JSONB          | yes  |                    |                                                        |
+| `created_at`          | TIMESTAMPTZ    | no   | NOW()              |                                                        |
+| `updated_at`          | TIMESTAMPTZ    | no   | NOW()              |                                                        |
+| `method`              | TEXT           | no   | 'razorpay'         | check: method IN ('razorpay', 'offline'); added in 016 |
+| `reference`           | TEXT           | yes  |                    | added in 016                                           |
+| `recorded_by`         | UUID           | yes  |                    | FK → auth.users.id; added in 016                       |
+
+Table constraints: CHECK ((kind = 'membership' AND subscription_id IS NOT NULL AND request_id IS NULL) OR (kind = 'request_charge' AND requ
+
+Indexes (besides PK/unique constraints): `idx_mpay_payment_id` (razorpay_payment_id), `idx_mpay_recorded_by` (recorded_by), `idx_mpay_request` (request_id), `idx_mpay_subscription` (subscription_id), `idx_mpay_user` (user_id, created_at DESC)
+
+RLS policies:
+
+| Policy                             | Command | Roles  | USING                                                            | WITH CHECK                      |
+| ---------------------------------- | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| maintenance_payments: admin delete | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| maintenance_payments: admin insert | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| maintenance_payments: admin update | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| maintenance_payments: select       | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `admin_audit_log`
+
+_Created in `016_maintenance_completion.sql`._
+
+| Column        | Type        | Null | Default            | Keys / notes       |
+| ------------- | ----------- | ---- | ------------------ | ------------------ |
+| `id`          | UUID        | no   | uuid_generate_v4() | PK                 |
+| `actor_id`    | UUID        | yes  |                    | FK → auth.users.id |
+| `action`      | TEXT        | no   |                    |                    |
+| `entity_type` | TEXT        | no   |                    |                    |
+| `entity_id`   | UUID        | yes  |                    |                    |
+| `summary`     | TEXT        | no   |                    |                    |
+| `details`     | JSONB       | no   | '{}'               |                    |
+| `created_at`  | TIMESTAMPTZ | no   | NOW()              |                    |
+
+Indexes (besides PK/unique constraints): `idx_admin_audit_log_actor` (actor_id, created_at DESC), `idx_admin_audit_log_entity` (entity_type, entity_id), `idx_audit_actor` (actor_id), `idx_audit_created` (created_at DESC), `idx_audit_entity` (entity_type, entity_id)
+
+RLS policies:
+
+| Policy                        | Command | Roles  | USING                           | WITH CHECK                      |
+| ----------------------------- | ------- | ------ | ------------------------------- | ------------------------------- |
+| admin_audit_log: admin insert | INSERT  | public |                                 | `((SELECT private.is_admin()))` |
+| admin_audit_log: admin select | SELECT  | public | `((SELECT private.is_admin()))` |                                 |
+
+#### `theme_saves`
+
+_Created in `020_theme_saves.sql`._
+
+| Column       | Type        | Null | Default            | Keys / notes |
+| ------------ | ----------- | ---- | ------------------ | ------------ |
+| `id`         | UUID        | no   | uuid_generate_v4() | PK           |
+| `theme_slug` | TEXT        | no   |                    |              |
+| `device_id`  | UUID        | no   |                    |              |
+| `created_at` | TIMESTAMPTZ | no   | NOW()              |              |
+
+Table constraints: UNIQUE (theme_slug, device_id)
+
+Indexes (besides PK/unique constraints): `idx_theme_saves_slug` (theme_slug)
+
+RLS policies:
+
+_None (RLS on, deny-all: service role only)._
+
+#### `support_tickets`
+
+_Created in `022_support_tickets.sql`._
+
+| Column          | Type                    | Null | Default            | Keys / notes                                   |
+| --------------- | ----------------------- | ---- | ------------------ | ---------------------------------------------- |
+| `id`            | UUID                    | no   | uuid_generate_v4() | PK                                             |
+| `ticket_number` | TEXT                    | no   |                    | unique                                         |
+| `user_id`       | UUID                    | yes  |                    | FK → auth.users.id                             |
+| `name`          | TEXT                    | no   |                    |                                                |
+| `email`         | TEXT                    | no   |                    |                                                |
+| `phone`         | TEXT                    | yes  |                    |                                                |
+| `subject`       | TEXT                    | no   |                    |                                                |
+| `category`      | support_ticket_category | no   | 'general'          |                                                |
+| `status`        | support_ticket_status   | no   | 'open'             |                                                |
+| `source`        | TEXT                    | no   | 'contact_form'     | check: source IN ('contact_form', 'dashboard') |
+| `created_at`    | TIMESTAMPTZ             | no   | NOW()              |                                                |
+| `updated_at`    | TIMESTAMPTZ             | no   | NOW()              |                                                |
+| `resolved_at`   | TIMESTAMPTZ             | yes  |                    |                                                |
+| `retain_until`  | DATE                    | yes  |                    | added in 029                                   |
+
+Indexes (besides PK/unique constraints): `idx_support_tickets_status` (status), `idx_support_tickets_user` (user_id)
+
+RLS policies:
+
+| Policy                               | Command | Roles  | USING                                                            | WITH CHECK                      |
+| ------------------------------------ | ------- | ------ | ---------------------------------------------------------------- | ------------------------------- |
+| support_tickets: admin delete        | DELETE  | public | `((SELECT private.is_admin()))`                                  |                                 |
+| support_tickets: admin insert        | INSERT  | public |                                                                  | `((SELECT private.is_admin()))` |
+| support_tickets: admin update        | UPDATE  | public | `((SELECT private.is_admin()))`                                  | `((SELECT private.is_admin()))` |
+| support_tickets: select own or admin | SELECT  | public | `(user_id = (SELECT auth.uid()) OR (SELECT private.is_admin()))` |                                 |
+
+#### `support_ticket_messages`
+
+_Created in `022_support_tickets.sql`._
+
+| Column        | Type        | Null | Default            | Keys / notes                                    |
+| ------------- | ----------- | ---- | ------------------ | ----------------------------------------------- |
+| `id`          | UUID        | no   | uuid_generate_v4() | PK                                              |
+| `ticket_id`   | UUID        | no   |                    | FK → support_tickets.id ON DELETE CASCADE       |
+| `sender_role` | TEXT        | no   |                    | check: sender_role IN ('customer', 'homeserve') |
+| `body`        | TEXT        | no   |                    |                                                 |
+| `created_at`  | TIMESTAMPTZ | no   | NOW()              |                                                 |
+
+Indexes (besides PK/unique constraints): `idx_support_ticket_msgs_tkt` (ticket_id)
+
+RLS policies:
+
+| Policy                                       | Command | Roles  | USING                                                                                                                | WITH CHECK                      |
+| -------------------------------------------- | ------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| support_ticket_messages: admin delete        | DELETE  | public | `((SELECT private.is_admin()))`                                                                                      |                                 |
+| support_ticket_messages: admin insert        | INSERT  | public |                                                                                                                      | `((SELECT private.is_admin()))` |
+| support_ticket_messages: admin update        | UPDATE  | public | `((SELECT private.is_admin()))`                                                                                      | `((SELECT private.is_admin()))` |
+| support_ticket_messages: select own or admin | SELECT  | public | `(ticket_id IN (SELECT id FROM support_tickets WHERE user_id = (SELECT auth.uid())) OR (SELECT private.is_admin()))` |                                 |
+
+#### `project_photos`
+
+_Created in `027_project_photos.sql`._
+
+| Column                | Type        | Null | Default            | Keys / notes                                                              |
+| --------------------- | ----------- | ---- | ------------------ | ------------------------------------------------------------------------- |
+| `id`                  | UUID        | no   | uuid_generate_v4() | PK                                                                        |
+| `booking_id`          | UUID        | no   |                    | FK → bookings.id ON DELETE CASCADE                                        |
+| `update_id`           | UUID        | yes  |                    | FK → project_updates.id ON DELETE SET NULL                                |
+| `storage_path`        | TEXT        | no   |                    | unique                                                                    |
+| `kind`                | TEXT        | no   | 'progress'         | check: kind IN ('before', 'progress', 'milestone', 'after', 'completion') |
+| `caption`             | TEXT        | yes  |                    |                                                                           |
+| `visible_to_customer` | BOOLEAN     | no   | TRUE               |                                                                           |
+| `uploaded_by`         | UUID        | yes  |                    | FK → auth.users.id                                                        |
+| `created_at`          | TIMESTAMPTZ | no   | NOW()              |                                                                           |
+
+Indexes (besides PK/unique constraints): `idx_project_photos_booking` (booking_id), `idx_project_photos_update` (update_id), `idx_project_photos_uploader` (uploaded_by)
+
+RLS policies:
+
+| Policy                         | Command | Roles  | USING                                                                                                            | WITH CHECK                      |
+| ------------------------------ | ------- | ------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| project_photos: admin all      | ALL     | public | `((SELECT private.is_admin()))`                                                                                  | `((SELECT private.is_admin()))` |
+| project_photos: homeowner read | SELECT  | public | `( visible_to_customer AND booking_id IN ( SELECT id FROM bookings WHERE homeowner_id = (SELECT auth.uid()) ) )` |                                 |
+
+#### `erasure_requests`
+
+_Created in `028_data_erasure.sql`._
+
+| Column             | Type                   | Null | Default            | Keys / notes       |
+| ------------------ | ---------------------- | ---- | ------------------ | ------------------ |
+| `id`               | UUID                   | no   | uuid_generate_v4() | PK                 |
+| `request_number`   | TEXT                   | no   |                    | unique             |
+| `user_id`          | UUID                   | no   |                    | FK → auth.users.id |
+| `email_at_request` | TEXT                   | no   |                    |                    |
+| `name_at_request`  | TEXT                   | no   |                    |                    |
+| `status`           | erasure_request_status | no   | 'pending'          |                    |
+| `customer_notes`   | TEXT                   | yes  |                    |                    |
+| `admin_notes`      | TEXT                   | yes  |                    |                    |
+| `rejection_reason` | TEXT                   | yes  |                    |                    |
+| `created_at`       | TIMESTAMPTZ            | no   | NOW()              |                    |
+| `reviewed_at`      | TIMESTAMPTZ            | yes  |                    |                    |
+| `reviewed_by`      | UUID                   | yes  |                    | FK → auth.users.id |
+| `approved_at`      | TIMESTAMPTZ            | yes  |                    |                    |
+| `approved_by`      | UUID                   | yes  |                    | FK → auth.users.id |
+| `executed_at`      | TIMESTAMPTZ            | yes  |                    |                    |
+| `executed_by`      | UUID                   | yes  |                    | FK → auth.users.id |
+| `completed_at`     | TIMESTAMPTZ            | yes  |                    |                    |
+| `deletion_summary` | JSONB                  | yes  |                    |                    |
+
+Table constraints: CONSTRAINT one_active_per_user UNIQUE NULLS NOT DISTINCT (user_id, status)
+
+Indexes (besides PK/unique constraints): `uq_erasure_one_active` UNIQUE (user_id) WHERE status IN ('pending', 'in_review', 'approved', 'executing')
+
+RLS policies:
+
+| Policy                            | Command | Roles  | USING                             | WITH CHECK                      |
+| --------------------------------- | ------- | ------ | --------------------------------- | ------------------------------- |
+| erasure_requests: admin all       | ALL     | public | `((SELECT private.is_admin()))`   | `((SELECT private.is_admin()))` |
+| erasure_requests: customer select | SELECT  | public | `(user_id = (SELECT auth.uid()))` |                                 |
+
+#### `erasure_audit_log`
+
+_Created in `028_data_erasure.sql`._
+
+| Column       | Type        | Null | Default            | Keys / notes                               |
+| ------------ | ----------- | ---- | ------------------ | ------------------------------------------ |
+| `id`         | UUID        | no   | uuid_generate_v4() | PK                                         |
+| `request_id` | UUID        | no   |                    | FK → erasure_requests.id ON DELETE CASCADE |
+| `actor_id`   | UUID        | yes  |                    | FK → auth.users.id                         |
+| `action`     | TEXT        | no   |                    |                                            |
+| `details`    | JSONB       | no   | '{}'               |                                            |
+| `created_at` | TIMESTAMPTZ | no   | NOW()              |                                            |
+
+Indexes (besides PK/unique constraints): none
+
+RLS policies:
+
+| Policy                       | Command | Roles  | USING                           | WITH CHECK                      |
+| ---------------------------- | ------- | ------ | ------------------------------- | ------------------------------- |
+| erasure_audit_log: admin all | ALL     | public | `((SELECT private.is_admin()))` | `((SELECT private.is_admin()))` |
+
+#### `contractor_applications`
+
+_Created in `030_contractor_applications.sql`._
+
+| Column             | Type                          | Null | Default            | Keys / notes       |
+| ------------------ | ----------------------------- | ---- | ------------------ | ------------------ |
+| `id`               | UUID                          | no   | uuid_generate_v4() | PK                 |
+| `full_name`        | TEXT                          | no   |                    |                    |
+| `email`            | TEXT                          | yes  |                    |                    |
+| `phone`            | TEXT                          | no   |                    |                    |
+| `city`             | TEXT                          | yes  |                    |                    |
+| `experience_years` | INTEGER                       | no   | 0                  |                    |
+| `specializations`  | service_category[]            | no   | '{}'               |                    |
+| `message`          | TEXT                          | yes  |                    |                    |
+| `status`           | contractor_application_status | no   | 'pending'          |                    |
+| `admin_notes`      | TEXT                          | yes  |                    |                    |
+| `rejection_reason` | TEXT                          | yes  |                    |                    |
+| `reviewed_by`      | UUID                          | yes  |                    | FK → auth.users.id |
+| `reviewed_at`      | TIMESTAMPTZ                   | yes  |                    |                    |
+| `approved_user_id` | UUID                          | yes  |                    | FK → auth.users.id |
+| `created_at`       | TIMESTAMPTZ                   | no   | NOW()              |                    |
+
+Indexes (besides PK/unique constraints): `idx_contractor_applications_email` (email), `idx_contractor_applications_status` (status)
+
+RLS policies:
+
+| Policy                             | Command | Roles  | USING                           | WITH CHECK                      |
+| ---------------------------------- | ------- | ------ | ------------------------------- | ------------------------------- |
+| contractor_applications: admin all | ALL     | public | `((SELECT private.is_admin()))` | `((SELECT private.is_admin()))` |
+
+#### Storage policies (`storage.objects`)
+
+| Policy                          | Command | Roles         | USING                                                                                                                                                                                                      | WITH CHECK                                                                              |
+| ------------------------------- | ------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| avatars: own delete             | DELETE  | authenticated | `(bucket_id = 'avatars' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text)`                                                                                                                    |                                                                                         |
+| avatars: own update             | UPDATE  | authenticated | `(bucket_id = 'avatars' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text)`                                                                                                                    |                                                                                         |
+| avatars: own write              | INSERT  | authenticated |                                                                                                                                                                                                            | `(bucket_id = 'avatars' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text)` |
+| lead-attachments: admin manage  | ALL     | authenticated | `(bucket_id = 'lead-attachments' AND (SELECT private.is_admin()))`                                                                                                                                         | `(bucket_id = 'lead-attachments' AND (SELECT private.is_admin()))`                      |
+| maintenance-media: admin manage | ALL     | authenticated | `(bucket_id = 'maintenance-media' AND (SELECT private.is_admin()))`                                                                                                                                        | `(bucket_id = 'maintenance-media' AND (SELECT private.is_admin()))`                     |
+| maintenance-media: read         | SELECT  | authenticated | `(bucket_id = 'maintenance-media' AND ((SELECT private.is_admin()) OR EXISTS (SELECT 1 FROM public.maintenance_request_media m JOIN public.maintenance_requests r ON r.id = m.request_id WHERE m.storage_` |                                                                                         |
+| project-media: admin manage     | ALL     | authenticated | `(bucket_id = 'project-media' AND (SELECT private.is_admin()))`                                                                                                                                            | `(bucket_id = 'project-media' AND (SELECT private.is_admin()))`                         |
+| project-media: read             | SELECT  | authenticated | `( bucket_id = 'project-media' AND ( (SELECT private.is_admin()) OR EXISTS ( SELECT 1 FROM public.project_photos pp JOIN public.bookings b ON b.id = pp.booking_id WHERE pp.storage_path = storage.object` |                                                                                         |
+
+---
+
+## Change log
+
+| Date       | Migration file | What changed                                                                                                                                                                                                                                                                                                                                                          | Why                             |
+| ---------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| 2026-11-23 | none           | First version (draft at repo root): frontend audit, schema of 001–032, proposals                                                                                                                                                                                                                                                                                      | Owner asked for a database plan |
+| 2026-11-23 | none           | Moved to `docs/DATABASE.md` as the single source of truth; schema detail moved here from `docs/AUDIT.md` §4/§9; added live-vs-migrations audit of production `bswcryjjogsroxdtaqwa` (empty: DIFF-1–DIFF-6); planned changes revised to the owner's decisions (Q4: projects stay static, so no portfolio table or public bucket); push plan added. No database changed | Owner brief, Phase 2            |
