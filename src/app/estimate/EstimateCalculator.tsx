@@ -100,12 +100,13 @@ export default function EstimateCalculator({ initial }: { initial?: InitialEstim
           scope: leadScope.length ? leadScope : ['other'],
           fullName: lead.name.trim(),
           mobile: lead.mobile,
-          notes: `Saved from the cost estimator (${quality} finish).`,
+          notes: 'Saved from the cost estimator.',
           sizeMode: sz?.sizeMode,
           areaSqft: sz?.areaSqft,
           rooms: sz?.rooms,
           estimateLow: totalLow,
           estimateHigh: totalHigh,
+          estimateQuality: quality,
         }),
       })
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Could not save')

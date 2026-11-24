@@ -70,6 +70,7 @@ export async function POST(req: NextRequest) {
         rooms_detail: d.sizeMode === 'room_wise' ? rooms : [],
         estimate_low: d.estimateLow ?? null,
         estimate_high: d.estimateHigh ?? null,
+        estimate_quality: d.estimateQuality ?? null,
         is_new_property: d.isNewProperty,
         scope: d.scope,
         scope_other: d.scopeOther ?? null,

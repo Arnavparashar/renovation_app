@@ -6,6 +6,7 @@ import { PrivacyNotice } from '@/components/privacy/PrivacyNotice'
 import { SizeInput } from '@/components/size/SizeInput'
 import { DEFAULT_SIZE, computeSize, formatBoth, sizePayload, type SizeValue } from '@/lib/size'
 import { trackEvent } from '@/lib/analytics'
+import type { QualityTier } from '@/lib/estimate'
 import {
   ArrowRight,
   ArrowLeft,
@@ -114,7 +115,13 @@ const STEPS = [
 interface Props {
   defaultTheme?: string
   /** Prefill carried over from the estimator (size, scope, indicative range). */
-  initial?: { size?: SizeValue | null; scope?: string[]; estimateLow?: number; estimateHigh?: number }
+  initial?: {
+    size?: SizeValue | null
+    scope?: string[]
+    estimateLow?: number
+    estimateHigh?: number
+    estimateQuality?: QualityTier
+  }
 }
 
 const BHK_TO_PROPERTY: Record<string, string> = {
@@ -183,6 +190,7 @@ export default function RenovationRequestForm({ defaultTheme, initial }: Props) 
           approximateArea: sizeRes.areaSqft > 0 ? formatBoth(sizeRes.areaSqft) : '',
           ...(sizePayload(size) ?? {}),
           ...(initial?.estimateLow ? { estimateLow: initial.estimateLow, estimateHigh: initial.estimateHigh } : {}),
+          ...(initial?.estimateQuality ? { estimateQuality: initial.estimateQuality } : {}),
         }),
       })
       if (!res.ok) {

@@ -69,3 +69,24 @@ describe('POST /api/renovation-requests (T4.1 new-lead email)', () => {
     expect(mail.sendRawEmail).not.toHaveBeenCalled()
   })
 })
+
+describe('POST /api/renovation-requests: finish tier (T6.7a, column estimate_quality)', () => {
+  it('saves the tier in estimate_quality', async () => {
+    const { status } = await post({ ...lead, estimateLow: 100000, estimateHigh: 150000, estimateQuality: 'Premium' })
+    expect(status).toBe(200)
+    const [insert] = state.admin.where('renovation_requests', 'insert')
+    expect(insert.payload).toMatchObject({ estimate_quality: 'Premium', estimate_low: 100000, estimate_high: 150000 })
+  })
+
+  it('saves null when no tier is sent', async () => {
+    expect((await post(lead)).status).toBe(200)
+    expect(state.admin.where('renovation_requests', 'insert')[0].payload).toMatchObject({ estimate_quality: null })
+  })
+
+  it('rejects an unknown tier with 400 and saves nothing', async () => {
+    const { status, body } = await post({ ...lead, estimateQuality: 'Ultra' })
+    expect(status).toBe(400)
+    expect(body.error).toBe('Unknown finish tier')
+    expect(state.admin.where('renovation_requests', 'insert')).toHaveLength(0)
+  })
+})

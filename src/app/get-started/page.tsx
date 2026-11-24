@@ -2,6 +2,7 @@ import { MarketingNav } from '@/components/shared/Navigation'
 import RenovationRequestForm from './RenovationRequestForm'
 import { decodeSize } from '@/lib/size'
 import { THEMES } from '@/lib/themes/data'
+import { parseQualityTier } from '@/lib/estimate'
 
 type SP = Record<string, string | string[] | undefined>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
@@ -53,6 +54,7 @@ export default async function GetStartedPage({ searchParams }: { searchParams: P
             scope: one(sp.scope)?.split(',').filter(Boolean).slice(0, 8),
             estimateLow: Number.isFinite(lo) && lo > 0 ? lo : undefined,
             estimateHigh: Number.isFinite(hi) && hi > 0 ? hi : undefined,
+            estimateQuality: parseQualityTier(one(sp.quality)),
           }}
         />
       </main>

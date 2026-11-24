@@ -37,6 +37,22 @@ describe('renovationRequestSchema (public lead form)', () => {
   ])('rejects %s', (_label, patch) => {
     expect(renovationRequestSchema.safeParse({ ...lead, ...patch }).success).toBe(false)
   })
+
+  // T6.7a: estimate_quality (migration 033) allows exactly these four tiers.
+  it.each(['Essential', 'Standard', 'Premium', 'Luxury'])('accepts finish tier %s', (tier) => {
+    expect(renovationRequestSchema.parse({ ...lead, estimateQuality: tier }).estimateQuality).toBe(tier)
+  })
+
+  it('treats a missing or empty finish tier as none', () => {
+    expect(renovationRequestSchema.parse(lead).estimateQuality).toBeUndefined()
+    expect(renovationRequestSchema.parse({ ...lead, estimateQuality: '' }).estimateQuality).toBeNull()
+  })
+
+  it.each([['Ultra'], ['premium'], [' Premium'], [3], [true]])('rejects finish tier %j', (tier) => {
+    const r = renovationRequestSchema.safeParse({ ...lead, estimateQuality: tier })
+    expect(r.success).toBe(false)
+    if (!r.success) expect(r.error.issues[0].path).toEqual(['estimateQuality'])
+  })
 })
 
 describe('bookingSchema', () => {

@@ -35,6 +35,11 @@ export const NCR_CITIES = ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Guru
 export const QUALITY_TIERS = ['Essential', 'Standard', 'Premium', 'Luxury'] as const
 export type QualityTier = (typeof QUALITY_TIERS)[number]
 
+/** Returns the tier when `v` is exactly one of QUALITY_TIERS (e.g. from a URL), else undefined. */
+export function parseQualityTier(v: unknown): QualityTier | undefined {
+  return (QUALITY_TIERS as readonly unknown[]).includes(v) ? (v as QualityTier) : undefined
+}
+
 // Map quality tier to DELHI_NCR_PRICING keys
 const QUALITY_KEY: Record<QualityTier, 'essential' | 'standard' | 'premium' | 'luxury'> = {
   Essential: 'essential',

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { DELHI_NCR_PRICING, ESTIMATOR_SCOPE_TO_LEAD, SERVICE_BASE, calcEstimate, formatINR } from './estimate'
+import {
+  DELHI_NCR_PRICING,
+  ESTIMATOR_SCOPE_TO_LEAD,
+  QUALITY_TIERS,
+  SERVICE_BASE,
+  calcEstimate,
+  formatINR,
+  parseQualityTier,
+} from './estimate'
 
 describe('calcEstimate', () => {
   it('per-sq-ft services: rate × area, ±15%', () => {
@@ -41,5 +49,14 @@ describe('formatINR', () => {
     expect(formatINR(250000)).toBe('₹2.5L')
     expect(formatINR(18700)).toBe('₹19K')
     expect(formatINR(950)).toBe('₹950')
+  })
+})
+
+describe('parseQualityTier', () => {
+  it('returns a known tier', () => {
+    for (const t of QUALITY_TIERS) expect(parseQualityTier(t)).toBe(t)
+  })
+  it.each([[undefined], [''], ['premium'], ['Ultra'], [['Premium']]])('returns undefined for %j', (v) => {
+    expect(parseQualityTier(v)).toBeUndefined()
   })
 })

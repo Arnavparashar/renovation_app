@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { QUALITY_TIERS } from '@/lib/estimate'
 
 export const signUpSchema = z.object({
   full_name: z.string().min(2, 'Full name must be at least 2 characters'),
@@ -90,6 +91,12 @@ export const renovationRequestSchema = z.object({
   // Indicative range the visitor saw in the estimator (informational only).
   estimateLow: z.number().nonnegative().max(1e9).nullish(),
   estimateHigh: z.number().nonnegative().max(1e9).nullish(),
+  // Finish tier chosen in the estimator (column estimate_quality, migration 033). Only the four
+  // tiers the DB CHECK allows; anything else is rejected with 400.
+  estimateQuality: z.preprocess(
+    emptyToNull,
+    z.enum(QUALITY_TIERS, { errorMap: () => ({ message: 'Unknown finish tier' }) }).nullish(),
+  ),
 })
 
 export const milestoneUpdateSchema = z.object({

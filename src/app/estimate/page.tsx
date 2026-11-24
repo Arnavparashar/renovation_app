@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { MarketingNav, Footer } from '@/components/shared/Navigation'
 import EstimateCalculator from './EstimateCalculator'
 import { decodeSize } from '@/lib/size'
-import { QUALITY_TIERS, SERVICE_BASE, type QualityTier } from '@/lib/estimate'
+import { SERVICE_BASE, parseQualityTier } from '@/lib/estimate'
 
 export const metadata: Metadata = {
   title: 'Renovation Cost Estimator — Delhi NCR',
@@ -32,7 +32,7 @@ export default async function EstimatePage({
         initial={{
           size: decodeSize(sp),
           scope,
-          quality: (QUALITY_TIERS as readonly string[]).includes(q ?? '') ? (q as QualityTier) : undefined,
+          quality: parseQualityTier(q),
         }}
       />
       <Footer />

@@ -207,6 +207,17 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                 ₹{Math.round(Number(lead.estimate_low)).toLocaleString('en-IN')} – ₹
                 {Math.round(Number(lead.estimate_high)).toLocaleString('en-IN')}
               </strong>
+              {lead.estimate_quality && (
+                <>
+                  {' '}
+                  at <strong className="text-stone-800">{lead.estimate_quality}</strong> finish
+                </>
+              )}
+            </p>
+          )}
+          {lead.estimate_quality && !(lead.estimate_low && lead.estimate_high) && (
+            <p className="border border-ink-900/15 bg-white px-5 py-3 text-xs text-stone-500">
+              Finish tier chosen in the estimator: <strong className="text-stone-800">{lead.estimate_quality}</strong>
             </p>
           )}
 
