@@ -27,7 +27,7 @@ CREATE TYPE erasure_request_status AS ENUM (
 );
 
 CREATE TABLE erasure_requests (
-  id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_number  TEXT NOT NULL UNIQUE,
   user_id         UUID NOT NULL REFERENCES auth.users(id),
   -- Contact details captured at request time (may be anonymised later)
@@ -91,7 +91,7 @@ CREATE POLICY "erasure_requests: admin all" ON erasure_requests FOR ALL
 
 -- Audit trail for erasure actions
 CREATE TABLE erasure_audit_log (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id  UUID NOT NULL REFERENCES erasure_requests(id) ON DELETE CASCADE,
   actor_id    UUID REFERENCES auth.users(id),
   action      TEXT NOT NULL,

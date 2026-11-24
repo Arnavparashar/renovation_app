@@ -2,23 +2,27 @@ import { NextResponse } from 'next/server'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 type Admin = ReturnType<typeof createAdminClient>
 
+/** `isAdmin` = role 'admin' AND an MFA-verified (aal2) session. Use it, never `role === 'admin'`, to grant admin access. */
 export type Auth =
-  | { ok: true; user: User; admin: Admin; role: string }
-  | { ok: false; res: NextResponse }
+  { ok: true; user: User; admin: Admin; role: string; isAdmin: boolean } | { ok: false; res: NextResponse }
 
 const deny = (status: number, error: string): Auth => ({ ok: false, res: NextResponse.json({ error }, { status }) })
 
 /** Signed-in user (server-verified). `admin` is the service-role client for writes the API has authorised. */
 export async function requireUser(): Promise<Auth> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return deny(401, 'Unauthorized')
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  return { ok: true, user, admin, role: profile?.role ?? 'homeowner' }
+  const role = profile?.role ?? 'homeowner'
+  return { ok: true, user, admin, role, isAdmin: await isMfaAdmin(supabase, role) }
 }
 
 /**
@@ -36,14 +40,8 @@ export async function requireAdmin(): Promise<Auth> {
   const a = await requireUser()
   if (!a.ok) return a
   if (a.role !== 'admin') return deny(403, 'Forbidden')
-
   // MFA check: the session must be at Authenticator Assurance Level 2
-  const supabase = await createClient()
-  const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-  if (mfaData?.currentLevel !== 'aal2') {
-    return deny(403, 'MFA verification required. Please complete two-factor authentication.')
-  }
-
+  if (!a.isAdmin) return deny(403, 'MFA verification required. Please complete two-factor authentication.')
   return a
 }
 

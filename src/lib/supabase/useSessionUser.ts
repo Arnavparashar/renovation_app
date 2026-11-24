@@ -27,7 +27,10 @@ export function useSessionUser(): { user: SessionUser | null; loading: boolean }
 
     async function resolve(authUser: { id: string; email?: string | null } | null | undefined) {
       if (!authUser) {
-        if (active) { setUser(null); setLoading(false) }
+        if (active) {
+          setUser(null)
+          setLoading(false)
+        }
         return
       }
       const { data: profile } = await supabase

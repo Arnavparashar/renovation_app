@@ -67,14 +67,14 @@ export interface Service {
 export type BookingType = 'instant' | 'project'
 
 export type BookingStatus =
-  | 'pending'           // created, awaiting payment
-  | 'payment_pending'   // payment initiated
-  | 'confirmed'         // payment received
-  | 'assigned'          // contractor assigned
-  | 'in_progress'       // work started
-  | 'milestone_1_done'  // project: 1st milestone complete (40% due)
-  | 'milestone_2_done'  // project: 2nd milestone complete (40% due)
-  | 'completed'         // work finished, pending review
+  | 'pending' // created, awaiting payment
+  | 'payment_pending' // payment initiated
+  | 'confirmed' // payment received
+  | 'assigned' // contractor assigned
+  | 'in_progress' // work started
+  | 'milestone_1_done' // project: 1st milestone complete (next milestone payment due)
+  | 'milestone_2_done' // project: 2nd milestone complete (final milestone payment due)
+  | 'completed' // work finished, pending review
   | 'cancelled'
   | 'refunded'
 

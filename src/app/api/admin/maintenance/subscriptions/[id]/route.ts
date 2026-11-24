@@ -18,25 +18,55 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (!parsed.success) return NextResponse.json({ error: 'Invalid action' }, { status: 400 })
   const act = parsed.data
 
-  const { data: sub } = await admin.from('maintenance_subscriptions').select('id, status, plan_snapshot').eq('id', params.id).maybeSingle()
+  const { data: sub } = await admin
+    .from('maintenance_subscriptions')
+    .select('id, status, plan_snapshot')
+    .eq('id', params.id)
+    .maybeSingle()
   if (!sub) return NextResponse.json({ error: 'Membership not found' }, { status: 404 })
 
   if (act.action === 'record_inspection') {
-    if (sub.status !== 'active') return NextResponse.json({ error: 'Inspections can only be recorded on an active membership.' }, { status: 409 })
-    const total = Number((sub.plan_snapshot as { inspection_frequency_per_year?: number }).inspection_frequency_per_year ?? 0)
-    const { data: used } = await admin.from('subscription_usage').select('quantity').eq('subscription_id', sub.id).eq('usage_type', 'inspection')
+    if (sub.status !== 'active')
+      return NextResponse.json({ error: 'Inspections can only be recorded on an active membership.' }, { status: 409 })
+    const total = Number(
+      (sub.plan_snapshot as { inspection_frequency_per_year?: number }).inspection_frequency_per_year ?? 0,
+    )
+    const { data: used } = await admin
+      .from('subscription_usage')
+      .select('quantity')
+      .eq('subscription_id', sub.id)
+      .eq('usage_type', 'inspection')
     const usedCount = (used ?? []).reduce((s, u) => s + u.quantity, 0)
-    if (usedCount >= total) return NextResponse.json({ error: 'All included inspections have already been recorded.' }, { status: 409 })
-    await admin.from('subscription_usage').insert({ subscription_id: sub.id, usage_type: 'inspection', quantity: 1, amount: 0, note: act.note ?? null, created_by: user.id })
+    if (usedCount >= total)
+      return NextResponse.json({ error: 'All included inspections have already been recorded.' }, { status: 409 })
+    await admin.from('subscription_usage').insert({
+      subscription_id: sub.id,
+      usage_type: 'inspection',
+      quantity: 1,
+      amount: 0,
+      note: act.note ?? null,
+      created_by: user.id,
+    })
     return NextResponse.json({ ok: true })
   }
 
   if (!['active', 'upcoming', 'pending_payment'].includes(sub.status)) {
     return NextResponse.json({ error: 'This membership is already ended.' }, { status: 409 })
   }
-  await admin.from('maintenance_subscriptions').update({
-    status: 'cancelled', cancelled_at: new Date().toISOString(), cancellation_reason: act.reason ?? 'Cancelled by HomeServe',
-  }).eq('id', sub.id)
-  await logAdmin(admin, user.id, { action: 'membership.cancel', entity_type: 'membership', entity_id: sub.id, summary: `Cancelled a membership (${sub.status})`, details: { reason: act.reason ?? null } })
+  await admin
+    .from('maintenance_subscriptions')
+    .update({
+      status: 'cancelled',
+      cancelled_at: new Date().toISOString(),
+      cancellation_reason: act.reason ?? 'Cancelled by HomeServe',
+    })
+    .eq('id', sub.id)
+  await logAdmin(admin, user.id, {
+    action: 'membership.cancel',
+    entity_type: 'membership',
+    entity_id: sub.id,
+    summary: `Cancelled a membership (${sub.status})`,
+    details: { reason: act.reason ?? null },
+  })
   return NextResponse.json({ ok: true })
 }

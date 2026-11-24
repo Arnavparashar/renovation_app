@@ -8,11 +8,7 @@ import SiteVisitForm from './SiteVisitForm'
 
 export const metadata: Metadata = { title: 'Schedule Site Visit — Admin' }
 
-export default async function NewSiteVisitPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ request?: string }>
-}) {
+export default async function NewSiteVisitPage({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const { request: requestId } = await searchParams
 
   const cookieStore = cookies()
@@ -21,7 +17,9 @@ export default async function NewSiteVisitPage({
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -29,7 +27,9 @@ export default async function NewSiteVisitPage({
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   if (profile?.role !== 'admin') redirect('/homeowner/dashboard')
@@ -44,7 +44,11 @@ export default async function NewSiteVisitPage({
   return (
     <div className="p-6 lg:p-8 max-w-2xl space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/admin/site-visits" aria-label="Back" className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors">
+        <Link
+          href="/admin/site-visits"
+          aria-label="Back"
+          className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors"
+        >
           <ArrowLeft size={16} className="text-stone-500" />
         </Link>
         <div>
@@ -53,10 +57,7 @@ export default async function NewSiteVisitPage({
         </div>
       </div>
 
-      <SiteVisitForm
-        requests={requests ?? []}
-        defaultRequestId={requestId}
-      />
+      <SiteVisitForm requests={requests ?? []} defaultRequestId={requestId} />
     </div>
   )
 }

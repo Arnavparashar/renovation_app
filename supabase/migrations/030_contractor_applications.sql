@@ -16,7 +16,7 @@
 CREATE TYPE contractor_application_status AS ENUM ('pending', 'approved', 'rejected');
 
 CREATE TABLE contractor_applications (
-  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name         TEXT NOT NULL,
   -- Nullable: phone is the primary contact for a trade applicant, many of whom won't use email
   -- day to day. An email is still required to actually create a login account (Supabase Auth

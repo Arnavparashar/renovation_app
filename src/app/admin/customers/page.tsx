@@ -14,7 +14,9 @@ export default async function AdminCustomersPage() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -22,11 +24,12 @@ export default async function AdminCustomersPage() {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('user_profiles').select('role').eq('user_id', user.id).single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   if (profile?.role !== 'admin') redirect('/homeowner/dashboard')
 
   // Fetch all homeowner profiles, joined with request count
@@ -38,9 +41,7 @@ export default async function AdminCustomersPage() {
 
   // For each customer, count their requests and active projects
   // We do this via a separate query to avoid complex joins at the DB layer
-  const { data: requestCounts } = await supabase
-    .from('renovation_requests')
-    .select('user_id')
+  const { data: requestCounts } = await supabase.from('renovation_requests').select('user_id')
 
   const { data: projectCounts } = await supabase
     .from('bookings')
@@ -49,11 +50,11 @@ export default async function AdminCustomersPage() {
     .neq('status', 'cancelled')
 
   const reqMap = new Map<string, number>()
-  ;(requestCounts ?? []).forEach(r => {
+  ;(requestCounts ?? []).forEach((r) => {
     if (r.user_id) reqMap.set(r.user_id, (reqMap.get(r.user_id) ?? 0) + 1)
   })
   const projMap = new Map<string, { active: number; completed: number }>()
-  ;(projectCounts ?? []).forEach(p => {
+  ;(projectCounts ?? []).forEach((p) => {
     if (!projMap.has(p.homeowner_id)) projMap.set(p.homeowner_id, { active: 0, completed: 0 })
     const entry = projMap.get(p.homeowner_id)!
     if (p.status === 'completed') entry.completed++
@@ -62,7 +63,6 @@ export default async function AdminCustomersPage() {
 
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-6xl">
-
       <div>
         <h1 className="page-title">Customers</h1>
         <p className="text-sm text-stone-500 mt-0.5">{(customers ?? []).length} registered homeowners</p>
@@ -82,11 +82,13 @@ export default async function AdminCustomersPage() {
                 <th className="text-center panel-title px-4 py-3">Requests</th>
                 <th className="text-center panel-title px-4 py-3 hidden md:table-cell">Projects</th>
                 <th className="text-right panel-title px-4 py-3 hidden lg:table-cell">Joined</th>
-                <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {(customers ?? []).map(c => {
+              {(customers ?? []).map((c) => {
                 const requests = reqMap.get(c.user_id) ?? 0
                 const projects = projMap.get(c.user_id)
                 return (
@@ -107,9 +109,11 @@ export default async function AdminCustomersPage() {
                       {c.phone && <p className="text-xs text-stone-400">{c.phone}</p>}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-semibold ${
-                        requests > 0 ? 'bg-cobalt-100 text-cobalt-700' : 'bg-stone-100 text-stone-400'
-                      }`}>
+                      <span
+                        className={`inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-semibold ${
+                          requests > 0 ? 'bg-cobalt-100 text-cobalt-700' : 'bg-stone-100 text-stone-400'
+                        }`}
+                      >
                         {requests}
                       </span>
                     </td>
@@ -138,12 +142,18 @@ export default async function AdminCustomersPage() {
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell text-right">
                       <span className="text-xs text-stone-400">
-                        {new Date(c.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {new Date(c.created_at).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/admin/customers/${c.user_id}`}
-                        aria-label="Open customer" className="flex items-center justify-center h-7 w-7 coarse:h-11 coarse:w-11 border border-ink-900/25 hover:border-ink-900 hover:text-cobalt-600 transition-colors text-stone-600"
+                      <Link
+                        href={`/admin/customers/${c.user_id}`}
+                        aria-label="Open customer"
+                        className="flex items-center justify-center h-7 w-7 coarse:h-11 coarse:w-11 border border-ink-900/25 hover:border-ink-900 hover:text-cobalt-600 transition-colors text-stone-600"
                       >
                         <ArrowUpRight size={13} />
                       </Link>

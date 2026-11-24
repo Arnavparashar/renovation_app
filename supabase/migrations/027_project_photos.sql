@@ -23,7 +23,7 @@
 -- ── Project photos table ────────────────────────────────────────────────────
 
 CREATE TABLE project_photos (
-  id                   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id           UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
   update_id            UUID REFERENCES project_updates(id) ON DELETE SET NULL,
   storage_path         TEXT NOT NULL UNIQUE,          -- relative path in project-media bucket

@@ -23,8 +23,14 @@ export function ChangePasswordForm() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    if (password.length < 8) { setError('Use at least 8 characters.'); return }
-    if (password !== confirm) { setError('Passwords do not match.'); return }
+    if (password.length < 8) {
+      setError('Use at least 8 characters.')
+      return
+    }
+    if (password !== confirm) {
+      setError('Passwords do not match.')
+      return
+    }
     startTransition(async () => {
       const { error: err } = await createClient().auth.updateUser({ password })
       if (err) {
@@ -40,7 +46,9 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="p-5 border border-ink-900/15 bg-white space-y-4">
-      <p className="panel-title flex items-center gap-2"><KeyRound size={14} /> Change Password</p>
+      <p className="panel-title flex items-center gap-2">
+        <KeyRound size={14} /> Change Password
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           label="New password"

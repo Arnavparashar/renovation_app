@@ -17,7 +17,9 @@ interface ContractorProfileUpdate {
 
 export async function updateContractorProfile(data: ContractorProfileUpdate): Promise<{ error?: string } | undefined> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   // Update user_profiles

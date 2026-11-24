@@ -24,7 +24,9 @@ const requestSchema = z.object({
  */
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json().catch(() => ({}))
@@ -36,11 +38,7 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient()
 
   // Get the user's profile for their name
-  const { data: profile } = await admin
-    .from('user_profiles')
-    .select('full_name')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await admin.from('user_profiles').select('full_name').eq('user_id', user.id).single()
 
   // Check for an existing active request
   const { data: existing } = await admin
@@ -63,11 +61,11 @@ export async function POST(req: NextRequest) {
   const { data, error } = await admin
     .from('erasure_requests')
     .insert({
-      user_id:          user.id,
+      user_id: user.id,
       email_at_request: user.email ?? 'unknown',
-      name_at_request:  profile?.full_name ?? 'Unknown',
-      customer_notes:   parsed.data.reason ?? null,
-      status:           'pending',
+      name_at_request: profile?.full_name ?? 'Unknown',
+      customer_notes: parsed.data.reason ?? null,
+      status: 'pending',
     })
     .select('id, request_number, status, created_at')
     .single()
@@ -77,12 +75,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Could not record your request. Please try again.' }, { status: 500 })
   }
 
-  return NextResponse.json({
-    success: true,
-    message: 'Your erasure request has been received. We will review it within 30 days.',
-    request_number: data.request_number,
-    status: data.status,
-  }, { status: 201 })
+  return NextResponse.json(
+    {
+      success: true,
+      message: 'Your erasure request has been received. We will review it within 30 days.',
+      request_number: data.request_number,
+      status: data.status,
+    },
+    { status: 201 },
+  )
 }
 
 /**
@@ -92,7 +93,9 @@ export async function POST(req: NextRequest) {
  */
 export async function GET(): Promise<NextResponse> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = createAdminClient()

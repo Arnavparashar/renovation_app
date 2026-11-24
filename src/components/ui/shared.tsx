@@ -17,12 +17,12 @@ const buttonBase =
   'inline-flex items-center justify-center gap-2 font-semibold select-none touch-manipulation transition-colors duration-200 ease-smooth focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40'
 
 const buttonVariants: Record<string, string> = {
-  primary:   'bg-ink-900 text-white hover:bg-cobalt-600 active:bg-cobalt-700',
+  primary: 'bg-ink-900 text-white hover:bg-cobalt-600 active:bg-cobalt-700',
   secondary: 'bg-white text-ink-900 border border-ink-900/20 hover:border-ink-900 active:bg-paper-100',
-  ghost:     'text-ink-800 hover:bg-ink-900/[0.06] active:bg-ink-900/10',
-  outline:   'border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white',
-  danger:    'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800',
-  link:      'text-cobalt-600 hover:text-cobalt-700 underline-offset-4 hover:underline p-0 h-auto',
+  ghost: 'text-ink-800 hover:bg-ink-900/[0.06] active:bg-ink-900/10',
+  outline: 'border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white',
+  danger: 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800',
+  link: 'text-cobalt-600 hover:text-cobalt-700 underline-offset-4 hover:underline p-0 h-auto',
 }
 
 const buttonSizes: Record<string, string> = {
@@ -53,13 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
-        className={cn(
-          buttonBase,
-          buttonVariants[variant],
-          buttonSizes[size],
-          fullWidth && 'w-full',
-          className,
-        )}
+        className={cn(buttonBase, buttonVariants[variant], buttonSizes[size], fullWidth && 'w-full', className)}
         {...props}
       >
         {loading ? (
@@ -80,18 +74,9 @@ Button.displayName = 'Button'
 export function Spinner({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg'; className?: string }) {
   const s = { sm: 'h-3.5 w-3.5', md: 'h-4 w-4', lg: 'h-5 w-5' }[size]
   return (
-    <svg
-      className={cn('animate-spin', s, className)}
-      fill="none"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg className={cn('animate-spin', s, className)} fill="none" viewBox="0 0 24 24" aria-hidden="true">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-      />
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
     </svg>
   )
 }
@@ -104,26 +89,23 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const cardVariants: Record<string, string> = {
-  default:     'bg-white border border-ink-900/15',
-  interactive: 'bg-white border border-ink-900/15 cursor-pointer transition-all duration-200 ease-smooth hover:border-ink-900 hover:shadow-hard hover:-translate-y-0.5 hover:-translate-x-0.5',
-  flat:        'bg-paper-100',
-  raised:      'bg-white border border-ink-900 shadow-hard',
+  default: 'bg-white border border-ink-900/15',
+  interactive:
+    'bg-white border border-ink-900/15 cursor-pointer transition-all duration-200 ease-smooth hover:border-ink-900 hover:shadow-hard hover:-translate-y-0.5 hover:-translate-x-0.5',
+  flat: 'bg-paper-100',
+  raised: 'bg-white border border-ink-900 shadow-hard',
 }
 
 const cardPadding: Record<string, string> = {
   none: '',
-  sm:   'p-4',
-  md:   'p-5',
-  lg:   'p-6 md:p-8',
+  sm: 'p-4',
+  md: 'p-5',
+  lg: 'p-6 md:p-8',
 }
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = 'default', padding = 'md', children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(cardVariants[variant], cardPadding[padding], className)}
-      {...props}
-    >
+    <div ref={ref} className={cn(cardVariants[variant], cardPadding[padding], className)} {...props}>
       {children}
     </div>
   ),
@@ -140,10 +122,10 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const badgeVariants: Record<string, string> = {
   default: 'bg-ink-900/[0.07] text-ink-700',
-  accent:  'bg-cobalt-100 text-cobalt-700',
+  accent: 'bg-cobalt-100 text-cobalt-700',
   success: 'bg-sage-100 text-sage-800',
   warning: 'bg-amber-100 text-amber-800',
-  danger:  'bg-rose-100 text-rose-700',
+  danger: 'bg-rose-100 text-rose-700',
   outline: 'border border-ink-900/25 text-ink-700',
 }
 
@@ -166,16 +148,13 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     >
       {dot && (
         <span
-          className={cn(
-            'h-1.5 w-1.5 shrink-0',
-            {
-              'bg-stone-400': variant === 'default',
-              'bg-cobalt-500': variant === 'accent',
-              'bg-sage-500': variant === 'success',
-              'bg-amber-500': variant === 'warning',
-              'bg-rose-500': variant === 'danger',
-            },
-          )}
+          className={cn('h-1.5 w-1.5 shrink-0', {
+            'bg-stone-400': variant === 'default',
+            'bg-cobalt-500': variant === 'accent',
+            'bg-sage-500': variant === 'success',
+            'bg-amber-500': variant === 'warning',
+            'bg-rose-500': variant === 'danger',
+          })}
         />
       )}
       {children}
@@ -200,9 +179,17 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? generated
     return (
       <div className="flex w-full flex-col gap-1.5">
-        {label && <label htmlFor={inputId} className="text-sm font-medium text-ink-800">{label}</label>}
+        {label && (
+          <label htmlFor={inputId} className="text-sm font-medium text-ink-800">
+            {label}
+          </label>
+        )}
         <div className="relative">
-          {iconLeft && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500">{iconLeft}</span>}
+          {iconLeft && (
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500">
+              {iconLeft}
+            </span>
+          )}
           <input
             ref={ref}
             id={inputId}
@@ -211,10 +198,22 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
             {...props}
           />
-          {iconRight && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-500">{iconRight}</span>}
+          {iconRight && (
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-500">
+              {iconRight}
+            </span>
+          )}
         </div>
-        {error && <p id={`${inputId}-error`} role="alert" className="text-xs text-rose-700">{error}</p>}
-        {hint && !error && <p id={`${inputId}-hint`} className="text-xs text-stone-500">{hint}</p>}
+        {error && (
+          <p id={`${inputId}-error`} role="alert" className="text-xs text-rose-700">
+            {error}
+          </p>
+        )}
+        {hint && !error && (
+          <p id={`${inputId}-hint`} className="text-xs text-stone-500">
+            {hint}
+          </p>
+        )}
       </div>
     )
   },
@@ -235,7 +234,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const inputId = id ?? generated
     return (
       <div className="flex w-full flex-col gap-1.5">
-        {label && <label htmlFor={inputId} className="text-sm font-medium text-ink-800">{label}</label>}
+        {label && (
+          <label htmlFor={inputId} className="text-sm font-medium text-ink-800">
+            {label}
+          </label>
+        )}
         <textarea
           ref={ref}
           id={inputId}
@@ -244,7 +247,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={!!error || undefined}
           {...props}
         />
-        {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
+        {error && (
+          <p role="alert" className="text-xs text-rose-700">
+            {error}
+          </p>
+        )}
         {hint && !error && <p className="text-xs text-stone-500">{hint}</p>}
       </div>
     )
@@ -297,13 +304,7 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
 
 // ── Divider ───────────────────────────────────────────────────────────────────
 
-export function Divider({
-  label,
-  className,
-}: {
-  label?: string
-  className?: string
-}) {
+export function Divider({ label, className }: { label?: string; className?: string }) {
   if (label) {
     return (
       <div className={cn('flex items-center gap-3', className)}>
@@ -318,10 +319,7 @@ export function Divider({
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 
-export function Skeleton({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
@@ -356,7 +354,7 @@ export function Progress({
     default: 'bg-cobalt-500',
     success: 'bg-sage-500',
     warning: 'bg-amber-500',
-    danger:  'bg-rose-500',
+    danger: 'bg-rose-500',
   }
 
   const heights: Record<string, string> = {
@@ -407,7 +405,10 @@ export function StatCard({
   return (
     <Card
       variant="default"
-      className={cn('p-4 sm:p-5 transition-all duration-200 ease-smooth hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-ink-900 hover:shadow-hard', className)}
+      className={cn(
+        'p-4 sm:p-5 transition-all duration-200 ease-smooth hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-ink-900 hover:shadow-hard',
+        className,
+      )}
     >
       <div className="relative">
         {icon && (
@@ -416,17 +417,14 @@ export function StatCard({
           </div>
         )}
         <div className="min-w-0">
-          <p className="mb-2 font-mono min-[480px]:pr-12 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-stone-500">{label}</p>
+          <p className="mb-2 font-mono min-[480px]:pr-12 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-stone-500">
+            {label}
+          </p>
           <p className="mt-3 font-display text-[1.65rem] font-bold leading-none tracking-[-0.02em] text-ink-900 sm:text-[2.1rem]">
             <AnimatedNumber value={value} />
           </p>
           {change !== undefined && (
-            <p
-              className={cn(
-                'mt-2 text-xs font-medium',
-                positive ? 'text-sage-700' : 'text-rose-700',
-              )}
-            >
+            <p className={cn('mt-2 text-xs font-medium', positive ? 'text-sage-700' : 'text-rose-700')}>
               {positive ? '↑' : '↓'} {change}
             </p>
           )}
@@ -458,7 +456,9 @@ export function EmptyState({
 }) {
   if (tone === 'warm') {
     return (
-      <div className={cn('panel-warm flex flex-col items-center justify-center gap-4 px-6 py-14 text-center', className)}>
+      <div
+        className={cn('panel-warm flex flex-col items-center justify-center gap-4 px-6 py-14 text-center', className)}
+      >
         {icon && (
           <div className="flex h-12 w-12 items-center justify-center rounded-soft-sm bg-cobalt-50 text-cobalt-600">
             {icon}
@@ -473,16 +473,22 @@ export function EmptyState({
     )
   }
   return (
-    <div className={cn('relative flex flex-col items-center justify-center gap-4 border border-dashed border-ink-900/30 bg-white/60 px-6 py-14 text-center', className)}>
+    <div
+      className={cn(
+        'relative flex flex-col items-center justify-center gap-4 border border-dashed border-ink-900/30 bg-white/60 px-6 py-14 text-center',
+        className,
+      )}
+    >
       {/* drawing-frame corner ticks */}
-      {['left-0 top-0 border-l-2 border-t-2', 'right-0 top-0 border-r-2 border-t-2', 'bottom-0 left-0 border-b-2 border-l-2', 'bottom-0 right-0 border-b-2 border-r-2'].map((c) => (
+      {[
+        'left-0 top-0 border-l-2 border-t-2',
+        'right-0 top-0 border-r-2 border-t-2',
+        'bottom-0 left-0 border-b-2 border-l-2',
+        'bottom-0 right-0 border-b-2 border-r-2',
+      ].map((c) => (
         <span key={c} aria-hidden className={cn('absolute h-3 w-3 border-ink-900', c)} />
       ))}
-      {icon && (
-        <div className="flex h-12 w-12 items-center justify-center bg-ink-900 text-white">
-          {icon}
-        </div>
-      )}
+      {icon && <div className="flex h-12 w-12 items-center justify-center bg-ink-900 text-white">{icon}</div>}
       <div className="max-w-xs">
         <p className="font-display text-lg font-bold tracking-[-0.02em] text-ink-900">{title}</p>
         {description && <p className="mt-1 text-sm text-stone-500">{description}</p>}
@@ -495,14 +501,25 @@ export function EmptyState({
 // ── Compatibility aliases ─────────────────────────────────────────────────────
 // These maintain backwards compat with pages that import older names.
 
-export function StarRating({ rating, max = 5, showValue = false, className }: {
-  rating: number; max?: number; size?: 'sm' | 'md' | 'lg'; showValue?: boolean; className?: string
+export function StarRating({
+  rating,
+  max = 5,
+  showValue = false,
+  className,
+}: {
+  rating: number
+  max?: number
+  size?: 'sm' | 'md' | 'lg'
+  showValue?: boolean
+  className?: string
 }) {
   return (
     <span className={`inline-flex items-center gap-1 ${className ?? ''}`}>
       <span className="inline-flex gap-0.5">
         {Array.from({ length: max }).map((_, i) => (
-          <span key={i} className={i < Math.floor(rating) ? 'text-amber-400' : 'text-stone-200'}>★</span>
+          <span key={i} className={i < Math.floor(rating) ? 'text-amber-400' : 'text-stone-200'}>
+            ★
+          </span>
         ))}
       </span>
       {showValue && <span className="text-xs font-semibold text-stone-600">{rating.toFixed(1)}</span>}
@@ -510,7 +527,13 @@ export function StarRating({ rating, max = 5, showValue = false, className }: {
   )
 }
 
-export function Alert({ variant = 'info', title, children, className, onClose }: {
+export function Alert({
+  variant = 'info',
+  title,
+  children,
+  className,
+  onClose,
+}: {
   variant?: 'info' | 'success' | 'warning' | 'error'
   title?: string
   children: React.ReactNode
@@ -518,10 +541,10 @@ export function Alert({ variant = 'info', title, children, className, onClose }:
   onClose?: () => void
 }) {
   const colors = {
-    info:    'bg-cobalt-50 border-cobalt-200 text-cobalt-800',
+    info: 'bg-cobalt-50 border-cobalt-200 text-cobalt-800',
     success: 'bg-sage-50 border-sage-200 text-sage-800',
     warning: 'bg-amber-50 border-amber-200 text-amber-800',
-    error:   'bg-rose-50 border-rose-200 text-rose-800',
+    error: 'bg-rose-50 border-rose-200 text-rose-800',
   }
   return (
     <div className={`border p-4 flex gap-3 ${colors[variant]} ${className ?? ''}`}>
@@ -541,8 +564,23 @@ export function Alert({ variant = 'info', title, children, className, onClose }:
 }
 
 /** @deprecated Use Progress instead */
-export function ProgressBar(props: { value: number; max?: number; label?: string; showPercent?: boolean; color?: string; size?: 'sm' | 'md'; className?: string }) {
-  return <Progress value={props.value} max={props.max} label={props.showPercent ? props.label : undefined} className={props.className} />
+export function ProgressBar(props: {
+  value: number
+  max?: number
+  label?: string
+  showPercent?: boolean
+  color?: string
+  size?: 'sm' | 'md'
+  className?: string
+}) {
+  return (
+    <Progress
+      value={props.value}
+      max={props.max}
+      label={props.showPercent ? props.label : undefined}
+      className={props.className}
+    />
+  )
 }
 
 export function PageLoader() {

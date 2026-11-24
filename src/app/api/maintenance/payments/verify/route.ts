@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireUser } from '@/lib/maintenance/auth'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settleMaintenancePayment, notifyMaintenancePayment } from '@/lib/maintenance/payments'
+import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
 
 /**
  * POST /api/maintenance/payments/verify — client confirmation after the Razorpay modal.
@@ -12,20 +13,22 @@ import { settleMaintenancePayment, notifyMaintenancePayment } from '@/lib/mainte
 export async function POST(req: Request) {
   const a = await requireUser()
   if (!a.ok) return a.res
-  const { admin, user, role } = a
+  const { admin, user, isAdmin } = a
 
-  const body = await req.json().catch(() => null)
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body ?? {}
-  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-    return NextResponse.json({ error: 'Missing payment fields' }, { status: 400 })
-  }
+  const parsed = await parseBody(req, razorpayConfirmSchema)
+  if (!parsed.ok) return parsed.response
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data
   if (!verifyRazorpaySignature({ razorpay_order_id, razorpay_payment_id, razorpay_signature })) {
     return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
   }
 
-  const { data: pay } = await admin.from('maintenance_payments').select('id, user_id').eq('razorpay_order_id', razorpay_order_id).maybeSingle()
+  const { data: pay } = await admin
+    .from('maintenance_payments')
+    .select('id, user_id')
+    .eq('razorpay_order_id', razorpay_order_id)
+    .maybeSingle()
   if (!pay) return NextResponse.json({ error: 'Payment record not found' }, { status: 404 })
-  if (pay.user_id !== user.id && role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (pay.user_id !== user.id && !isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const r = await settleMaintenancePayment(admin, razorpay_order_id, razorpay_payment_id, razorpay_signature)
   if (!r.ok) return NextResponse.json({ error: r.error ?? 'Settlement failed' }, { status: 404 })

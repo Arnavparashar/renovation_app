@@ -7,12 +7,19 @@ export async function getActiveServices(): Promise<MaintenanceService[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('maintenance_services').select('*').eq('is_active', true).order('sort_order')
   const rows = (data ?? []) as MaintenanceService[]
-  return rows.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.sort_order - b.sort_order)
+  return rows.sort(
+    (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.sort_order - b.sort_order,
+  )
 }
 
 export async function getServiceBySlug(slug: string): Promise<MaintenanceService | null> {
   const supabase = await createClient()
-  const { data } = await supabase.from('maintenance_services').select('*').eq('slug', slug).eq('is_active', true).maybeSingle()
+  const { data } = await supabase
+    .from('maintenance_services')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .maybeSingle()
   return (data as MaintenanceService | null) ?? null
 }
 

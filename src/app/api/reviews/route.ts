@@ -11,7 +11,9 @@ import { reviewSchema } from '@/lib/maintenance/schemas'
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const parsed = reviewSchema.safeParse(await request.json().catch(() => null))
@@ -23,7 +25,11 @@ export async function POST(request: NextRequest) {
 
     if (booking_id) {
       const { data: booking } = await admin
-        .from('bookings').select('id, contractor_id, status').eq('id', booking_id).eq('homeowner_id', user.id).maybeSingle()
+        .from('bookings')
+        .select('id, contractor_id, status')
+        .eq('id', booking_id)
+        .eq('homeowner_id', user.id)
+        .maybeSingle()
       if (!booking) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
       if (booking.status !== 'completed') {
         return NextResponse.json({ error: 'You can review a project once it is completed' }, { status: 400 })
@@ -31,9 +37,18 @@ export async function POST(request: NextRequest) {
       const { data: review, error } = await admin
         .from('reviews')
         .upsert(
-          { subject_type: 'project', booking_id, homeowner_id: user.id, contractor_id: booking.contractor_id ?? null, rating, comment },
+          {
+            subject_type: 'project',
+            booking_id,
+            homeowner_id: user.id,
+            contractor_id: booking.contractor_id ?? null,
+            rating,
+            comment,
+          },
           { onConflict: 'booking_id,homeowner_id' },
-        ).select().single()
+        )
+        .select()
+        .single()
       if (error) {
         console.error('[reviews/create]', error.code, error.hint)
         return NextResponse.json({ error: 'Failed to save review' }, { status: 500 })
@@ -43,14 +58,21 @@ export async function POST(request: NextRequest) {
         const { data: all } = await admin.from('reviews').select('rating').eq('contractor_id', booking.contractor_id)
         if (all?.length) {
           const avg = all.reduce((s, r) => s + r.rating, 0) / all.length
-          await admin.from('contractor_profiles').update({ rating: Math.round(avg * 10) / 10, total_jobs: all.length }).eq('user_id', booking.contractor_id)
+          await admin
+            .from('contractor_profiles')
+            .update({ rating: Math.round(avg * 10) / 10, total_jobs: all.length })
+            .eq('user_id', booking.contractor_id)
         }
       }
       return NextResponse.json({ success: true, review }, { status: 201 })
     }
 
     const { data: req } = await admin
-      .from('maintenance_requests').select('id, status').eq('id', maintenance_request_id!).eq('user_id', user.id).maybeSingle()
+      .from('maintenance_requests')
+      .select('id, status')
+      .eq('id', maintenance_request_id!)
+      .eq('user_id', user.id)
+      .maybeSingle()
     if (!req) return NextResponse.json({ error: 'Service request not found' }, { status: 404 })
     if (!['completed', 'customer_confirmed', 'closed'].includes(req.status)) {
       return NextResponse.json({ error: 'You can review a service once the work is completed' }, { status: 400 })
@@ -60,7 +82,9 @@ export async function POST(request: NextRequest) {
       .upsert(
         { subject_type: 'maintenance', maintenance_request_id, homeowner_id: user.id, rating, comment },
         { onConflict: 'maintenance_request_id,homeowner_id' },
-      ).select().single()
+      )
+      .select()
+      .single()
     if (error) {
       console.error('[reviews/create]', error.code, error.hint)
       return NextResponse.json({ error: 'Failed to save review' }, { status: 500 })
@@ -92,9 +116,18 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Could not load reviews' }, { status: 500 })
 
   const ids = Array.from(new Set((data ?? []).map((r) => r.homeowner_id)))
-  const { data: profiles } = ids.length ? await admin.from('user_profiles').select('user_id, full_name').in('user_id', ids) : { data: [] }
+  const { data: profiles } = ids.length
+    ? await admin.from('user_profiles').select('user_id, full_name').in('user_id', ids)
+    : { data: [] }
   const first = new Map((profiles ?? []).map((p) => [p.user_id, (p.full_name ?? '').split(' ')[0]]))
-  return NextResponse.json({
-    reviews: (data ?? []).map(({ homeowner_id, ...r }) => ({ ...r, reviewer: first.get(homeowner_id) || 'Customer' })),
-  })
+  return NextResponse.json(
+    {
+      reviews: (data ?? []).map(({ homeowner_id, ...r }) => ({
+        ...r,
+        reviewer: first.get(homeowner_id) || 'Customer',
+      })),
+    },
+    // Public, non-personal data: let the CDN cache it briefly so the home page can't hammer the DB.
+    { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+  )
 }

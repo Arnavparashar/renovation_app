@@ -49,15 +49,11 @@ export default function MfaVerifyClient({ factorId }: Props) {
       <div className="bg-white rounded-2xl shadow-sm border border-paper-200 p-8 w-full max-w-sm space-y-6">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold text-stone-900">Two-factor authentication</h1>
-          <p className="text-sm text-stone-500">
-            Enter the 6-digit code from your authenticator app to continue.
-          </p>
+          <p className="text-sm text-stone-500">Enter the 6-digit code from your authenticator app to continue.</p>
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-            {error}
-          </div>
+          <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>
         )}
 
         <form onSubmit={handleVerify} className="space-y-4">

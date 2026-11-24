@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { safeEqual } from '@/lib/safe-compare'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notifyCustomer } from '@/lib/maintenance/notify'
 import { MEMBERSHIP_BILLING } from '@/lib/maintenance/config'
@@ -13,7 +14,7 @@ import { fmtDate } from '@/lib/maintenance/format'
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!secret || !safeEqual(req.headers.get('authorization'), `Bearer ${secret}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const admin = createAdminClient()
@@ -25,7 +26,8 @@ export async function GET(req: Request) {
   }
 
   const addDays = (n: number) => {
-    const d = new Date(); d.setDate(d.getDate() + n)
+    const d = new Date()
+    d.setDate(d.getDate() + n)
     return d.toISOString().slice(0, 10)
   }
   const today = new Date().toISOString().slice(0, 10)
@@ -34,31 +36,54 @@ export async function GET(req: Request) {
   let notices = 0
 
   const send = async (kind: 'renewal' | 'expiry') => {
-    const horizon = addDays(kind === 'renewal' ? MEMBERSHIP_BILLING.reminderDaysBefore : MEMBERSHIP_BILLING.expiryNoticeDaysBefore)
+    const horizon = addDays(
+      kind === 'renewal' ? MEMBERSHIP_BILLING.reminderDaysBefore : MEMBERSHIP_BILLING.expiryNoticeDaysBefore,
+    )
     const col = kind === 'renewal' ? 'renewal_reminder_sent_at' : 'expiry_notice_sent_at'
     const { data: subs } = await admin
       .from('maintenance_subscriptions')
       .select('id, user_id, property_id, end_date, plan_snapshot')
-      .eq('status', 'active').eq('cancel_at_period_end', false)
-      .gt('end_date', today).lte('end_date', horizon)
+      .eq('status', 'active')
+      .eq('cancel_at_period_end', false)
+      .gt('end_date', today)
+      .lte('end_date', horizon)
       .is(col, null)
     for (const s of subs ?? []) {
       // Already renewed (a paid, upcoming term exists): nothing to remind about; just mark it handled.
-      const { data: renewed } = await admin.from('maintenance_subscriptions').select('id')
-        .eq('property_id', s.property_id).eq('status', 'upcoming').maybeSingle()
+      const { data: renewed } = await admin
+        .from('maintenance_subscriptions')
+        .select('id')
+        .eq('property_id', s.property_id)
+        .eq('status', 'upcoming')
+        .maybeSingle()
       if (renewed) {
-        await admin.from('maintenance_subscriptions').update({ [col]: new Date().toISOString() }).eq('id', s.id)
+        await admin
+          .from('maintenance_subscriptions')
+          .update({ [col]: new Date().toISOString() })
+          .eq('id', s.id)
         continue
       }
       // Stamp first: a crash after sending must not cause a duplicate on the next run.
-      const { data: claimed } = await admin.from('maintenance_subscriptions').update({ [col]: new Date().toISOString() })
-        .eq('id', s.id).is(col, null).select('id').maybeSingle()
+      const { data: claimed } = await admin
+        .from('maintenance_subscriptions')
+        .update({ [col]: new Date().toISOString() })
+        .eq('id', s.id)
+        .is(col, null)
+        .select('id')
+        .maybeSingle()
       if (!claimed) continue
-      await notifyCustomer(admin, s.user_id, kind === 'renewal' ? 'membership_renewal_reminder' : 'membership_expiry_notice', {
-        plan_name: (s.plan_snapshot as { name?: string })?.name ?? 'Membership',
-        end_date: fmtDate(s.end_date),
-      }, { reference: { type: 'membership', id: s.id } })
-      if (kind === 'renewal') reminders++; else notices++
+      await notifyCustomer(
+        admin,
+        s.user_id,
+        kind === 'renewal' ? 'membership_renewal_reminder' : 'membership_expiry_notice',
+        {
+          plan_name: (s.plan_snapshot as { name?: string })?.name ?? 'Membership',
+          end_date: fmtDate(s.end_date),
+        },
+        { reference: { type: 'membership', id: s.id } },
+      )
+      if (kind === 'renewal') reminders++
+      else notices++
     }
   }
   await send('renewal')

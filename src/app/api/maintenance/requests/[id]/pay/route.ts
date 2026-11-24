@@ -15,7 +15,9 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   const { data: r } = await admin
     .from('maintenance_requests')
     .select('id, request_number, status, amount_due, payment_status, user_id')
-    .eq('id', params.id).eq('user_id', user.id).maybeSingle()
+    .eq('id', params.id)
+    .eq('user_id', user.id)
+    .maybeSingle()
   if (!r) return NextResponse.json({ error: 'Request not found' }, { status: 404 })
   if (!['completed', 'customer_confirmed', 'closed'].includes(r.status)) {
     return NextResponse.json({ error: 'Payment opens once the work is marked complete.' }, { status: 409 })

@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   title: 'FAQs',
   description: 'Frequently asked questions about HomeServe home renovation services in Delhi NCR.',
   alternates: { canonical: '/faqs' },
-  openGraph: { title: 'Frequently asked questions — HomeServe', description: 'Everything you need to know about renovating your home with HomeServe.', url: '/faqs' },
+  openGraph: {
+    title: 'Frequently asked questions — HomeServe',
+    description: 'Everything you need to know about renovating your home with HomeServe.',
+    url: '/faqs',
+  },
 }
 
 const FAQS = [
@@ -60,7 +64,7 @@ const FAQS = [
     questions: [
       {
         q: 'How is renovation pricing calculated?',
-        a: 'Renovation pricing depends on the scope of work, your property\'s condition, measurements, material choices, and the final bill of quantities (BOQ). We always provide indicative estimates upfront and a detailed, itemised quotation before you commit.',
+        a: "Renovation pricing depends on the scope of work, your property's condition, measurements, material choices, and the final bill of quantities (BOQ). We always provide indicative estimates upfront and a detailed, itemised quotation before you commit.",
       },
       {
         q: 'What are the payment terms?',
@@ -112,71 +116,67 @@ export default function FAQsPage() {
   const allQuestions = FAQS.flatMap((section) => section.questions)
   return (
     <>
-    <JsonLd data={faqJsonLd(allQuestions)} />
-    <MarketingNav />
-    <main className="min-h-screen bg-paper-100 pt-20">
-      {/* Hero */}
-      <div className="relative overflow-hidden border-b-2 border-ink-900 bg-blueprint">
-        <PlanWatermark />
-        <div className="relative mx-auto max-w-3xl px-4 py-14 sm:px-6">
-          <SheetTag code="A-14" title="FAQ" />
-          <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] mb-4 animate-fade-up">
-            Frequently Asked Questions
-          </h1>
-          <p className="text-base text-stone-500">
-            Everything you need to know about renovating your home with HomeServe.
-          </p>
+      <JsonLd data={faqJsonLd(allQuestions)} />
+      <MarketingNav />
+      <main className="min-h-screen bg-paper-100 pt-20">
+        {/* Hero */}
+        <div className="relative overflow-hidden border-b-2 border-ink-900 bg-blueprint">
+          <PlanWatermark />
+          <div className="relative mx-auto max-w-3xl px-4 py-14 sm:px-6">
+            <SheetTag code="A-14" title="FAQ" />
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] mb-4 animate-fade-up">
+              Frequently Asked Questions
+            </h1>
+            <p className="text-base text-stone-500">
+              Everything you need to know about renovating your home with HomeServe.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        {FAQS.map(section => (
-          <div key={section.category}>
-            <h2 className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-5">
-              {section.category}
-            </h2>
-            <div className="space-y-4">
-              {section.questions.map(faq => (
-                <details key={faq.q}
-                  className="group bg-white border border-ink-900/15 overflow-hidden"
-                >
-                  <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none">
-                    <span className="text-sm font-semibold text-stone-800">{faq.q}</span>
-                    <span className="shrink-0 h-5 w-5 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center text-xs group-open:rotate-180 transition-transform">
-                      ▾
-                    </span>
-                  </summary>
-                  <div className="px-5 pb-5">
-                    <p className="text-sm text-stone-600 leading-relaxed">{faq.a}</p>
-                  </div>
-                </details>
-              ))}
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+          {FAQS.map((section) => (
+            <div key={section.category}>
+              <h2 className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-5">{section.category}</h2>
+              <div className="space-y-4">
+                {section.questions.map((faq) => (
+                  <details key={faq.q} className="group bg-white border border-ink-900/15 overflow-hidden">
+                    <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none">
+                      <span className="text-sm font-semibold text-stone-800">{faq.q}</span>
+                      <span className="shrink-0 h-5 w-5 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center text-xs group-open:rotate-180 transition-transform">
+                        ▾
+                      </span>
+                    </summary>
+                    <div className="px-5 pb-5">
+                      <p className="text-sm text-stone-600 leading-relaxed">{faq.a}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* CTA */}
+          <div className="bg-cobalt-500 p-7 text-center">
+            <h3 className="text-lg font-semibold text-white mb-2">Still have questions?</h3>
+            <p className="text-sm text-white/90 mb-5">Talk to our team. We&apos;re happy to help.</p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/get-started"
+                className="px-6 py-2.5 bg-white text-cobalt-600 font-semibold hover:bg-cobalt-50 transition-colors text-sm"
+              >
+                Start Your Renovation
+              </Link>
+              <Link
+                href="/contact"
+                className="px-6 py-2.5 border border-cobalt-400 text-white font-semibold hover:bg-cobalt-400 transition-colors text-sm"
+              >
+                Contact Us
+              </Link>
             </div>
           </div>
-        ))}
-
-        {/* CTA */}
-        <div className="bg-cobalt-500 p-7 text-center">
-          <h3 className="text-lg font-semibold text-white mb-2">Still have questions?</h3>
-          <p className="text-sm text-white/90 mb-5">
-            Talk to our team. We&apos;re happy to help.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/get-started"
-              className="px-6 py-2.5 bg-white text-cobalt-600 font-semibold hover:bg-cobalt-50 transition-colors text-sm"
-            >
-              Start Your Renovation
-            </Link>
-            <Link href="/contact"
-              className="px-6 py-2.5 border border-cobalt-400 text-white font-semibold hover:bg-cobalt-400 transition-colors text-sm"
-            >
-              Contact Us
-            </Link>
-          </div>
         </div>
-      </div>
-    </main>
-    <Footer />
+      </main>
+      <Footer />
     </>
   )
 }

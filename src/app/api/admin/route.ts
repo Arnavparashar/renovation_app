@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/api-auth'
-import { createRazorpayOrder, calculateMilestoneAmounts } from '@/lib/razorpay'
+import { createRazorpayOrder } from '@/lib/razorpay'
 import { sendNotification } from '@/lib/notifications'
 import { formatCurrency, formatDate } from '@/lib/utils'
+import { assignContractorSchema, completeMilestoneSchema, parseBody } from '@/lib/validations/api'
 
 /**
  * POST /api/admin/assign-contractor
@@ -14,11 +15,9 @@ export async function POST(req: Request) {
     if (!auth.ok) return auth.response
     const { admin: adminSupabase } = auth
 
-    const body = await req.json()
-    const { booking_id, contractor_id } = body
-    if (!booking_id || !contractor_id) {
-      return NextResponse.json({ error: 'booking_id and contractor_id are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, assignContractorSchema)
+    if (!parsed.ok) return parsed.response
+    const { booking_id, contractor_id } = parsed.data
 
     // Update booking
     const { data: booking, error } = await adminSupabase
@@ -81,7 +80,6 @@ export async function POST(req: Request) {
     }).catch(console.error)
 
     return NextResponse.json({ success: true, booking })
-
   } catch (err) {
     console.error('[admin/assign-contractor]', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -89,7 +87,7 @@ export async function POST(req: Request) {
 }
 
 /**
- * POST /api/admin/milestone-next
+ * PUT /api/admin (milestone-next)
  * Admin or contractor triggers next milestone payment request
  */
 export async function PUT(req: Request) {
@@ -98,13 +96,16 @@ export async function PUT(req: Request) {
     const { requireAuthApi } = await import('@/lib/api-auth')
     const auth = await requireAuthApi()
     if (!auth.ok) return auth.response
-    const { userId, role, admin: adminSupabase } = auth
+    const { userId, role, isAdmin, admin: adminSupabase } = auth
 
-    if (!['admin', 'contractor'].includes(role)) {
+    // Admins only with an MFA-verified session; contractors only for their own jobs (checked below).
+    if (!isAdmin && role !== 'contractor') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { booking_id, milestone_number, notes } = await req.json()
+    const parsed = await parseBody(req, completeMilestoneSchema)
+    if (!parsed.ok) return parsed.response
+    const { booking_id, milestone_number, notes } = parsed.data
 
     // Fetch booking first to verify permissions
     const { data: booking } = await adminSupabase
@@ -120,21 +121,44 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Forbidden. You are not assigned to this booking.' }, { status: 403 })
     }
 
-    // Mark milestone as completed
+    // Load the STORED milestone first. Its amount is what gets charged: never recalculate it from the
+    // total (a quotation may set its own split; older projects were created with 20/40/40).
     const { data: milestone } = await adminSupabase
       .from('milestones')
-      .update({ status: 'completed', completed_at: new Date().toISOString(), notes: notes ?? null })
+      .select('*')
       .eq('booking_id', booking_id)
       .eq('milestone_number', milestone_number)
-      .select()
-      .single()
+      .maybeSingle()
 
     if (!milestone) return NextResponse.json({ error: 'Milestone not found' }, { status: 404 })
 
-    // Create Razorpay order for this milestone payment
-    const amounts = calculateMilestoneAmounts(booking.total_amount)
-    const amountMap: Record<number, number> = { 1: amounts.milestone1, 2: amounts.milestone2, 3: amounts.milestone3 }
-    const milestoneAmount = amountMap[milestone_number]
+    const milestoneAmount = Number(milestone.amount)
+    if (
+      milestone.amount === null ||
+      milestone.amount === undefined ||
+      !Number.isFinite(milestoneAmount) ||
+      milestoneAmount <= 0
+    ) {
+      console.error('[admin/milestone-next] milestone has no stored amount', booking_id, milestone_number)
+      return NextResponse.json(
+        {
+          error: `Milestone ${milestone_number} has no stored amount, so no payment can be requested. Nothing was changed. Please fix the project's milestones first.`,
+        },
+        { status: 422 },
+      )
+    }
+
+    // Mark milestone as completed
+    const { error: completeErr } = await adminSupabase
+      .from('milestones')
+      .update({ status: 'completed', completed_at: new Date().toISOString(), notes: notes ?? null })
+      .eq('id', milestone.id)
+    if (completeErr) {
+      console.error('[admin/milestone-next] could not mark milestone completed', completeErr.code)
+      return NextResponse.json({ error: 'Could not update the milestone. Please try again.' }, { status: 500 })
+    }
+
+    // Create Razorpay order for this milestone payment (stored amount)
     const paymentType = `milestone_${milestone_number}` as 'milestone_1' | 'milestone_2' | 'milestone_3'
 
     const rzpOrder = await createRazorpayOrder({
@@ -186,7 +210,6 @@ export async function PUT(req: Request) {
         key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
       },
     })
-
   } catch (err) {
     console.error('[admin/milestone-next]', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

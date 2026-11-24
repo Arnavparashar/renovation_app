@@ -25,19 +25,47 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
 
   const link = 'font-semibold text-cobalt-600 underline-offset-4 hover:underline'
   return failed ? (
-    <AuthShell eyebrow="Email confirmation" title="We could not confirm that link."
+    <AuthShell
+      eyebrow="Email confirmation"
+      title="We could not confirm that link."
       subtitle={params.error_description ?? 'It may have expired or already been used.'}
-      footer={<>Already confirmed? <Link href="/login" className={link}>Sign in</Link></>}>
+      footer={
+        <>
+          Already confirmed?{' '}
+          <Link href="/login" className={link}>
+            Sign in
+          </Link>
+        </>
+      }
+    >
       <div className="space-y-5">
-        <div className="flex h-14 w-14 items-center justify-center bg-rose-600 text-white"><XCircle size={26} /></div>
-        <Link href="/login" className="inline-flex h-11 items-center bg-ink-900 px-6 text-sm font-semibold text-white hover:bg-cobalt-600">Go to sign in</Link>
+        <div className="flex h-14 w-14 items-center justify-center bg-rose-600 text-white">
+          <XCircle size={26} />
+        </div>
+        <Link
+          href="/login"
+          className="inline-flex h-11 items-center bg-ink-900 px-6 text-sm font-semibold text-white hover:bg-cobalt-600"
+        >
+          Go to sign in
+        </Link>
       </div>
     </AuthShell>
   ) : (
-    <AuthShell eyebrow="Email confirmation" title="Email confirmed." subtitle="Your account is ready. Sign in to continue.">
+    <AuthShell
+      eyebrow="Email confirmation"
+      title="Email confirmed."
+      subtitle="Your account is ready. Sign in to continue."
+    >
       <div className="space-y-5">
-        <div className="flex h-14 w-14 items-center justify-center bg-sage-600 text-white"><CheckCircle size={26} /></div>
-        <Link href="/login" className="inline-flex h-11 items-center bg-ink-900 px-6 text-sm font-semibold text-white hover:bg-cobalt-600">Sign in</Link>
+        <div className="flex h-14 w-14 items-center justify-center bg-sage-600 text-white">
+          <CheckCircle size={26} />
+        </div>
+        <Link
+          href="/login"
+          className="inline-flex h-11 items-center bg-ink-900 px-6 text-sm font-semibold text-white hover:bg-cobalt-600"
+        >
+          Sign in
+        </Link>
       </div>
     </AuthShell>
   )

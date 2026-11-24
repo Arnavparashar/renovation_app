@@ -41,7 +41,7 @@ CREATE TYPE timeline_preference AS ENUM (
 );
 
 CREATE TABLE renovation_requests (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_number        TEXT NOT NULL UNIQUE, -- HSR-YYYYMMDD-XXXX
   -- Property details
   city                  ncr_city NOT NULL,
@@ -113,7 +113,7 @@ CREATE TYPE site_visit_status AS ENUM (
 );
 
 CREATE TABLE site_visits (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id            UUID NOT NULL REFERENCES renovation_requests(id),
   -- Scheduling
   scheduled_date        DATE,
@@ -151,7 +151,7 @@ CREATE TYPE quotation_status AS ENUM (
 );
 
 CREATE TABLE quotations (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   quotation_number      TEXT NOT NULL UNIQUE, -- QTN-YYYYMMDD-XXXX
   request_id            UUID NOT NULL REFERENCES renovation_requests(id),
   site_visit_id         UUID REFERENCES site_visits(id),
@@ -221,7 +221,7 @@ CREATE TYPE warranty_request_status AS ENUM (
 );
 
 CREATE TABLE warranty_requests (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id            UUID REFERENCES bookings(id),
   quotation_id          UUID REFERENCES quotations(id),
   user_id               UUID NOT NULL REFERENCES auth.users(id),

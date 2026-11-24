@@ -1,25 +1,27 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { MarketingNav, Footer } from '@/components/shared/Navigation';
-import { JsonLd, breadcrumbJsonLd, siteUrl } from '@/lib/seo';
-import { BLOG_CATEGORIES, getAllBlogPosts } from '@/lib/blog/data';
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { MarketingNav, Footer } from '@/components/shared/Navigation'
+import { JsonLd, breadcrumbJsonLd, siteUrl } from '@/lib/seo'
+import { BLOG_CATEGORIES, getAllBlogPosts } from '@/lib/blog/data'
 
 export const metadata: Metadata = {
   title: 'Home Renovation Guides & Interior Cost Insights Delhi NCR | HomeServe Blog',
-  description: 'Expert guides on home renovation costs, interior design ideas, modular kitchen budgeting, and apartment renovation checklists across Delhi, Noida & Gurgaon.',
+  description:
+    'Expert guides on home renovation costs, interior design ideas, modular kitchen budgeting, and apartment renovation checklists across Delhi, Noida & Gurgaon.',
   alternates: {
     canonical: `${siteUrl()}/blog`,
   },
   openGraph: {
     title: 'Home Renovation & Interior Guides for Delhi NCR | HomeServe',
-    description: 'Explore real cost breakdowns, design inspirations, and renovation checklists for Delhi NCR homeowners.',
+    description:
+      'Explore real cost breakdowns, design inspirations, and renovation checklists for Delhi NCR homeowners.',
     url: `${siteUrl()}/blog`,
     type: 'website',
   },
-};
+}
 
 export default function BlogIndexPage() {
-  const posts = getAllBlogPosts();
+  const posts = getAllBlogPosts()
 
   const blogListJsonLd = {
     '@context': 'https://schema.org',
@@ -39,14 +41,16 @@ export default function BlogIndexPage() {
         name: post.author.name,
       },
     })),
-  };
+  }
 
   return (
     <div className="min-h-screen bg-paper-50 text-ink-900">
-      <JsonLd data={breadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: 'Blog & Design Guides', path: '/blog' }
-      ])} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Blog & Design Guides', path: '/blog' },
+        ])}
+      />
       <JsonLd data={blogListJsonLd} />
       <MarketingNav />
 
@@ -59,13 +63,14 @@ export default function BlogIndexPage() {
               Home Renovation &amp; Design Guides for Delhi NCR
             </h1>
             <p className="text-lg text-stone-600 leading-relaxed">
-              Transparent cost breakdowns, interior design inspiration, material comparisons, and step-by-step checklists written specifically for homeowners in Delhi, Noida, Gurgaon, and Ghaziabad.
+              Transparent cost breakdowns, interior design inspiration, material comparisons, and step-by-step
+              checklists written specifically for homeowners in Delhi, Noida, Gurgaon, and Ghaziabad.
             </p>
           </div>
 
           {/* Category Chips */}
           <div className="flex flex-wrap gap-2 mt-8 pt-6 border-t border-stone-200">
-            {BLOG_CATEGORIES.map(cat => (
+            {BLOG_CATEGORIES.map((cat) => (
               <span
                 key={cat.id}
                 className="px-3.5 py-1.5 text-xs font-semibold bg-white border border-stone-300 text-stone-800 shadow-2xs"
@@ -79,13 +84,16 @@ export default function BlogIndexPage() {
         {/* ── ARTICLES GRID ── */}
         <section className="container-wide py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {posts.map(post => (
+            {posts.map((post) => (
               <article
                 key={post.slug}
                 className="group flex flex-col bg-white border-2 border-ink-900 shadow-sm hover:shadow-hard transition-all duration-300"
               >
                 {/* Hero Thumbnail */}
-                <Link href={`/blog/${post.slug}`} className="relative aspect-[16/9] overflow-hidden bg-stone-900 border-b-2 border-ink-900">
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="relative aspect-[16/9] overflow-hidden bg-stone-900 border-b-2 border-ink-900"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={post.heroImage.src}
@@ -108,14 +116,10 @@ export default function BlogIndexPage() {
                     </div>
 
                     <h2 className="text-xl font-display font-bold text-ink-900 leading-snug group-hover:text-cobalt-600 transition-colors mb-3">
-                      <Link href={`/blog/${post.slug}`}>
-                        {post.title}
-                      </Link>
+                      <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                     </h2>
 
-                    <p className="text-sm text-stone-600 line-clamp-3 leading-relaxed mb-4">
-                      {post.summary}
-                    </p>
+                    <p className="text-sm text-stone-600 line-clamp-3 leading-relaxed mb-4">{post.summary}</p>
                   </div>
 
                   <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
@@ -141,7 +145,8 @@ export default function BlogIndexPage() {
                 Need an Accurate Estimate for Your Delhi NCR Home?
               </h3>
               <p className="text-sm text-stone-300 leading-relaxed">
-                Use our interactive cost calculator or book a free consultation with our technical quantity surveying team.
+                Use our interactive cost calculator or book a free consultation with our technical quantity surveying
+                team.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
@@ -164,5 +169,5 @@ export default function BlogIndexPage() {
 
       <Footer />
     </div>
-  );
+  )
 }

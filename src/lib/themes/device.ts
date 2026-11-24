@@ -9,7 +9,10 @@ export function getDeviceId(): string {
   if (typeof window === 'undefined') return ''
   try {
     let id = localStorage.getItem(DEVICE_KEY)
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem(DEVICE_KEY, id) }
+    if (!id) {
+      id = crypto.randomUUID()
+      localStorage.setItem(DEVICE_KEY, id)
+    }
     return id
   } catch {
     return ''
@@ -31,7 +34,11 @@ export function isThemeSavedLocally(slug: string): boolean {
 }
 
 function writeSavedSlugs(slugs: string[]) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(slugs)) } catch { /* private mode / quota — ignore */ }
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(slugs))
+  } catch {
+    /* private mode / quota — ignore */
+  }
 }
 
 /** Saves or unsaves a theme against the server, then mirrors the result into localStorage so the

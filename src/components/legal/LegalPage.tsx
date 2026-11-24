@@ -3,7 +3,13 @@ import { MarketingNav, Footer } from '@/components/shared/Navigation'
 import { SheetTag } from '@/components/arch/SheetTag'
 import { PlanWatermark } from '@/components/arch/PlanWatermark'
 
-export function LegalPage({ code, title, updated, intro, children }: {
+export function LegalPage({
+  code,
+  title,
+  updated,
+  intro,
+  children,
+}: {
   code: string
   title: string
   updated: string
@@ -18,9 +24,13 @@ export function LegalPage({ code, title, updated, intro, children }: {
           <PlanWatermark />
           <div className="relative mx-auto max-w-3xl px-4 py-14 sm:px-6">
             <SheetTag code={code} title="Legal" />
-            <h1 className="mb-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-ink-900 sm:text-5xl">{title}</h1>
+            <h1 className="mb-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-ink-900 sm:text-5xl">
+              {title}
+            </h1>
             <p className="max-w-xl text-base text-stone-500">{intro}</p>
-            <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-900/50">Last updated {updated}</p>
+            <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-900/50">
+              Last updated {updated}
+            </p>
           </div>
         </div>
 
@@ -31,7 +41,20 @@ export function LegalPage({ code, title, updated, intro, children }: {
 
           <div className="mt-14 border-2 border-ink-900 bg-white p-6">
             <p className="panel-title mb-2">Questions about this page</p>
-            <p className="text-sm text-stone-600">Write to us through the <Link href="/contact" className="font-semibold text-cobalt-600 underline-offset-4 hover:underline">contact form</Link> or, if you already have an account, <Link href="/homeowner/support/new" className="font-semibold text-cobalt-600 underline-offset-4 hover:underline">raise a support ticket</Link>.</p>
+            <p className="text-sm text-stone-600">
+              Write to us through the{' '}
+              <Link href="/contact" className="font-semibold text-cobalt-600 underline-offset-4 hover:underline">
+                contact form
+              </Link>{' '}
+              or, if you already have an account,{' '}
+              <Link
+                href="/homeowner/support/new"
+                className="font-semibold text-cobalt-600 underline-offset-4 hover:underline"
+              >
+                raise a support ticket
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </main>

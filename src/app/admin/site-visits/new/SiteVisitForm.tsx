@@ -30,10 +30,13 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
     site_notes: '',
   })
 
-  const set = (k: keyof typeof form, v: string) => setForm(p => ({ ...p, [k]: v }))
+  const set = (k: keyof typeof form, v: string) => setForm((p) => ({ ...p, [k]: v }))
 
   const handleSubmit = async () => {
-    if (!form.request_id) { setError('Please select a renovation request'); return }
+    if (!form.request_id) {
+      setError('Please select a renovation request')
+      return
+    }
     setSaving(true)
     setError('')
     try {
@@ -59,7 +62,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
     <div className="bg-white border border-ink-900/15 p-6 space-y-5">
       <div>
         <label className="block text-sm font-semibold text-stone-700 mb-1.5">Renovation Request *</label>
-        <select aria-label="Renovation Request"
+        <select
+          aria-label="Renovation Request"
           value={form.request_id}
           onChange={(e) => set('request_id', e.target.value)}
           className="field w-full"
@@ -76,7 +80,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-semibold text-stone-700 mb-1.5">Date</label>
-          <input aria-label="Date"
+          <input
+            aria-label="Date"
             type="date"
             value={form.scheduled_date}
             onChange={(e) => set('scheduled_date', e.target.value)}
@@ -85,7 +90,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
         </div>
         <div>
           <label className="block text-sm font-semibold text-stone-700 mb-1.5">Time</label>
-          <input aria-label="Time"
+          <input
+            aria-label="Time"
             type="time"
             value={form.scheduled_time}
             onChange={(e) => set('scheduled_time', e.target.value)}
@@ -96,7 +102,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
 
       <div>
         <label className="block text-sm font-semibold text-stone-700 mb-1.5">Property Address</label>
-        <textarea aria-label="Property Address"
+        <textarea
+          aria-label="Property Address"
           value={form.address}
           onChange={(e) => set('address', e.target.value)}
           rows={2}
@@ -107,7 +114,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
 
       <div>
         <label className="block text-sm font-semibold text-stone-700 mb-1.5">Status</label>
-        <select aria-label="Status"
+        <select
+          aria-label="Status"
           value={form.status}
           onChange={(e) => set('status', e.target.value)}
           className="field w-full"
@@ -122,7 +130,8 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
 
       <div>
         <label className="block text-sm font-semibold text-stone-700 mb-1.5">Notes</label>
-        <textarea aria-label="Notes"
+        <textarea
+          aria-label="Notes"
           value={form.site_notes}
           onChange={(e) => set('site_notes', e.target.value)}
           rows={3}
@@ -131,9 +140,7 @@ export default function SiteVisitForm({ requests, defaultRequestId }: Props) {
         />
       </div>
 
-      {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">{error}</div>
-      )}
+      {error && <div className="p-3 bg-rose-50 border border-rose-200 text-sm text-rose-700">{error}</div>}
 
       <button
         onClick={handleSubmit}

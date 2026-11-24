@@ -17,22 +17,22 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:     'bg-ink-900 text-white hover:bg-cobalt-600',
-        primary:     'bg-cobalt-500 text-white hover:bg-cobalt-600',
-        secondary:   'border border-ink-900/25 bg-white text-ink-900 hover:border-ink-900',
-        outline:     'border-2 border-ink-900 bg-transparent text-ink-900 hover:bg-ink-900 hover:text-white',
-        ghost:       'bg-transparent text-ink-800 hover:bg-ink-900/[0.06]',
+        default: 'bg-ink-900 text-white hover:bg-cobalt-600',
+        primary: 'bg-cobalt-500 text-white hover:bg-cobalt-600',
+        secondary: 'border border-ink-900/25 bg-white text-ink-900 hover:border-ink-900',
+        outline: 'border-2 border-ink-900 bg-transparent text-ink-900 hover:bg-ink-900 hover:text-white',
+        ghost: 'bg-transparent text-ink-800 hover:bg-ink-900/[0.06]',
         destructive: 'bg-rose-600 text-white hover:bg-rose-700',
-        emerald:     'bg-sage-700 text-white hover:bg-sage-800',
-        link:        'h-auto p-0 text-cobalt-600 underline-offset-4 hover:underline',
+        emerald: 'bg-sage-700 text-white hover:bg-sage-800',
+        link: 'h-auto p-0 text-cobalt-600 underline-offset-4 hover:underline',
       },
       size: {
-        xs:        'h-8 px-2.5 text-xs [@media(pointer:coarse)]:h-10',
-        sm:        'h-9 px-3.5 text-sm [@media(pointer:coarse)]:h-11',
-        md:        'h-10 px-4 text-sm [@media(pointer:coarse)]:h-11',
-        lg:        'h-12 px-6 text-base',
-        xl:        'h-14 px-8 text-base',
-        icon:      'h-10 w-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+        xs: 'h-8 px-2.5 text-xs [@media(pointer:coarse)]:h-10',
+        sm: 'h-9 px-3.5 text-sm [@media(pointer:coarse)]:h-11',
+        md: 'h-10 px-4 text-sm [@media(pointer:coarse)]:h-11',
+        lg: 'h-12 px-6 text-base',
+        xl: 'h-14 px-8 text-base',
+        icon: 'h-10 w-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
         'icon-sm': 'h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10',
         'icon-lg': 'h-12 w-12',
       },
@@ -42,8 +42,7 @@ const buttonVariants = cva(
 )
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   loading?: boolean
   leftIcon?: React.ReactNode
   rightIcon?: React.ReactNode
@@ -51,7 +50,22 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, leftIcon, rightIcon, fullWidth, children, disabled, type = 'button', ...props }, ref) => (
+  (
+    {
+      className,
+      variant,
+      size,
+      loading,
+      leftIcon,
+      rightIcon,
+      fullWidth,
+      children,
+      disabled,
+      type = 'button',
+      ...props
+    },
+    ref,
+  ) => (
     <button
       ref={ref}
       type={type}

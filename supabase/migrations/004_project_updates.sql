@@ -10,7 +10,7 @@ CREATE TYPE update_category AS ENUM (
 );
 
 CREATE TABLE project_updates (
-  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id   UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
   -- Content
   category     update_category NOT NULL DEFAULT 'progress',
@@ -36,7 +36,7 @@ CREATE INDEX idx_project_updates_created  ON project_updates(created_at DESC);
 CREATE TYPE message_sender AS ENUM ('homeowner', 'homeserve');
 
 CREATE TABLE project_messages (
-  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id   UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
   sender       message_sender NOT NULL,
   sender_id    UUID NOT NULL REFERENCES auth.users(id),

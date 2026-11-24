@@ -16,11 +16,19 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? generated
     return (
       <div className="flex w-full flex-col gap-1.5">
-        {label && <label htmlFor={inputId} className="text-sm font-medium text-ink-800">{label}</label>}
+        {label && (
+          <label htmlFor={inputId} className="text-sm font-medium text-ink-800">
+            {label}
+          </label>
+        )}
         <div className="relative flex items-center">
-          {leftIcon && <div className="pointer-events-none absolute left-3.5 flex items-center text-stone-500">{leftIcon}</div>}
+          {leftIcon && (
+            <div className="pointer-events-none absolute left-3.5 flex items-center text-stone-500">{leftIcon}</div>
+          )}
           <input
-            id={inputId} ref={ref} type={type}
+            id={inputId}
+            ref={ref}
+            type={type}
             aria-invalid={!!error || undefined}
             aria-describedby={error ? `${inputId}-e` : hint ? `${inputId}-h` : undefined}
             className={cn('field', error && 'field-error', leftIcon && 'pl-10', rightElement && 'pr-10', className)}
@@ -28,8 +36,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
           {rightElement && <div className="absolute right-3.5 flex items-center text-stone-500">{rightElement}</div>}
         </div>
-        {hint && !error && <p id={`${inputId}-h`} className="text-xs text-stone-500">{hint}</p>}
-        {error && <p id={`${inputId}-e`} role="alert" className="text-xs text-rose-700">{error}</p>}
+        {hint && !error && (
+          <p id={`${inputId}-h`} className="text-xs text-stone-500">
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p id={`${inputId}-e`} role="alert" className="text-xs text-rose-700">
+            {error}
+          </p>
+        )}
       </div>
     )
   },

@@ -116,72 +116,71 @@ export default function QuotationAccept({ quotationId, status }: Props) {
         <Printer size={14} /> Save / Print PDF
       </button>
 
-    <div className="p-5 border border-stone-200 bg-white space-y-4">
-      <div>
-        <p className="text-sm font-semibold text-stone-900 mb-1">Ready to proceed?</p>
-        <p className="text-xs text-stone-500">
-          Review the quotation above carefully. Once you accept, our team will contact you to confirm the advance payment and project start date.
-        </p>
-      </div>
-
-      {error && (
-        <div className="p-3 bg-rose-50 border border-rose-100 text-sm text-rose-700">{error}</div>
-      )}
-
-      {!showRejectForm ? (
-        <div className="flex flex-wrap gap-3">
-          <button
-            onClick={accept}
-            disabled={loading}
-            className="coarse:min-h-11 flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
-          >
-            <CheckCircle size={15} />
-            {loading ? 'Creating project…' : 'Accept Quotation'}
-          </button>
-          <button
-            onClick={() => patch('revision_requested')}
-            disabled={loading}
-            className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white disabled:opacity-50 transition-colors"
-          >
-            <RefreshCw size={15} />
-            Request Changes
-          </button>
-          <button
-            onClick={() => setShowRejectForm(true)}
-            disabled={loading}
-            className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-rose-700 text-rose-700 hover:bg-rose-700 hover:text-white transition-colors"
-          >
-            <XCircle size={15} />
-            Reject
-          </button>
+      <div className="p-5 border border-stone-200 bg-white space-y-4">
+        <div>
+          <p className="text-sm font-semibold text-stone-900 mb-1">Ready to proceed?</p>
+          <p className="text-xs text-stone-500">
+            Review the quotation above carefully. Once you accept, our team will contact you to confirm the advance
+            payment and project start date.
+          </p>
         </div>
-      ) : (
-        <div className="space-y-3">
-          <textarea
-            value={rejectionReason}
-            onChange={e => setRejectionReason(e.target.value)}
-            rows={3}
-            placeholder="Please tell us why you are rejecting this quotation so we can improve…"
-            className="field w-full"
-          />
-          <div className="flex gap-2">
+
+        {error && <div className="p-3 bg-rose-50 border border-rose-100 text-sm text-rose-700">{error}</div>}
+
+        {!showRejectForm ? (
+          <div className="flex flex-wrap gap-3">
             <button
-              onClick={() => patch('rejected', { rejection_reason: rejectionReason })}
+              onClick={accept}
               disabled={loading}
-              className="coarse:min-h-11 px-4 py-2.5 text-sm font-semibold bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-50 transition-colors"
+              className="coarse:min-h-11 flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
             >
-              {loading ? 'Submitting…' : 'Confirm Rejection'}
+              <CheckCircle size={15} />
+              {loading ? 'Creating project…' : 'Accept Quotation'}
             </button>
             <button
-              onClick={() => setShowRejectForm(false)}
-              className="coarse:min-h-11 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
+              onClick={() => patch('revision_requested')}
+              disabled={loading}
+              className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white disabled:opacity-50 transition-colors"
             >
-              Cancel
+              <RefreshCw size={15} />
+              Request Changes
+            </button>
+            <button
+              onClick={() => setShowRejectForm(true)}
+              disabled={loading}
+              className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-rose-700 text-rose-700 hover:bg-rose-700 hover:text-white transition-colors"
+            >
+              <XCircle size={15} />
+              Reject
             </button>
           </div>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className="space-y-3">
+            <textarea
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              rows={3}
+              placeholder="Please tell us why you are rejecting this quotation so we can improve…"
+              className="field w-full"
+            />
+            <div className="flex gap-2">
+              <button
+                onClick={() => patch('rejected', { rejection_reason: rejectionReason })}
+                disabled={loading}
+                className="coarse:min-h-11 px-4 py-2.5 text-sm font-semibold bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-50 transition-colors"
+              >
+                {loading ? 'Submitting…' : 'Confirm Rejection'}
+              </button>
+              <button
+                onClick={() => setShowRejectForm(false)}
+                className="coarse:min-h-11 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

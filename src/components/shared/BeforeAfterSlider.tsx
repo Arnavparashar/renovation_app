@@ -51,7 +51,7 @@ export function BeforeAfterSlider({
       className={cn(
         'relative select-none overflow-hidden border-2 border-ink-900 bg-ink-900 shadow-sm',
         aspectRatio,
-        className
+        className,
       )}
       onMouseMove={(e) => {
         if (isInteracting) handleSliderMove(e.clientX)
@@ -72,10 +72,7 @@ export function BeforeAfterSlider({
       />
 
       {/* Existing / Before Image (Clipped overlay) */}
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-      >
+      <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={beforeImage}

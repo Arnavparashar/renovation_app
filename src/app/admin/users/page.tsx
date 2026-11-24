@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: 'Users — Admin' }
 
 export default async function AdminUsersPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const adminSupabase = createAdminClient()
@@ -25,9 +27,7 @@ export default async function AdminUsersPage() {
     .order('created_at', { ascending: false })
 
   // Get booking counts per user separately
-  const { data: bookingCounts } = await adminSupabase
-    .from('bookings')
-    .select('homeowner_id')
+  const { data: bookingCounts } = await adminSupabase.from('bookings').select('homeowner_id')
 
   const countMap: Record<string, number> = {}
   for (const b of bookingCounts ?? []) {
@@ -51,7 +51,11 @@ export default async function AdminUsersPage() {
 
       {/* Table */}
       {list.length === 0 ? (
-        <EmptyState icon={<Users size={22} />} title="No users yet" description="Registered homeowners will appear here." />
+        <EmptyState
+          icon={<Users size={22} />}
+          title="No users yet"
+          description="Registered homeowners will appear here."
+        />
       ) : (
         <div className="table-scroll panel" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="min-w-full divide-y divide-[hsl(var(--border))] text-sm">
@@ -73,16 +77,15 @@ export default async function AdminUsersPage() {
                     {u.city ? (
                       <span className="flex items-center gap-1 text-xs text-stone-600">
                         <MapPin size={11} />
-                        {u.city}{u.state ? `, ${u.state}` : ''}
+                        {u.city}
+                        {u.state ? `, ${u.state}` : ''}
                       </span>
                     ) : (
                       <span className="text-stone-500 text-xs">—</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant={countMap[u.user_id] ? 'blue' : 'outline'}>
-                      {countMap[u.user_id] ?? 0}
-                    </Badge>
+                    <Badge variant={countMap[u.user_id] ? 'blue' : 'outline'}>{countMap[u.user_id] ?? 0}</Badge>
                   </td>
                   <td className="px-4 py-3 text-stone-500 text-xs">{formatDate(u.created_at)}</td>
                 </tr>

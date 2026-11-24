@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { requireAdminApi } from '@/lib/api-auth'
+import { isUuid } from '@/lib/validations/api'
 
 const ALLOWED_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
-  'image/png':  'png',
+  'image/png': 'png',
   'image/webp': 'webp',
 }
 const MAX_BYTES = 15 * 1024 * 1024 // 15 MB (matches project-media bucket limit)
@@ -13,8 +14,9 @@ const MAX_FILES = 10
 /** Cheap magic-byte check — prevents a renamed file from bypassing MIME validation. */
 function looksLikeImage(buf: Buffer, type: string): boolean {
   if (type === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8
-  if (type === 'image/png')  return buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
-  if (type === 'image/webp') return buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP'
+  if (type === 'image/png') return buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+  if (type === 'image/webp')
+    return buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP'
   return false
 }
 
@@ -43,7 +45,7 @@ export async function POST(req: Request) {
   if (!form) return NextResponse.json({ error: 'Expected multipart/form-data' }, { status: 400 })
 
   const bookingId = String(form.get('booking_id') ?? '').trim()
-  if (!bookingId) return NextResponse.json({ error: 'booking_id is required' }, { status: 400 })
+  if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
   // Verify the booking exists
   const { data: booking } = await admin.from('bookings').select('id').eq('id', bookingId).maybeSingle()
@@ -92,13 +94,13 @@ export async function POST(req: Request) {
     const { data: photoRow, error: rowErr } = await admin
       .from('project_photos')
       .insert({
-        booking_id:         bookingId,
-        update_id:          updateId,
-        storage_path:       storagePath,
+        booking_id: bookingId,
+        update_id: updateId,
+        storage_path: storagePath,
         kind,
         caption,
         visible_to_customer: visible,
-        uploaded_by:        userId,
+        uploaded_by: userId,
       })
       .select('id')
       .single()
@@ -111,14 +113,12 @@ export async function POST(req: Request) {
     }
 
     // Generate a 1-hour signed URL for the response
-    const { data: signedData } = await admin.storage
-      .from('project-media')
-      .createSignedUrl(storagePath, 3600)
+    const { data: signedData } = await admin.storage.from('project-media').createSignedUrl(storagePath, 3600)
 
     saved.push({
-      id:           photoRow.id,
+      id: photoRow.id,
       storage_path: storagePath,
-      signed_url:   signedData?.signedUrl ?? '',
+      signed_url: signedData?.signedUrl ?? '',
     })
   }
 
@@ -155,9 +155,7 @@ export async function GET(req: Request) {
   if (!photos?.length) return NextResponse.json({ photos: [] })
 
   const paths = photos.map((p) => p.storage_path)
-  const { data: signed } = await admin.storage
-    .from('project-media')
-    .createSignedUrls(paths, 3600)
+  const { data: signed } = await admin.storage.from('project-media').createSignedUrls(paths, 3600)
 
   const signedMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 

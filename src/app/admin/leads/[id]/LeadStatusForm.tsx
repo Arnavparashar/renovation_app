@@ -4,16 +4,16 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 const STATUS_OPTIONS = [
-  { id: 'new',                  label: 'New' },
-  { id: 'contacted',            label: 'Contacted' },
-  { id: 'qualified',            label: 'Qualified' },
+  { id: 'new', label: 'New' },
+  { id: 'contacted', label: 'Contacted' },
+  { id: 'qualified', label: 'Qualified' },
   { id: 'site_visit_scheduled', label: 'Site Visit Scheduled' },
   { id: 'site_visit_completed', label: 'Site Visit Completed' },
-  { id: 'quote_preparation',    label: 'Quote Preparation' },
-  { id: 'quote_sent',           label: 'Quote Sent' },
-  { id: 'negotiation',          label: 'Negotiation' },
-  { id: 'won',                  label: 'Won' },
-  { id: 'lost',                 label: 'Lost' },
+  { id: 'quote_preparation', label: 'Quote Preparation' },
+  { id: 'quote_sent', label: 'Quote Sent' },
+  { id: 'negotiation', label: 'Negotiation' },
+  { id: 'won', label: 'Won' },
+  { id: 'lost', label: 'Lost' },
 ]
 
 interface Props {
@@ -52,20 +52,19 @@ export default function LeadStatusForm({ leadId, currentStatus, adminNotes }: Pr
     <div className="space-y-4">
       <div>
         <label className="block text-xs font-semibold text-stone-600 mb-1.5">Status</label>
-        <select aria-label="Status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="field w-full"
-        >
+        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="field w-full">
           {STATUS_OPTIONS.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
+            <option key={s.id} value={s.id}>
+              {s.label}
+            </option>
           ))}
         </select>
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-stone-600 mb-1.5">Admin Notes</label>
-        <textarea aria-label="Admin Notes"
+        <textarea
+          aria-label="Admin Notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={4}

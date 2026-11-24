@@ -4,8 +4,19 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { noIndex } from '@/lib/seo'
 import {
-  LayoutDashboard, Users, CreditCard,
-  Package, Flag, PhoneCall, MapPin, FileText, Hammer, LifeBuoy, HardHat, User, UserPlus,
+  LayoutDashboard,
+  Users,
+  CreditCard,
+  Package,
+  Flag,
+  PhoneCall,
+  MapPin,
+  FileText,
+  Hammer,
+  LifeBuoy,
+  HardHat,
+  User,
+  UserPlus,
 } from 'lucide-react'
 import { AppSidebar, AppTopBar } from '@/components/shared/Navigation'
 import { PageEnter } from '@/components/motion/PageEnter'
@@ -18,12 +29,18 @@ async function getUser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
-        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) { cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) },
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+          cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        },
       },
     },
   )
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login?redirect=/admin/dashboard')
   const { data: profile } = await supabase
     .from('user_profiles')
@@ -45,19 +62,19 @@ async function getUser() {
 }
 
 const NAV = [
-  { label: 'Dashboard',    href: '/admin/dashboard',    icon: <LayoutDashboard size={17} /> },
-  { label: 'Leads',        href: '/admin/leads',         icon: <PhoneCall size={17} /> },
-  { label: 'Site Visits',  href: '/admin/site-visits',   icon: <MapPin size={17} /> },
-  { label: 'Quotations',   href: '/admin/quotations',    icon: <FileText size={17} /> },
-  { label: 'Projects',     href: '/admin/projects',      icon: <Package size={17} /> },
-  { label: 'Payments',     href: '/admin/payments',      icon: <CreditCard size={17} /> },
-  { label: 'Maintenance',  href: '/admin/maintenance',   icon: <Hammer size={17} /> },
-  { label: 'Customers',    href: '/admin/customers',     icon: <Users size={17} /> },
-  { label: 'Site Team',    href: '/admin/team',          icon: <HardHat size={17} /> },
+  { label: 'Dashboard', href: '/admin/dashboard', icon: <LayoutDashboard size={17} /> },
+  { label: 'Leads', href: '/admin/leads', icon: <PhoneCall size={17} /> },
+  { label: 'Site Visits', href: '/admin/site-visits', icon: <MapPin size={17} /> },
+  { label: 'Quotations', href: '/admin/quotations', icon: <FileText size={17} /> },
+  { label: 'Projects', href: '/admin/projects', icon: <Package size={17} /> },
+  { label: 'Payments', href: '/admin/payments', icon: <CreditCard size={17} /> },
+  { label: 'Maintenance', href: '/admin/maintenance', icon: <Hammer size={17} /> },
+  { label: 'Customers', href: '/admin/customers', icon: <Users size={17} /> },
+  { label: 'Site Team', href: '/admin/team', icon: <HardHat size={17} /> },
   { label: 'Applications', href: '/admin/contractor-applications', icon: <UserPlus size={17} /> },
-  { label: 'Services',     href: '/admin/services',      icon: <Flag size={17} /> },
-  { label: 'Tickets',      href: '/admin/tickets',       icon: <LifeBuoy size={17} /> },
-  { label: 'My Profile',   href: '/admin/profile',       icon: <User size={17} /> },
+  { label: 'Services', href: '/admin/services', icon: <Flag size={17} /> },
+  { label: 'Tickets', href: '/admin/tickets', icon: <LifeBuoy size={17} /> },
+  { label: 'My Profile', href: '/admin/profile', icon: <User size={17} /> },
 ]
 
 export const metadata: Metadata = noIndex

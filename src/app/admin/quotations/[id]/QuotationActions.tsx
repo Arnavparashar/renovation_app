@@ -34,15 +34,26 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
     }
   }
 
+  // Accepting creates the project and its milestones, so it goes through its own endpoint.
+  const acceptQuotation = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`/api/quotations/${quotationId}/accept`, { method: 'POST' })
+      if (res.ok) router.refresh()
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handlePrint = () => {
     window.print()
   }
 
   return (
     <div className="flex flex-wrap gap-3 print:hidden">
-
       {/* Print / PDF */}
-      <button onClick={handlePrint}
+      <button
+        onClick={handlePrint}
         className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
       >
         <Printer size={15} /> Download / Print PDF
@@ -52,14 +63,17 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
       {isAdmin && (
         <>
           {status === 'draft' && (
-            <button onClick={() => updateStatus('sent')} disabled={loading}
+            <button
+              onClick={() => updateStatus('sent')}
+              disabled={loading}
               className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
             >
               <Send size={15} /> Mark as Sent
             </button>
           )}
           {requestId && (
-            <Link href={`/admin/leads/${requestId}`}
+            <Link
+              href={`/admin/leads/${requestId}`}
               className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
             >
               Back to Lead
@@ -73,17 +87,22 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
         <>
           {!showRejectForm ? (
             <>
-              <button onClick={() => updateStatus('accepted')} disabled={loading}
+              <button
+                onClick={acceptQuotation}
+                disabled={loading}
                 className="coarse:min-h-11 flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-ink-900 text-white hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
               >
                 <CheckCircle size={15} /> Accept Quotation
               </button>
-              <button onClick={() => setShowRejectForm(true)}
+              <button
+                onClick={() => setShowRejectForm(true)}
                 className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-rose-700 text-rose-700 hover:bg-rose-700 hover:text-white transition-colors"
               >
                 <XCircle size={15} /> Reject
               </button>
-              <button onClick={() => updateStatus('revision_requested')} disabled={loading}
+              <button
+                onClick={() => updateStatus('revision_requested')}
+                disabled={loading}
                 className="coarse:min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
               >
                 <RefreshCw size={15} /> Request Changes
@@ -99,12 +118,15 @@ export default function QuotationActions({ quotationId, status, isAdmin, request
                 className="field w-full"
               />
               <div className="flex gap-2">
-                <button onClick={() => updateStatus('rejected', { rejection_reason: rejectionReason })} disabled={loading}
+                <button
+                  onClick={() => updateStatus('rejected', { rejection_reason: rejectionReason })}
+                  disabled={loading}
                   className="coarse:min-h-11 px-4 py-2.5 text-sm font-semibold bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-50 transition-colors"
                 >
                   Confirm Rejection
                 </button>
-                <button onClick={() => setShowRejectForm(false)}
+                <button
+                  onClick={() => setShowRejectForm(false)}
                   className="coarse:min-h-11 px-4 py-2.5 text-sm font-medium border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"
                 >
                   Cancel

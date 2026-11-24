@@ -42,18 +42,32 @@ export function PrivacyNotice({ accepted, onAcceptChange, context }: PrivacyNoti
     <div className="rounded border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600 space-y-2">
       <p>{CONTEXT_COPY[context]}</p>
       <p>
-        We share your data only with our service providers (Supabase, Razorpay, Resend, Twilio) as
-        described in our{' '}
-        <Link href="/privacy" className="font-medium text-cobalt-600 underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
+        We share your data only with our service providers (Supabase, Razorpay, Resend, Twilio) as described in our{' '}
+        <Link
+          href="/privacy"
+          className="font-medium text-cobalt-600 underline-offset-2 hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Privacy Policy
         </Link>
-        . You can withdraw consent, request access, correction or deletion of your data, or raise a
-        grievance at any time via our{' '}
-        <Link href="/contact" className="font-medium text-cobalt-600 underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
+        . You can withdraw consent, request access, correction or deletion of your data, or raise a grievance at any
+        time via our{' '}
+        <Link
+          href="/contact"
+          className="font-medium text-cobalt-600 underline-offset-2 hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           contact form
-        </Link>
-        {' '}or{' '}
-        <Link href="/homeowner/support/new" className="font-medium text-cobalt-600 underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">
+        </Link>{' '}
+        or{' '}
+        <Link
+          href="/homeowner/support/new"
+          className="font-medium text-cobalt-600 underline-offset-2 hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           support ticket
         </Link>
         .
@@ -67,9 +81,8 @@ export function PrivacyNotice({ accepted, onAcceptChange, context }: PrivacyNoti
           aria-describedby="privacy-notice-desc"
         />
         <span id="privacy-notice-desc" className="text-xs text-stone-700">
-          I have read the Privacy Policy and consent to HomeServe collecting and using my personal
-          data as described above.{' '}
-          <span className="text-stone-400">(Required)</span>
+          I have read the Privacy Policy and consent to HomeServe collecting and using my personal data as described
+          above. <span className="text-stone-400">(Required)</span>
         </span>
       </label>
     </div>

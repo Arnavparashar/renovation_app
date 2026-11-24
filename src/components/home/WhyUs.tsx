@@ -10,16 +10,47 @@ import { SectionHeading } from './SectionHeading'
 import { Hl } from './Hl'
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'One accountable team', desc: 'A single point of contact from consultation to completion. No sub-contractor surprises.' },
-  { icon: CheckCircle2, title: 'Transparent quotation', desc: 'A line-item BOQ, so you know exactly what you are paying for before work begins.' },
-  { icon: Clock, title: 'Milestone payments', desc: 'You pay in stages tied to real progress — never the full amount upfront.' },
-  { icon: Wrench, title: 'Supervised execution', desc: 'A dedicated site supervisor on every project, checking quality at every stage.' },
+  {
+    icon: ShieldCheck,
+    title: 'One accountable team',
+    desc: 'A single point of contact from consultation to completion. No sub-contractor surprises.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Transparent quotation',
+    desc: 'A line-item BOQ, so you know exactly what you are paying for before work begins.',
+  },
+  {
+    icon: Clock,
+    title: 'Milestone payments',
+    desc: 'You pay in stages tied to real progress — never the full amount upfront.',
+  },
+  {
+    icon: Wrench,
+    title: 'Supervised execution',
+    desc: 'A dedicated site supervisor on every project, checking quality at every stage.',
+  },
 ]
 
 const STAGES = [
-  { label: 'Advance', pct: 30, note: 'Released when you approve the quotation and we mobilise.', bg: 'bg-ink-900 text-white' },
-  { label: 'Mid-project', pct: 40, note: 'Due when civil and carpentry reach the agreed mid-stage.', bg: 'bg-cobalt-500 text-white' },
-  { label: 'Handover', pct: 30, note: 'Paid only after the final walkthrough and snag resolution.', bg: 'bg-paper-200 bg-hatch text-ink-900' },
+  {
+    label: 'Advance',
+    pct: 30,
+    note: 'Released when you approve the quotation and we mobilise.',
+    bg: 'bg-ink-900 text-white',
+  },
+  {
+    label: 'Mid-project',
+    pct: 40,
+    note: 'Due when civil and carpentry reach the agreed mid-stage.',
+    bg: 'bg-cobalt-500 text-white',
+  },
+  {
+    label: 'Handover',
+    pct: 30,
+    note: 'Paid only after the final walkthrough and snag resolution.',
+    bg: 'bg-paper-200 bg-hatch text-ink-900',
+  },
 ]
 
 function MilestoneVisual() {
@@ -27,7 +58,9 @@ function MilestoneVisual() {
   return (
     <div className="border-2 border-ink-900 bg-white p-6 shadow-hard sm:p-8">
       <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-900/60">How you pay</p>
-      <p className="mt-2 font-display text-[1.6rem] font-bold leading-tight tracking-[-0.02em] text-ink-900">Money follows progress.</p>
+      <p className="mt-2 font-display text-[1.6rem] font-bold leading-tight tracking-[-0.02em] text-ink-900">
+        Money follows progress.
+      </p>
 
       <div className="mt-7 flex h-14 border-2 border-ink-900" onMouseLeave={() => setHover(0)}>
         {STAGES.map((s, i) => (
@@ -56,7 +89,9 @@ function MilestoneVisual() {
         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-900">{STAGES[hover].label}</p>
         <p className="mt-1.5 text-sm leading-snug text-ink-900/65">{STAGES[hover].note}</p>
       </div>
-      <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-900/60">Typical split · exact schedule is in your quotation</p>
+      <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-900/60">
+        Typical split · exact schedule is in your quotation
+      </p>
     </div>
   )
 }
@@ -86,7 +121,11 @@ export function WhyUs() {
           <SectionHeading
             index="A-05"
             eyebrow="Why HomeServe"
-            title={<>One team. <Hl>Full accountability.</Hl></>}
+            title={
+              <>
+                One team. <Hl>Full accountability.</Hl>
+              </>
+            }
             body="No fragmented contractors and no coordination headaches. We manage your renovation under one roof, from the first sketch to the last snag."
           />
           <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2">

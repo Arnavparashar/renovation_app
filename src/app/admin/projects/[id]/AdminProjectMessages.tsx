@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Send, Loader2 } from 'lucide-react'
 
 interface Message {
@@ -19,15 +19,17 @@ export default function AdminProjectMessages({ bookingId }: { bookingId: string 
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  async function load() {
+  const load = useCallback(async () => {
     const res = await fetch(`/api/project-messages?booking_id=${bookingId}`)
     if (res.ok) {
       setMessages(await res.json())
       setLoading(false)
     }
-  }
+  }, [bookingId])
 
-  useEffect(() => { load() }, [bookingId])
+  useEffect(() => {
+    load()
+  }, [load])
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
@@ -60,13 +62,15 @@ export default function AdminProjectMessages({ bookingId }: { bookingId: string 
         ) : messages.length === 0 ? (
           <p className="text-xs text-stone-400 text-center py-6">No messages yet</p>
         ) : (
-          messages.map(m => (
+          messages.map((m) => (
             <div key={m.id} className={`flex ${m.sender === 'homeserve' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[75%] px-3 py-2 text-xs ${
-                m.sender === 'homeserve'
-                  ? 'bg-cobalt-500 text-white rounded-br-sm'
-                  : 'bg-white border border-stone-200 text-stone-700 rounded-bl-sm'
-              }`}>
+              <div
+                className={`max-w-[75%] px-3 py-2 text-xs ${
+                  m.sender === 'homeserve'
+                    ? 'bg-cobalt-500 text-white rounded-br-sm'
+                    : 'bg-white border border-stone-200 text-stone-700 rounded-bl-sm'
+                }`}
+              >
                 {m.body && <p>{m.body}</p>}
                 <p className={`text-[0.6875rem] mt-1 ${m.sender === 'homeserve' ? 'text-white/90' : 'text-stone-400'}`}>
                   {m.sender === 'homeserve' ? 'HomeServe' : 'Customer'} ·{' '}
@@ -83,11 +87,14 @@ export default function AdminProjectMessages({ bookingId }: { bookingId: string 
         <input
           type="text"
           value={input}
-          onChange={e => setInput(e.target.value)}
+          onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message to the customer…"
           className="field flex-1"
         />
-        <button type="submit" aria-label="Send message" disabled={sending || !input.trim()}
+        <button
+          type="submit"
+          aria-label="Send message"
+          disabled={sending || !input.trim()}
           className="coarse:min-h-11 flex items-center gap-1.5 px-4 py-2.5 bg-ink-900 text-white text-xs font-semibold hover:bg-cobalt-600 disabled:opacity-50 transition-colors"
         >
           {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}

@@ -14,14 +14,24 @@ function randomPassword() {
   return Array.from({ length: 12 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 }
 
-function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onReviewed: (updated: ContractorApplication) => void }) {
+function ApplicationCard({
+  app,
+  onReviewed,
+}: {
+  app: ContractorApplication
+  onReviewed: (updated: ContractorApplication) => void
+}) {
   const [mode, setMode] = useState<'idle' | 'approve' | 'reject'>('idle')
   const [password, setPassword] = useState(randomPassword())
   const [emailOverride, setEmailOverride] = useState('')
   const [reason, setReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [result, setResult] = useState<{ createdNewAccount: boolean; temporaryPassword: string | null; accountEmail: string } | null>(null)
+  const [result, setResult] = useState<{
+    createdNewAccount: boolean
+    temporaryPassword: string | null
+    accountEmail: string
+  } | null>(null)
 
   async function submit(body: Record<string, unknown>) {
     setSubmitting(true)
@@ -35,7 +45,11 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
       const d = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(d.error ?? 'Action failed')
       if (body.action === 'approve') {
-        setResult({ createdNewAccount: d.createdNewAccount, temporaryPassword: d.temporaryPassword, accountEmail: d.accountEmail })
+        setResult({
+          createdNewAccount: d.createdNewAccount,
+          temporaryPassword: d.temporaryPassword,
+          accountEmail: d.accountEmail,
+        })
         onReviewed({ ...app, status: 'approved', approved_user_id: d.userId })
       } else {
         onReviewed({ ...app, status: 'rejected', rejection_reason: reason })
@@ -57,21 +71,27 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
         {result.createdNewAccount && result.temporaryPassword ? (
           <div className="bg-white border border-sage-200 p-3 space-y-2">
             <p className="text-xs text-stone-500">
-              A new account was created. Share these sign-in details with {app.full_name.split(' ')[0]} directly
-              (call or WhatsApp) — this password is shown once and isn&apos;t stored anywhere.
+              A new account was created. Share these sign-in details with {app.full_name.split(' ')[0]} directly (call
+              or WhatsApp) — this password is shown once and isn&apos;t stored anywhere.
             </p>
             <div className="flex items-center justify-between gap-3 bg-stone-50 border border-stone-200 px-3 py-2 font-mono text-sm">
-              <span>{result.accountEmail} · {result.temporaryPassword}</span>
-              <button type="button"
+              <span>
+                {result.accountEmail} · {result.temporaryPassword}
+              </span>
+              <button
+                type="button"
                 onClick={() => navigator.clipboard.writeText(`${result.accountEmail} / ${result.temporaryPassword}`)}
-                className="text-stone-500 hover:text-ink-900" aria-label="Copy credentials">
+                className="text-stone-500 hover:text-ink-900"
+                aria-label="Copy credentials"
+              >
                 <Copy size={14} />
               </button>
             </div>
           </div>
         ) : (
           <p className="text-xs text-stone-600">
-            {app.full_name} already had an account — it was promoted to contractor. Their existing password is unchanged.
+            {app.full_name} already had an account — it was promoted to contractor. Their existing password is
+            unchanged.
           </p>
         )}
       </div>
@@ -84,7 +104,9 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
         <div>
           <p className="font-semibold text-ink-900">{app.full_name}</p>
           <p className="text-xs text-stone-500">
-            {app.email ? `${app.email} · ` : ''}{app.phone}{app.city ? ` · ${app.city}` : ''}
+            {app.email ? `${app.email} · ` : ''}
+            {app.phone}
+            {app.city ? ` · ${app.city}` : ''}
           </p>
           <p className="text-xs text-stone-400 mt-0.5">{app.experience_years} yrs experience</p>
         </div>
@@ -95,7 +117,9 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
 
       <div className="flex flex-wrap gap-1.5">
         {app.specializations.map((s) => (
-          <span key={s} className="text-[11px] bg-cobalt-50 text-cobalt-700 px-2 py-0.5 border border-cobalt-100">{s}</span>
+          <span key={s} className="text-[11px] bg-cobalt-50 text-cobalt-700 px-2 py-0.5 border border-cobalt-100">
+            {s}
+          </span>
         ))}
       </div>
 
@@ -111,8 +135,12 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
 
           {mode === 'idle' && (
             <div className="flex gap-2">
-              <Button type="button" size="sm" onClick={() => setMode('approve')}>Approve</Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => setMode('reject')}>Reject</Button>
+              <Button type="button" size="sm" onClick={() => setMode('approve')}>
+                Approve
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => setMode('reject')}>
+                Reject
+              </Button>
             </div>
           )}
 
@@ -120,37 +148,74 @@ function ApplicationCard({ app, onReviewed }: { app: ContractorApplication; onRe
             <div className="space-y-2.5">
               <div className="flex items-start gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-2">
                 <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-                <span>If no account exists for this email yet, one is created with the password below — not emailed, since mail delivery hasn&apos;t been confirmed working. You relay it yourself.</span>
+                <span>
+                  If no account exists for this email yet, one is created with the password below — not emailed, since
+                  mail delivery hasn&apos;t been confirmed working. You relay it yourself.
+                </span>
               </div>
               {!app.email && (
-                <input type="email" value={emailOverride} onChange={(e) => setEmailOverride(e.target.value)}
+                <input
+                  type="email"
+                  value={emailOverride}
+                  onChange={(e) => setEmailOverride(e.target.value)}
                   placeholder="Email to create their login with (this application has none on file)"
-                  className="field text-sm" aria-label="Account email" />
+                  className="field text-sm"
+                  aria-label="Account email"
+                />
               )}
               <div className="flex items-center gap-2">
-                <input readOnly value={password} className="field font-mono text-sm flex-1" aria-label="Temporary password" />
-                <Button type="button" size="sm" variant="outline" onClick={() => setPassword(randomPassword())}>Regenerate</Button>
+                <input
+                  readOnly
+                  value={password}
+                  className="field font-mono text-sm flex-1"
+                  aria-label="Temporary password"
+                />
+                <Button type="button" size="sm" variant="outline" onClick={() => setPassword(randomPassword())}>
+                  Regenerate
+                </Button>
               </div>
               <div className="flex gap-2">
-                <Button type="button" size="sm" loading={submitting} disabled={!app.email && !emailOverride.trim()}
-                  onClick={() => submit({ action: 'approve', temporaryPassword: password, email: emailOverride.trim() || undefined })}>
+                <Button
+                  type="button"
+                  size="sm"
+                  loading={submitting}
+                  disabled={!app.email && !emailOverride.trim()}
+                  onClick={() =>
+                    submit({ action: 'approve', temporaryPassword: password, email: emailOverride.trim() || undefined })
+                  }
+                >
                   Confirm approval
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setMode('idle')}>Cancel</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setMode('idle')}>
+                  Cancel
+                </Button>
               </div>
             </div>
           )}
 
           {mode === 'reject' && (
             <div className="space-y-2.5">
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2}
-                placeholder="Reason (shared with the applicant by email)" className="field text-sm" />
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={2}
+                placeholder="Reason (shared with the applicant by email)"
+                className="field text-sm"
+              />
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant="outline" loading={submitting} disabled={!reason.trim()}
-                  onClick={() => submit({ action: 'reject', rejectionReason: reason.trim() })}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  loading={submitting}
+                  disabled={!reason.trim()}
+                  onClick={() => submit({ action: 'reject', rejectionReason: reason.trim() })}
+                >
                   <XCircle size={14} /> Confirm rejection
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setMode('idle')}>Cancel</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setMode('idle')}>
+                  Cancel
+                </Button>
               </div>
             </div>
           )}
@@ -183,13 +248,17 @@ export function ApplicationsList({ initialApplications }: { initialApplications:
       {pending.length > 0 && (
         <div className="space-y-3">
           <p className="panel-title">Pending ({pending.length})</p>
-          {pending.map((app) => <ApplicationCard key={app.id} app={app} onReviewed={handleReviewed} />)}
+          {pending.map((app) => (
+            <ApplicationCard key={app.id} app={app} onReviewed={handleReviewed} />
+          ))}
         </div>
       )}
       {reviewed.length > 0 && (
         <div className="space-y-3">
           <p className="panel-title">Reviewed</p>
-          {reviewed.map((app) => <ApplicationCard key={app.id} app={app} onReviewed={handleReviewed} />)}
+          {reviewed.map((app) => (
+            <ApplicationCard key={app.id} app={app} onReviewed={handleReviewed} />
+          ))}
         </div>
       )}
     </div>

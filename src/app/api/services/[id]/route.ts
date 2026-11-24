@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isUuid, parseBody, serviceUpdateSchema } from '@/lib/validations/api'
 
-interface RouteContext { params: Promise<{ id: string }> }
+interface RouteContext {
+  params: Promise<{ id: string }>
+}
 
 // GET /api/services/[id]
 export async function GET(_req: NextRequest, { params }: RouteContext) {
@@ -20,12 +23,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   if (!auth.ok) return auth.response
   const { admin: adminSupabase } = auth
 
-  const body = await request.json()
-  const allowed = ['name', 'category', 'description', 'base_price', 'price_unit', 'min_duration_hours', 'max_duration_hours', 'is_active']
-  const updates: Record<string, unknown> = {}
-  for (const key of allowed) {
-    if (key in body) updates[key] = body[key]
-  }
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
+  const parsed = await parseBody(request, serviceUpdateSchema)
+  if (!parsed.ok) return parsed.response
+  const updates = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined))
 
   const { data, error } = await adminSupabase.from('services').update(updates).eq('id', id).select().single()
   if (error) {

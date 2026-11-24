@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
+import { CONTRACTOR_BOOKING_TRANSITIONS, allowedFrom } from '@/lib/status-transitions'
 
 // FIND-10: Validate the request body with an explicit schema.
 const statusPatchSchema = z.object({
@@ -17,7 +18,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const bodyRaw = await req.json().catch(() => null)
@@ -50,13 +53,35 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     )
   }
 
+  // T2.9: only forward moves on a live job (assigned → in_progress → completed).
+  const from = allowedFrom(CONTRACTOR_BOOKING_TRANSITIONS, status)!
+  if (!from.includes(booking.status)) {
+    return NextResponse.json(
+      {
+        error: `A job that is ${String(booking.status).replace(/_/g, ' ')} can't be set to ${status.replace(/_/g, ' ')}.`,
+      },
+      { status: 409 },
+    )
+  }
+
   const updates: Record<string, unknown> = { status }
   if (status === 'completed') updates.completed_at = new Date().toISOString()
 
-  const { data, error } = await adminSupabase.from('bookings').update(updates).eq('id', id).select().single()
+  // Conditional on the current status, so a concurrent change can't be overwritten.
+  const { data, error } = await adminSupabase
+    .from('bookings')
+    .update(updates)
+    .eq('id', id)
+    .eq('contractor_id', user.id)
+    .in('status', from as string[])
+    .select()
+    .maybeSingle()
   if (error) {
     console.error('[bookings/status]', error.code, error.hint)
     return NextResponse.json({ error: 'Could not update the booking' }, { status: 500 })
+  }
+  if (!data) {
+    return NextResponse.json({ error: 'This job has changed. Refresh to see its current status.' }, { status: 409 })
   }
 
   return NextResponse.json({ booking: data })

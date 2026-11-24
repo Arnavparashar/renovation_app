@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { parseBody, warrantyRequestSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-    const body = await req.json()
-    const { issue_category, description, preferred_visit_time, booking_id } = body
-
-    if (!issue_category || !description) {
-      return NextResponse.json({ error: 'issue_category and description are required' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, warrantyRequestSchema)
+    if (!parsed.ok) return parsed.response
+    const { issue_category, description, preferred_visit_time, booking_id } = parsed.data
 
     // FIND-08: Defence-in-depth ownership check.
     // When a booking_id is provided, verify at the application layer (not just RLS)
@@ -22,11 +23,7 @@ export async function POST(req: NextRequest) {
     // associate a warranty request with another user's booking.
     if (booking_id) {
       const admin = createAdminClient()
-      const { data: booking } = await admin
-        .from('bookings')
-        .select('id, homeowner_id')
-        .eq('id', booking_id)
-        .single()
+      const { data: booking } = await admin.from('bookings').select('id, homeowner_id').eq('id', booking_id).single()
 
       if (!booking) {
         return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
@@ -64,22 +61,17 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('role')
-      .eq('user_id', user.id)
-      .single()
+    const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
-    let query = supabase
-      .from('warranty_requests')
-      .select('*')
-      .order('created_at', { ascending: false })
+    let query = supabase.from('warranty_requests').select('*').order('created_at', { ascending: false })
 
     // Non-admin users only see their own requests
-    if (profile?.role !== 'admin') {
+    if (!(await isMfaAdmin(supabase, profile?.role))) {
       query = query.eq('user_id', user.id)
     }
 

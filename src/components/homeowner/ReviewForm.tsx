@@ -31,7 +31,9 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
           <StarRating rating={existingReview.rating} size="sm" />
           <span className="text-sm text-sage-700">({existingReview.rating}/5)</span>
         </div>
-        {existingReview.comment && <p className="text-sm text-sage-700 mt-2 italic">&ldquo;{existingReview.comment}&rdquo;</p>}
+        {existingReview.comment && (
+          <p className="text-sm text-sage-700 mt-2 italic">&ldquo;{existingReview.comment}&rdquo;</p>
+        )}
       </div>
     )
   }
@@ -47,17 +49,27 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
   }
 
   const handleSubmit = async () => {
-    if (rating === 0) { setError('Please select a star rating.'); return }
+    if (rating === 0) {
+      setError('Please select a star rating.')
+      return
+    }
     setLoading(true)
     setError(null)
     try {
       const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingId ? { booking_id: bookingId, rating, comment } : { maintenance_request_id: maintenanceRequestId, rating, comment }),
+        body: JSON.stringify(
+          bookingId
+            ? { booking_id: bookingId, rating, comment }
+            : { maintenance_request_id: maintenanceRequestId, rating, comment },
+        ),
       })
       const data = await res.json()
-      if (!res.ok) { setError(data.error ?? 'Failed to submit review'); return }
+      if (!res.ok) {
+        setError(data.error ?? 'Failed to submit review')
+        return
+      }
       setSuccess(true)
       router.refresh()
     } catch {
@@ -84,7 +96,11 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
             ★
           </button>
         ))}
-        {rating > 0 && <span className="text-sm text-stone-500 self-center ml-2">{['', 'Terrible', 'Poor', 'Okay', 'Good', 'Excellent'][rating]}</span>}
+        {rating > 0 && (
+          <span className="text-sm text-stone-500 self-center ml-2">
+            {['', 'Terrible', 'Poor', 'Okay', 'Good', 'Excellent'][rating]}
+          </span>
+        )}
       </div>
 
       <Textarea

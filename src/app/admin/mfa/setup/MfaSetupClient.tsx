@@ -15,7 +15,10 @@ export default function MfaSetupClient() {
   useEffect(() => {
     async function startEnrollment() {
       const supabase = createClient()
-      const { data, error: err } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'HomeServe Admin' })
+      const { data, error: err } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'HomeServe Admin',
+      })
       if (err || !data) {
         setError(err?.message ?? 'Could not start MFA enrollment')
         setEnrolling(false)
@@ -73,15 +76,13 @@ export default function MfaSetupClient() {
         <div className="space-y-1">
           <h1 className="text-xl font-semibold text-stone-900">Set up two-factor authentication</h1>
           <p className="text-sm text-stone-500">
-            Admin accounts require MFA. Scan this QR code with an authenticator app (Google
-            Authenticator, Authy, or similar), then enter the 6-digit code below.
+            Admin accounts require MFA. Scan this QR code with an authenticator app (Google Authenticator, Authy, or
+            similar), then enter the 6-digit code below.
           </p>
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-            {error}
-          </div>
+          <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>
         )}
 
         {qr && (

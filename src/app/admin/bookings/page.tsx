@@ -11,7 +11,9 @@ export const metadata: Metadata = { title: 'All Bookings — Admin' }
 
 export default async function AdminBookingsListPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const adminSupabase = createAdminClient()
@@ -24,7 +26,7 @@ export default async function AdminBookingsListPage() {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  const unassigned = (bookings ?? []).filter(b => b.status === 'confirmed' && !b.contractor_id).length
+  const unassigned = (bookings ?? []).filter((b) => b.status === 'confirmed' && !b.contractor_id).length
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -49,11 +51,8 @@ export default async function AdminBookingsListPage() {
         <table className="min-w-full divide-y divide-stone-100 text-sm">
           <thead>
             <tr className="bg-stone-50 ">
-              {['Booking #', 'Customer', 'Service', 'Date', 'Type', 'Amount', 'Status', ''].map(h => (
-                <th
-                  key={h}
-                  className="px-4 py-3 text-left panel-title"
-                >
+              {['Booking #', 'Customer', 'Service', 'Date', 'Type', 'Amount', 'Status', ''].map((h) => (
+                <th key={h} className="px-4 py-3 text-left panel-title">
                   {h || <span className="sr-only">Actions</span>}
                 </th>
               ))}
@@ -62,30 +61,18 @@ export default async function AdminBookingsListPage() {
           <tbody className="divide-y divide-stone-100 ">
             {(bookings ?? []).map((b) => (
               <tr key={b.id} className="hover:bg-stone-50 transition-colors group">
-                <td className="px-4 py-3.5 font-mono text-xs text-stone-500 ">
-                  {b.booking_number}
-                </td>
-                <td className="px-4 py-3.5 font-medium text-stone-900 ">
-                  {(b.homeowner as any)?.full_name ?? '—'}
-                </td>
-                <td className="px-4 py-3.5 text-stone-600 ">
-                  {(b.service as any)?.name ?? '—'}
-                </td>
-                <td className="px-4 py-3.5 text-stone-500 ">
-                  {formatDate(b.scheduled_date)}
-                </td>
+                <td className="px-4 py-3.5 font-mono text-xs text-stone-500 ">{b.booking_number}</td>
+                <td className="px-4 py-3.5 font-medium text-stone-900 ">{(b.homeowner as any)?.full_name ?? '—'}</td>
+                <td className="px-4 py-3.5 text-stone-600 ">{(b.service as any)?.name ?? '—'}</td>
+                <td className="px-4 py-3.5 text-stone-500 ">{formatDate(b.scheduled_date)}</td>
                 <td className="px-4 py-3.5">
                   <span className="text-xs font-medium text-stone-500 ">
                     {b.booking_type === 'instant' ? '⚡ Instant' : '📋 Project'}
                   </span>
                 </td>
-                <td className="px-4 py-3.5 font-semibold text-stone-900 ">
-                  {formatCurrency(b.total_amount)}
-                </td>
+                <td className="px-4 py-3.5 font-semibold text-stone-900 ">{formatCurrency(b.total_amount)}</td>
                 <td className="px-4 py-3.5">
-                  <Badge variant={bookingStatusColor(b.status) as any}>
-                    {bookingStatusLabel(b.status)}
-                  </Badge>
+                  <Badge variant={bookingStatusColor(b.status) as any}>{bookingStatusLabel(b.status)}</Badge>
                 </td>
                 <td className="px-4 py-3.5">
                   <Link

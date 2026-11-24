@@ -8,7 +8,11 @@ import { DEFAULT_SIZE, computeSize, sizeFromSaved, type SizeValue } from '@/lib/
 
 /** Record (or correct) what the surveyor measured on a site visit. */
 export default function MeasurementsForm({
-  visitId, initialArea, initialRooms, statedArea, alreadyCompleted,
+  visitId,
+  initialArea,
+  initialRooms,
+  statedArea,
+  alreadyCompleted,
 }: {
   visitId: string
   initialArea?: number | null
@@ -57,7 +61,10 @@ export default function MeasurementsForm({
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-1.5 border-2 border-ink-900 px-3 py-1.5 text-xs font-semibold text-ink-900 transition-colors hover:bg-ink-900 hover:text-white">
+      <button
+        onClick={() => setOpen(true)}
+        className="mt-3 inline-flex items-center gap-1.5 border-2 border-ink-900 px-3 py-1.5 text-xs font-semibold text-ink-900 transition-colors hover:bg-ink-900 hover:text-white"
+      >
         <Ruler size={13} /> {initialArea ? 'Edit measurements' : 'Record measurements'}
       </button>
     )
@@ -65,20 +72,36 @@ export default function MeasurementsForm({
 
   return (
     <div className="mt-3 space-y-3 border-2 border-ink-900 p-4">
-      <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-900">Measured on site</p>
+      <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-900">
+        Measured on site
+      </p>
       <SizeInput value={size} onChange={setSize} modes={['room_wise', 'total_area']} />
       {!alreadyCompleted && (
         <label className="flex cursor-pointer items-center gap-2 text-sm text-stone-700">
-          <input type="checkbox" checked={markCompleted} onChange={(e) => setMarkCompleted(e.target.checked)} className="h-4 w-4 accent-cobalt-500" />
+          <input
+            type="checkbox"
+            checked={markCompleted}
+            onChange={(e) => setMarkCompleted(e.target.checked)}
+            className="h-4 w-4 accent-cobalt-500"
+          />
           Mark this site visit as completed
         </label>
       )}
       {error && <p className="text-xs font-medium text-cobalt-700">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={save} disabled={saving} className="bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cobalt-500 disabled:opacity-50">
+        <button
+          onClick={save}
+          disabled={saving}
+          className="bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-cobalt-500 disabled:opacity-50"
+        >
           {saving ? 'Saving…' : 'Save measurements'}
         </button>
-        <button onClick={() => setOpen(false)} className="px-3 py-2 text-sm font-medium text-stone-500 hover:text-stone-800">Cancel</button>
+        <button
+          onClick={() => setOpen(false)}
+          className="px-3 py-2 text-sm font-medium text-stone-500 hover:text-stone-800"
+        >
+          Cancel
+        </button>
       </div>
     </div>
   )

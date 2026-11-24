@@ -19,7 +19,7 @@ CREATE INDEX IF NOT EXISTS idx_mpay_recorded_by ON maintenance_payments(recorded
 -- ── Admin audit trail ───────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS admin_audit_log (
-  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   actor_id    UUID REFERENCES auth.users(id),
   action      TEXT NOT NULL,
   entity_type TEXT NOT NULL,

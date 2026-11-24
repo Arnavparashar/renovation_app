@@ -3,6 +3,8 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { renovationRequestSchema } from '@/lib/validations'
+import { notifyNewLead } from '@/lib/leads/notify'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // POST /api/renovation-requests — public lead form.
 // Anonymous visitors have no RLS access to this table, so the row is written with
@@ -28,9 +30,10 @@ export async function POST(req: NextRequest) {
       width_ft: r.width_ft,
       area_sqft: Math.round(r.length_ft * r.width_ft * 10) / 10,
     }))
-    const areaSqft = d.sizeMode === 'room_wise' && rooms.length
-      ? Math.round(rooms.reduce((sum, r) => sum + r.area_sqft, 0) * 10) / 10
-      : d.areaSqft ?? null
+    const areaSqft =
+      d.sizeMode === 'room_wise' && rooms.length
+        ? Math.round(rooms.reduce((sum, r) => sum + r.area_sqft, 0) * 10) / 10
+        : (d.areaSqft ?? null)
     if (areaSqft !== null && (areaSqft < 50 || areaSqft > 100000)) {
       return NextResponse.json({ error: 'Total area should be between 50 and 1,00,000 sq ft' }, { status: 400 })
     }
@@ -41,14 +44,18 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
-          getAll() { return cookieStore.getAll() },
+          getAll() {
+            return cookieStore.getAll()
+          },
           setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
             cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
           },
         },
       },
     )
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
 
     const { data, error } = await createAdminClient()
       .from('renovation_requests')
@@ -59,10 +66,11 @@ export async function POST(req: NextRequest) {
         bhk: d.bhk ?? null,
         approximate_area: d.approximateArea ?? null,
         carpet_area_sqft: areaSqft,
-        size_input_mode: areaSqft === null ? null : d.sizeMode ?? 'total_area',
+        size_input_mode: areaSqft === null ? null : (d.sizeMode ?? 'total_area'),
         rooms_detail: d.sizeMode === 'room_wise' ? rooms : [],
         estimate_low: d.estimateLow ?? null,
         estimate_high: d.estimateHigh ?? null,
+        estimate_quality: d.estimateQuality ?? null,
         is_new_property: d.isNewProperty,
         scope: d.scope,
         scope_other: d.scopeOther ?? null,
@@ -86,6 +94,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to save request. Please try again.' }, { status: 500 })
     }
 
+    // Tell HomeServe (T4.1). Awaited so it completes on serverless; never throws, so a mail
+    // problem can't fail the visitor's submission.
+    await notifyNewLead({
+      id: data.id,
+      request_number: data.request_number,
+      full_name: d.fullName,
+      mobile: d.mobile,
+      email: d.email ?? null,
+      city: d.city,
+      locality: d.locality,
+      property_type: d.propertyType,
+      scope: d.scope,
+      carpet_area_sqft: areaSqft,
+      budget_range: d.budget ?? null,
+      timeline_preference: d.timeline ?? null,
+      preferred_contact_time: d.preferredContactTime ?? null,
+      notes: d.notes ?? null,
+    })
+
     return NextResponse.json({
       success: true,
       requestId: data.id,
@@ -105,7 +132,9 @@ export async function GET(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() { return cookieStore.getAll() },
+        getAll() {
+          return cookieStore.getAll()
+        },
         setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
           cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
         },
@@ -113,16 +142,14 @@ export async function GET(req: NextRequest) {
     },
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
-  if (profile?.role !== 'admin') {
+  if (!(await isMfaAdmin(supabase, profile?.role))) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
@@ -135,11 +162,7 @@ export async function GET(req: NextRequest) {
     limit = 100 // Defensive cap to prevent resource exhaustion
   }
 
-  let query = supabase
-    .from('renovation_requests')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit)
+  let query = supabase.from('renovation_requests').select('*').order('created_at', { ascending: false }).limit(limit)
 
   if (status) {
     query = query.eq('status', status)

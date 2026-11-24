@@ -14,24 +14,24 @@ const ROLE_ROUTES: Record<string, string[]> = {
 // endpoints (bookings, payments, service requests) get more room since a real user may
 // legitimately retry a few times. See lib/rate-limit.ts for what this can and can't protect.
 const RATE_LIMITED_ROUTES: { prefix: string; exact?: boolean; limit: number; windowMs: number }[] = [
-  { prefix: '/api/renovation-requests', limit: 5,  windowMs: 10 * 60_000 },
-  { prefix: '/api/support/tickets',     limit: 8,  windowMs: 10 * 60_000 },
+  { prefix: '/api/renovation-requests', limit: 5, windowMs: 10 * 60_000 },
+  { prefix: '/api/support/tickets', limit: 8, windowMs: 10 * 60_000 },
   { prefix: '/api/contractor-applications', exact: true, limit: 5, windowMs: 10 * 60_000 },
-  { prefix: '/api/site-visits',         limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/bookings',            limit: 15, windowMs: 10 * 60_000 },
+  { prefix: '/api/site-visits', limit: 10, windowMs: 10 * 60_000 },
+  { prefix: '/api/bookings', limit: 15, windowMs: 10 * 60_000 },
   // Deliberately NOT '/api/payments' as a prefix — that would also throttle
   // /api/payments/razorpay/webhook, which Razorpay's own servers call (not a human abuser).
   // Dropping legitimate webhook deliveries under load would leave payments unsettled.
   { prefix: '/api/payments', exact: true, limit: 15, windowMs: 10 * 60_000 },
-  { prefix: '/api/payments/milestone',  limit: 15, windowMs: 10 * 60_000 },
+  { prefix: '/api/payments/milestone', limit: 15, windowMs: 10 * 60_000 },
   { prefix: '/api/maintenance/requests', limit: 10, windowMs: 10 * 60_000 },
   { prefix: '/api/maintenance/memberships', limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/warranty-requests',   limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/reviews',             limit: 10, windowMs: 10 * 60_000 },
+  { prefix: '/api/warranty-requests', limit: 10, windowMs: 10 * 60_000 },
+  { prefix: '/api/reviews', limit: 10, windowMs: 10 * 60_000 },
   // Anonymous by design (no login — see the route's own comment), so nothing here stops a
   // script from spamming fresh device ids to inflate a theme's save count. Low stakes (a
   // vanity counter, not real data), but cheap to throttle while we're here.
-  { prefix: '/api/themes',              limit: 20, windowMs: 10 * 60_000 },
+  { prefix: '/api/themes', limit: 20, windowMs: 10 * 60_000 },
 ]
 
 export async function middleware(request: NextRequest) {
@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
       r.exact ? pathname === r.prefix : pathname === r.prefix || pathname.startsWith(r.prefix + '/'),
     )
     if (route) {
-      const result = rateLimit(`${route.prefix}:${clientIp(request)}`, route.limit, route.windowMs)
+      const result = await rateLimit(`${route.prefix}:${clientIp(request)}`, route.limit, route.windowMs)
       if (!result.ok) {
         return NextResponse.json(
           { error: 'Too many requests. Please wait a moment and try again.' },
@@ -69,9 +69,7 @@ export async function middleware(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          )
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options as Parameters<typeof supabaseResponse.cookies.set>[2]),
@@ -82,7 +80,9 @@ export async function middleware(request: NextRequest) {
   )
 
   // Refresh session — do not remove this
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   const pathname = request.nextUrl.pathname
 
@@ -107,11 +107,7 @@ export async function middleware(request: NextRequest) {
   const requiredRoles = ROLE_ROUTES[matchedPrefix]
 
   // Fetch role from user_profiles
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
   if (!profile || !requiredRoles.includes(profile.role)) {
     // Redirect to their correct portal
@@ -120,7 +116,7 @@ export async function middleware(request: NextRequest) {
       admin: '/admin/dashboard',
       contractor: '/contractor/dashboard',
     }
-    const correctPath = profile ? roleRedirects[profile.role] ?? '/login' : '/login'
+    const correctPath = profile ? (roleRedirects[profile.role] ?? '/login') : '/login'
     return NextResponse.redirect(new URL(correctPath, request.url))
   }
 
@@ -146,7 +142,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }

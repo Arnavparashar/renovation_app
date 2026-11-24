@@ -18,7 +18,9 @@ export default async function AdvancePaymentPage({ searchParams }: Props) {
   if (!bookingId) redirect('/homeowner/requests')
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect(`/login?redirect=/homeowner/projects/advance-payment?booking=${bookingId}`)
 
   const admin = createAdminClient()
@@ -31,8 +33,7 @@ export default async function AdvancePaymentPage({ searchParams }: Props) {
 
   if (!booking) notFound()
 
-  const milestones = ((booking.milestones as Milestone[]) ?? [])
-    .sort((a, b) => a.milestone_number - b.milestone_number)
+  const milestones = ((booking.milestones as Milestone[]) ?? []).sort((a, b) => a.milestone_number - b.milestone_number)
 
   const advance = milestones[0]
 
@@ -43,9 +44,12 @@ export default async function AdvancePaymentPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 lg:p-8 max-w-xl space-y-6">
-
       <div className="flex items-center gap-3">
-        <Link href="/homeowner/requests" aria-label="Back" className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors">
+        <Link
+          href="/homeowner/requests"
+          aria-label="Back"
+          className="inline-flex items-center justify-center coarse:min-h-11 coarse:min-w-11 p-2 hover:bg-stone-100 transition-colors"
+        >
           <ArrowLeft size={16} className="text-stone-500" />
         </Link>
         <div>
@@ -85,17 +89,26 @@ export default async function AdvancePaymentPage({ searchParams }: Props) {
             const isPaid = booking.paid_amount >= m.amount && idx === 0 && booking.paid_amount > 0
             const isNext = idx === 0 && !isPaid
             return (
-              <div key={m.id} className={`flex items-center justify-between p-3 border ${
-                isPaid ? 'bg-sage-50 border-sage-200' :
-                isNext ? 'bg-cobalt-50 border-cobalt-200' :
-                'bg-stone-50 border-stone-100'
-              }`}>
+              <div
+                key={m.id}
+                className={`flex items-center justify-between p-3 border ${
+                  isPaid
+                    ? 'bg-sage-50 border-sage-200'
+                    : isNext
+                      ? 'bg-cobalt-50 border-cobalt-200'
+                      : 'bg-stone-50 border-stone-100'
+                }`}
+              >
                 <div className="flex items-center gap-3">
-                  <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                    isPaid ? 'bg-sage-500 text-white' :
-                    isNext ? 'bg-cobalt-500 text-white' :
-                    'bg-stone-200 text-stone-500'
-                  }`}>
+                  <div
+                    className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      isPaid
+                        ? 'bg-sage-500 text-white'
+                        : isNext
+                          ? 'bg-cobalt-500 text-white'
+                          : 'bg-stone-200 text-stone-500'
+                    }`}
+                  >
                     {isPaid ? '✓' : m.milestone_number}
                   </div>
                   <div>
@@ -104,7 +117,9 @@ export default async function AdvancePaymentPage({ searchParams }: Props) {
                   </div>
                 </div>
                 <div className="text-right shrink-0 ml-3">
-                  <p className={`text-sm font-semibold ${isPaid ? 'text-sage-700' : isNext ? 'text-cobalt-700' : 'text-stone-500'}`}>
+                  <p
+                    className={`text-sm font-semibold ${isPaid ? 'text-sage-700' : isNext ? 'text-cobalt-700' : 'text-stone-500'}`}
+                  >
                     ₹{Number(m.amount).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-stone-400">{m.percentage}%</p>

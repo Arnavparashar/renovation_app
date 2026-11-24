@@ -1,17 +1,19 @@
-import { BlogPost, BlogCategoryMeta } from './types';
+import { BlogPost, BlogCategoryMeta } from './types'
 
 export const BLOG_CATEGORIES: BlogCategoryMeta[] = [
   {
     id: 'delhi-ncr-costs',
     name: 'Delhi NCR Renovation Costs',
     tagline: 'Real, itemised renovation budgeting for Delhi, Noida & Gurgaon',
-    description: 'Accurate cost benchmarks, per-square-foot breakdowns, and material pricing guides across Delhi NCR societies and builder floors.',
+    description:
+      'Accurate cost benchmarks, per-square-foot breakdowns, and material pricing guides across Delhi NCR societies and builder floors.',
   },
   {
     id: 'interior-design',
     name: 'Interior Design Inspiration',
     tagline: 'Styling, layout planning, and aesthetic ideas for contemporary Indian homes',
-    description: 'Curated design concepts, color palettes, and layout strategies for urban apartments and independent houses.',
+    description:
+      'Curated design concepts, color palettes, and layout strategies for urban apartments and independent houses.',
   },
   {
     id: 'renovation-guides',
@@ -31,7 +33,7 @@ export const BLOG_CATEGORIES: BlogCategoryMeta[] = [
     tagline: 'Exploring modern Indian, Japandi, Scandinavian, and luxury aesthetics',
     description: 'In-depth style analysis, material specifications, and cultural inspirations.',
   },
-];
+]
 
 export const BLOG_POSTS: BlogPost[] = [
   // ARTICLE 1: Noida Renovation Cost Guide
@@ -39,9 +41,15 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'home-renovation-cost-noida-2bhk-3bhk-guide',
     title: 'Home Renovation Cost in Noida: 2025 Detailed 2BHK & 3BHK Budget Guide',
     seoTitle: 'Home Renovation Cost in Noida (2025) - 2BHK & 3BHK Price Guide | HomeServe',
-    metaDescription: 'Complete 2025 guide to home renovation costs in Noida & Greater Noida. Itemised civil, woodwork, modular kitchen, and electrical pricing for high-rise apartments.',
+    metaDescription:
+      'Complete 2025 guide to home renovation costs in Noida & Greater Noida. Itemised civil, woodwork, modular kitchen, and electrical pricing for high-rise apartments.',
     primaryKeyword: 'home renovation cost in noida',
-    secondaryKeywords: ['2bhk renovation cost noida', '3bhk renovation cost noida', 'interior renovation rates noida', 'flat renovation greater noida'],
+    secondaryKeywords: [
+      '2bhk renovation cost noida',
+      '3bhk renovation cost noida',
+      'interior renovation rates noida',
+      'flat renovation greater noida',
+    ],
     searchIntent: 'commercial_investigation',
     category: 'delhi-ncr-costs',
     categoryLabel: 'Cost Guides',
@@ -55,7 +63,8 @@ export const BLOG_POSTS: BlogPost[] = [
     heroImage: {
       src: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80',
       alt: 'Renovated contemporary living and dining room in a Noida high-rise apartment',
-      caption: 'A turnkey renovated 3BHK in Sector 137, Noida featuring warm neutrals, concealed cove lighting, and engineered wooden panelling.',
+      caption:
+        'A turnkey renovated 3BHK in Sector 137, Noida featuring warm neutrals, concealed cove lighting, and engineered wooden panelling.',
     },
     tableOfContents: [
       { title: 'Average Renovation Cost per Sq. Ft. in Noida', anchor: 'average-cost-per-sqft' },
@@ -65,7 +74,8 @@ export const BLOG_POSTS: BlogPost[] = [
       { title: 'How to Avoid Renovation Cost Overruns', anchor: 'avoiding-overruns' },
       { title: 'Frequently Asked Questions', anchor: 'faq' },
     ],
-    summary: 'Planning a home renovation in Noida or Greater Noida typically ranges from ₹1,200 to ₹2,800 per sq. ft. depending on material specifications, civil plumbing changes, and modular carpentry scope. Here is the realistic, itemised pricing breakdown.',
+    summary:
+      'Planning a home renovation in Noida or Greater Noida typically ranges from ₹1,200 to ₹2,800 per sq. ft. depending on material specifications, civil plumbing changes, and modular carpentry scope. Here is the realistic, itemised pricing breakdown.',
     sections: [
       {
         heading: 'Average Renovation Cost per Sq. Ft. in Noida',
@@ -91,12 +101,36 @@ Here is the indicative benchmark for turnkey renovations in Noida:
         heading: 'Itemised Cost Breakdown (Civil, Kitchen, Electrical, Woodwork)',
         content: `To plan your budget accurately, it is critical to look at component-level pricing rather than vague lumpsum quotes. Here are the prevailing itemised rates configured in HomeServe's central Delhi NCR pricing engine:`,
         pricingTable: [
-          { item: 'Modular Kitchen (BWP Ply + Acrylic Finish, 65-80 sqft shadow)', range: '₹1,80,000 – ₹3,40,000', timeline: '14 Days' },
-          { item: 'Complete Bathroom Overhaul (Demolition, Waterproofing, Tile, CPVC & Fixtures)', range: '₹90,000 – ₹1,65,000 / bath', timeline: '10 Days' },
-          { item: 'Living Room False Ceiling + Concealed LED Lighting', range: '₹115 – ₹145 / sq.ft', timeline: '4 Days' },
-          { item: 'Internal Wall Painting (Royale Luxury Emulsion with 2-coat putty & primer)', range: '₹28 – ₹38 / sq.ft', timeline: '7 Days' },
-          { item: 'Full Home Vitrified Flooring (600x1200mm tiles with adhesive fixing)', range: '₹140 – ₹195 / sq.ft', timeline: '10 Days' },
-          { item: 'Floor-to-Ceiling Wardrobes (Commercial ply + laminate / fluted glass)', range: '₹1,400 – ₹2,200 / sq.ft', timeline: '12 Days' },
+          {
+            item: 'Modular Kitchen (BWP Ply + Acrylic Finish, 65-80 sqft shadow)',
+            range: '₹1,80,000 – ₹3,40,000',
+            timeline: '14 Days',
+          },
+          {
+            item: 'Complete Bathroom Overhaul (Demolition, Waterproofing, Tile, CPVC & Fixtures)',
+            range: '₹90,000 – ₹1,65,000 / bath',
+            timeline: '10 Days',
+          },
+          {
+            item: 'Living Room False Ceiling + Concealed LED Lighting',
+            range: '₹115 – ₹145 / sq.ft',
+            timeline: '4 Days',
+          },
+          {
+            item: 'Internal Wall Painting (Royale Luxury Emulsion with 2-coat putty & primer)',
+            range: '₹28 – ₹38 / sq.ft',
+            timeline: '7 Days',
+          },
+          {
+            item: 'Full Home Vitrified Flooring (600x1200mm tiles with adhesive fixing)',
+            range: '₹140 – ₹195 / sq.ft',
+            timeline: '10 Days',
+          },
+          {
+            item: 'Floor-to-Ceiling Wardrobes (Commercial ply + laminate / fluted glass)',
+            range: '₹1,400 – ₹2,200 / sq.ft',
+            timeline: '12 Days',
+          },
         ],
       },
       {
@@ -117,15 +151,18 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     faqs: [
       {
         question: 'How long does a 3BHK flat renovation take in Noida?',
-        answer: 'A standard full turnkey renovation for a 3BHK (1,500 sq.ft) in Noida takes 6 to 8 weeks, accounting for society noise restriction hours and curing times.',
+        answer:
+          'A standard full turnkey renovation for a 3BHK (1,500 sq.ft) in Noida takes 6 to 8 weeks, accounting for society noise restriction hours and curing times.',
       },
       {
         question: 'Can I renovate my flat in Noida without changing the flooring?',
-        answer: 'Yes. Tile overlay using polymer adhesives can be installed directly over existing level flooring without demolition, saving up to ₹40,000 in demolition and debris disposal fees.',
+        answer:
+          'Yes. Tile overlay using polymer adhesives can be installed directly over existing level flooring without demolition, saving up to ₹40,000 in demolition and debris disposal fees.',
       },
       {
         question: 'Does HomeServe provide site supervision and society approvals support?',
-        answer: 'Yes. HomeServe provides a dedicated site engineer who manages society entry passes, daily worker tracking, dust barrier insulation, and milestone sign-offs.',
+        answer:
+          'Yes. HomeServe provides a dedicated site engineer who manages society entry passes, daily worker tracking, dust barrier insulation, and milestone sign-offs.',
       },
     ],
     relatedThemeSlugs: ['scandinavian', 'japandi', 'contemporary-indian', 'warm-minimalism'],
@@ -138,9 +175,15 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     slug: '10-modern-living-room-design-ideas-delhi-ncr-apartments',
     title: '10 Modern Living Room Design Ideas for Delhi NCR Apartments',
     seoTitle: '10 Modern Living Room Design Ideas for Delhi NCR Apartments | HomeServe',
-    metaDescription: 'Discover 10 space-saving, modern living room design ideas tailored for Delhi, Noida & Gurgaon apartments. Lighting tips, TV units, palettes and furniture layouts.',
+    metaDescription:
+      'Discover 10 space-saving, modern living room design ideas tailored for Delhi, Noida & Gurgaon apartments. Lighting tips, TV units, palettes and furniture layouts.',
     primaryKeyword: 'modern living room design delhi ncr',
-    secondaryKeywords: ['living room interior design apartment', 'drawing room renovation ideas noida', 'tv wall design gurgaon', 'small living room interior india'],
+    secondaryKeywords: [
+      'living room interior design apartment',
+      'drawing room renovation ideas noida',
+      'tv wall design gurgaon',
+      'small living room interior india',
+    ],
     searchIntent: 'informational',
     category: 'interior-design',
     categoryLabel: 'Design Inspiration',
@@ -154,7 +197,8 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=1200&q=80',
       alt: 'Spacious modern living room with neutral warm tones, large sofa, and fluted panel TV wall',
-      caption: 'A layered living room in Gurgaon featuring warm recessed cove lighting, acoustic fluted panels, and neutral fabric upholstery.',
+      caption:
+        'A layered living room in Gurgaon featuring warm recessed cove lighting, acoustic fluted panels, and neutral fabric upholstery.',
     },
     tableOfContents: [
       { title: '1. Fluted Louvres and Hidden Storage TV Consoles', anchor: 'fluted-tv-consoles' },
@@ -168,7 +212,8 @@ Here is the indicative benchmark for turnkey renovations in Noida:
       { title: '9. Balcony Extension & Biophilic Indoor Corners', anchor: 'balcony-extension' },
       { title: '10. Smart Automation for Lighting & Curtains', anchor: 'smart-automation' },
     ],
-    summary: 'Living rooms in Delhi NCR apartments need to balance natural daylight, compact spatial footprints, and refined social entertainment zones. Here are 10 proven design concepts tailored to modern Indian urban living.',
+    summary:
+      'Living rooms in Delhi NCR apartments need to balance natural daylight, compact spatial footprints, and refined social entertainment zones. Here are 10 proven design concepts tailored to modern Indian urban living.',
     sections: [
       {
         heading: '1. Fluted Louvres and Hidden Storage TV Consoles',
@@ -197,11 +242,13 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     faqs: [
       {
         question: 'How much does a living room renovation cost in Delhi NCR?',
-        answer: 'A living room renovation in Delhi NCR ranges from ₹2.5L for false ceiling, painting, and lighting up to ₹6.5L+ including bespoke TV console, Italian tile overlay, and electrical rewiring.',
+        answer:
+          'A living room renovation in Delhi NCR ranges from ₹2.5L for false ceiling, painting, and lighting up to ₹6.5L+ including bespoke TV console, Italian tile overlay, and electrical rewiring.',
       },
       {
         question: 'Which wall colors make small Delhi drawing rooms look bigger?',
-        answer: 'Light-reflective warm neutrals like Asian Paints Morning Frost, Soft Chiffon, or Pale Pearl paired with warm 3000K indirect lighting visually expand compact living rooms.',
+        answer:
+          'Light-reflective warm neutrals like Asian Paints Morning Frost, Soft Chiffon, or Pale Pearl paired with warm 3000K indirect lighting visually expand compact living rooms.',
       },
     ],
     relatedThemeSlugs: ['modern-indian-luxury', 'contemporary', 'warm-minimalism', 'earthy-organic'],
@@ -214,9 +261,15 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     slug: 'home-renovation-cost-gurgaon-gurugram-apartments-villas',
     title: 'Home Renovation Cost in Gurgaon: 2025 Apartment & Villa Pricing Guide',
     seoTitle: 'Home Renovation Cost in Gurgaon (2025) - Luxury & Turnkey Rates | HomeServe',
-    metaDescription: 'Complete 2025 pricing guide for renovating apartments & villas in Gurgaon (Golf Course Rd, Sohna Rd, Dwarka Expressway). Itemised costs, timelines, and material specs.',
+    metaDescription:
+      'Complete 2025 pricing guide for renovating apartments & villas in Gurgaon (Golf Course Rd, Sohna Rd, Dwarka Expressway). Itemised costs, timelines, and material specs.',
     primaryKeyword: 'home renovation cost in gurgaon',
-    secondaryKeywords: ['home interior cost gurugram', 'villa renovation cost gurgaon', 'golf course road interior cost', '3bhk renovation gurgaon'],
+    secondaryKeywords: [
+      'home interior cost gurugram',
+      'villa renovation cost gurgaon',
+      'golf course road interior cost',
+      '3bhk renovation gurgaon',
+    ],
     searchIntent: 'commercial_investigation',
     category: 'delhi-ncr-costs',
     categoryLabel: 'Cost Guides',
@@ -230,7 +283,8 @@ Here is the indicative benchmark for turnkey renovations in Noida:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1541194577687-8c63bf9e7ee3?w=1200&q=80',
       alt: 'Luxury duplex apartment living room in Gurgaon with double-height ceiling and marble finishes',
-      caption: 'Turnkey renovation of a luxury duplex on Golf Course Extension Road, Gurgaon with imported marble and concealed architectural lighting.',
+      caption:
+        'Turnkey renovation of a luxury duplex on Golf Course Extension Road, Gurgaon with imported marble and concealed architectural lighting.',
     },
     tableOfContents: [
       { title: 'Cost per Sq. Ft. by Society Tier in Gurugram', anchor: 'tier-pricing' },
@@ -238,7 +292,8 @@ Here is the indicative benchmark for turnkey renovations in Noida:
       { title: 'Material Specifications: Premium vs Luxury', anchor: 'materials' },
       { title: 'Gurgaon Municipal & Society Permissions', anchor: 'permissions' },
     ],
-    summary: 'Renovation costs in Gurgaon typically range from ₹1,500/sq. ft. for standard turnkey projects to ₹3,500+/sq. ft. for luxury high-rises on Golf Course Road and Dwarka Expressway. Here is the complete material and labour pricing guide.',
+    summary:
+      'Renovation costs in Gurgaon typically range from ₹1,500/sq. ft. for standard turnkey projects to ₹3,500+/sq. ft. for luxury high-rises on Golf Course Road and Dwarka Expressway. Here is the complete material and labour pricing guide.',
     sections: [
       {
         heading: 'Cost per Sq. Ft. by Society Tier in Gurugram',
@@ -255,7 +310,11 @@ Turnkey cost benchmarks:
         pricingTable: [
           { item: '3BHK Condominium (1,800 – 2,200 sq.ft)', range: '₹18.0L – ₹32.0L', timeline: '6 to 8 Weeks' },
           { item: '4BHK Luxury Apartment (2,800 – 3,600 sq.ft)', range: '₹32.0L – ₹58.0L', timeline: '8 to 12 Weeks' },
-          { item: 'Independent Villa / Kothi (3,500 – 5,500 sq.ft)', range: '₹45.0L – ₹95.0L+', timeline: '12 to 18 Weeks' },
+          {
+            item: 'Independent Villa / Kothi (3,500 – 5,500 sq.ft)',
+            range: '₹45.0L – ₹95.0L+',
+            timeline: '12 to 18 Weeks',
+          },
         ],
       },
     ],
@@ -269,9 +328,15 @@ Turnkey cost benchmarks:
     slug: 'modern-indian-interior-design-style-guide',
     title: 'Modern Indian Interior Design: How to Blend Heritage with Contemporary Spaces',
     seoTitle: 'Modern Indian Interior Design Guide (2025) | HomeServe',
-    metaDescription: 'Explore the modern Indian design style: combining brass accents, warm wood, jaali screens, and handloom textiles with clean, contemporary layouts.',
+    metaDescription:
+      'Explore the modern Indian design style: combining brass accents, warm wood, jaali screens, and handloom textiles with clean, contemporary layouts.',
     primaryKeyword: 'modern indian interior design',
-    secondaryKeywords: ['contemporary indian home decor', 'indian traditional interior design', 'modern ethnic interior ideas', 'indian apartment interior design'],
+    secondaryKeywords: [
+      'contemporary indian home decor',
+      'indian traditional interior design',
+      'modern ethnic interior ideas',
+      'indian apartment interior design',
+    ],
     searchIntent: 'informational',
     category: 'style-spotlights',
     categoryLabel: 'Style Spotlights',
@@ -285,7 +350,8 @@ Turnkey cost benchmarks:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1745301558339-44eb3217d5da?w=1200&q=80',
       alt: 'Modern Indian living room with warm teak woodwork, brass accent lamps, and terracotta tones',
-      caption: 'A balanced modern Indian living room blending clean contemporary architectural lines with brass accents and handloom cushions.',
+      caption:
+        'A balanced modern Indian living room blending clean contemporary architectural lines with brass accents and handloom cushions.',
     },
     tableOfContents: [
       { title: 'What Defines Modern Indian Interior Design?', anchor: 'definition' },
@@ -293,7 +359,8 @@ Turnkey cost benchmarks:
       { title: 'The Color Story: Earthy Neutrals & Jewel Accents', anchor: 'color-palette' },
       { title: 'Architectural Jaali Screens and Arches', anchor: 'architectural-elements' },
     ],
-    summary: 'Modern Indian design avoids heavy ornate clutter while celebrating the richness of Indian craftsmanship—using natural woods, hand-cut stone, brass detailing, and breathable textiles within sleek, functional layouts.',
+    summary:
+      'Modern Indian design avoids heavy ornate clutter while celebrating the richness of Indian craftsmanship—using natural woods, hand-cut stone, brass detailing, and breathable textiles within sleek, functional layouts.',
     sections: [
       {
         heading: 'What Defines Modern Indian Interior Design?',
@@ -307,7 +374,13 @@ Turnkey cost benchmarks:
 - **Flooring & Walls:** Kota stone, terrazzo, and lime-wash textured plaster.`,
       },
     ],
-    relatedThemeSlugs: ['modern-indian-luxury', 'warm-indian-earth', 'heritage-colonial-indian', 'south-indian-contemporary', 'rajasthani-haveli-revival'],
+    relatedThemeSlugs: [
+      'modern-indian-luxury',
+      'warm-indian-earth',
+      'heritage-colonial-indian',
+      'south-indian-contemporary',
+      'rajasthani-haveli-revival',
+    ],
     relatedServiceSlugs: ['full-home-renovation', 'carpentry-woodwork', 'painting', 'living-room-renovation'],
     relatedLocations: ['delhi', 'noida', 'gurugram'],
   },
@@ -317,9 +390,15 @@ Turnkey cost benchmarks:
     slug: 'home-renovation-checklist-delhi-ncr-homeowners',
     title: 'The Ultimate Home Renovation Checklist for Delhi NCR Homeowners',
     seoTitle: 'Ultimate Home Renovation Checklist for Delhi NCR (2025) | HomeServe',
-    metaDescription: 'Step-by-step 25-point home renovation checklist for Delhi NCR. From society approvals and plumbing inspection to material procurement and final snagging.',
+    metaDescription:
+      'Step-by-step 25-point home renovation checklist for Delhi NCR. From society approvals and plumbing inspection to material procurement and final snagging.',
     primaryKeyword: 'home renovation checklist',
-    secondaryKeywords: ['renovation checklist delhi ncr', 'apartment renovation steps noida', 'home renovation planning guide gurgaon', 'home interior checklist india'],
+    secondaryKeywords: [
+      'renovation checklist delhi ncr',
+      'apartment renovation steps noida',
+      'home renovation planning guide gurgaon',
+      'home interior checklist india',
+    ],
     searchIntent: 'informational',
     category: 'renovation-guides',
     categoryLabel: 'Renovation Guides',
@@ -342,7 +421,8 @@ Turnkey cost benchmarks:
       { title: 'Phase 4: Modular Woodwork & Surface Finishes', anchor: 'phase-4' },
       { title: 'Phase 5: Handover, Deep Cleaning & Warranty Check', anchor: 'phase-5' },
     ],
-    summary: 'A structured 5-phase, 25-point checklist designed specifically for Delhi NCR homeowners to eliminate unexpected expenses, contractor delays, and society disputes.',
+    summary:
+      'A structured 5-phase, 25-point checklist designed specifically for Delhi NCR homeowners to eliminate unexpected expenses, contractor delays, and society disputes.',
     sections: [
       {
         heading: 'Phase 1: Pre-Renovation Planning & Budgeting',
@@ -374,9 +454,15 @@ Turnkey cost benchmarks:
     slug: 'home-renovation-cost-faridabad-neharpar-builder-floors',
     title: 'Home Renovation Cost in Faridabad: Neharpar, Green Field & Builder Floor Guide (2025)',
     seoTitle: 'Home Renovation Cost in Faridabad (2025) - Sector & Floor Pricing | HomeServe',
-    metaDescription: 'Complete 2025 renovation cost guide for Faridabad (Greater Faridabad / Neharpar, Sector 14-16, Green Field Colony). Itemised pricing for builder floors and high-rises.',
+    metaDescription:
+      'Complete 2025 renovation cost guide for Faridabad (Greater Faridabad / Neharpar, Sector 14-16, Green Field Colony). Itemised pricing for builder floors and high-rises.',
     primaryKeyword: 'home renovation cost in faridabad',
-    secondaryKeywords: ['renovation cost neharpar faridabad', 'builder floor interior cost faridabad', 'flat renovation cost greater faridabad', 'home interior rates faridabad'],
+    secondaryKeywords: [
+      'renovation cost neharpar faridabad',
+      'builder floor interior cost faridabad',
+      'flat renovation cost greater faridabad',
+      'home interior rates faridabad',
+    ],
     searchIntent: 'commercial_investigation',
     category: 'delhi-ncr-costs',
     categoryLabel: 'Cost Guides',
@@ -390,7 +476,8 @@ Turnkey cost benchmarks:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80',
       alt: 'Renovated spacious living room and open modular kitchen in a Faridabad builder floor',
-      caption: 'A complete turnkey modernization of a 250 sq.yd. builder floor in Sector 15, Faridabad featuring Italian vitrified flooring and custom acrylic modular kitchen.',
+      caption:
+        'A complete turnkey modernization of a 250 sq.yd. builder floor in Sector 15, Faridabad featuring Italian vitrified flooring and custom acrylic modular kitchen.',
     },
     tableOfContents: [
       { title: 'Average Renovation Cost per Sq. Ft. in Faridabad', anchor: 'faridabad-sqft-costs' },
@@ -399,7 +486,8 @@ Turnkey cost benchmarks:
       { title: 'Managing Water Hardness & Civil Waterproofing in Faridabad', anchor: 'waterproofing-plumbing' },
       { title: 'Frequently Asked Questions', anchor: 'faq' },
     ],
-    summary: 'Home renovation in Faridabad typically ranges from ₹1,150 to ₹2,400 per sq. ft. for high-rise apartments in Greater Faridabad (Neharpar) and ₹1,400 to ₹3,200 per sq. ft. for independent builder floors in Sectors 14, 15, 16, and Green Field Colony.',
+    summary:
+      'Home renovation in Faridabad typically ranges from ₹1,150 to ₹2,400 per sq. ft. for high-rise apartments in Greater Faridabad (Neharpar) and ₹1,400 to ₹3,200 per sq. ft. for independent builder floors in Sectors 14, 15, 16, and Green Field Colony.',
     sections: [
       {
         heading: 'Average Renovation Cost per Sq. Ft. in Faridabad',
@@ -414,20 +502,48 @@ Turnkey cost benchmarks:
         heading: 'Builder Floors vs Neharpar High-Rise Apartments',
         content: `Older builder floors in Sectors 15 and 21 often require complete civil rewiring and underground drain line rehabilitation, whereas Neharpar high-rises focus primarily on interior woodwork and false ceiling aesthetics.`,
         pricingTable: [
-          { item: '3BHK High-Rise Flat (1,450 – 1,750 sq.ft, Neharpar)', range: '₹12.5L – ₹21.0L', timeline: '5 to 7 Weeks' },
-          { item: 'Builder Floor Full Floor (200 – 250 sq.yd / ~1,800 sq.ft)', range: '₹16.5L – ₹28.5L', timeline: '7 to 9 Weeks' },
-          { item: 'Independent Kothi Full Overhaul (300 – 500 sq.yd)', range: '₹35.0L – ₹65.0L+', timeline: '10 to 14 Weeks' },
+          {
+            item: '3BHK High-Rise Flat (1,450 – 1,750 sq.ft, Neharpar)',
+            range: '₹12.5L – ₹21.0L',
+            timeline: '5 to 7 Weeks',
+          },
+          {
+            item: 'Builder Floor Full Floor (200 – 250 sq.yd / ~1,800 sq.ft)',
+            range: '₹16.5L – ₹28.5L',
+            timeline: '7 to 9 Weeks',
+          },
+          {
+            item: 'Independent Kothi Full Overhaul (300 – 500 sq.yd)',
+            range: '₹35.0L – ₹65.0L+',
+            timeline: '10 to 14 Weeks',
+          },
         ],
       },
       {
         heading: 'Itemised Renovation Rates in Faridabad',
         content: `Component pricing from HomeServe's central Delhi NCR estimation engine for Faridabad:`,
         pricingTable: [
-          { item: 'Modular Kitchen (BWP Marine Ply + High Gloss Acrylic, 70 sqft)', range: '₹1,75,000 – ₹3,20,000', timeline: '14 Days' },
-          { item: 'Bathroom Renovation (Waterproofing, CPVC Piping, Tiles & Fixtures)', range: '₹85,000 – ₹1,50,000 / bath', timeline: '10 Days' },
+          {
+            item: 'Modular Kitchen (BWP Marine Ply + High Gloss Acrylic, 70 sqft)',
+            range: '₹1,75,000 – ₹3,20,000',
+            timeline: '14 Days',
+          },
+          {
+            item: 'Bathroom Renovation (Waterproofing, CPVC Piping, Tiles & Fixtures)',
+            range: '₹85,000 – ₹1,50,000 / bath',
+            timeline: '10 Days',
+          },
           { item: 'Gypsum False Ceiling with LED Cove Wiring', range: '₹110 – ₹140 / sq.ft', timeline: '4 Days' },
-          { item: 'Vitrified Floor Tiling (600x1200mm tiles + adhesive installation)', range: '₹135 – ₹185 / sq.ft', timeline: '8 Days' },
-          { item: 'Full House Painting (Asian Paints Royale + Putty + Primer)', range: '₹26 – ₹36 / sq.ft', timeline: '7 Days' },
+          {
+            item: 'Vitrified Floor Tiling (600x1200mm tiles + adhesive installation)',
+            range: '₹135 – ₹185 / sq.ft',
+            timeline: '8 Days',
+          },
+          {
+            item: 'Full House Painting (Asian Paints Royale + Putty + Primer)',
+            range: '₹26 – ₹36 / sq.ft',
+            timeline: '7 Days',
+          },
         ],
       },
       {
@@ -440,11 +556,13 @@ Turnkey cost benchmarks:
     faqs: [
       {
         question: 'Do you manage debris disposal for builder floors in Faridabad?',
-        answer: 'Yes. HomeServe manages full debris removal via authorized municipal tractor trolleys to designated MCF (Municipal Corporation of Faridabad) processing zones.',
+        answer:
+          'Yes. HomeServe manages full debris removal via authorized municipal tractor trolleys to designated MCF (Municipal Corporation of Faridabad) processing zones.',
       },
       {
         question: 'Can I get a site inspection for my home in Neharpar / Greater Faridabad?',
-        answer: 'Yes. HomeServe provides turnkey renovation services across all sectors of Faridabad with guaranteed site inspection visits within 24–48 hours.',
+        answer:
+          'Yes. HomeServe provides turnkey renovation services across all sectors of Faridabad with guaranteed site inspection visits within 24–48 hours.',
       },
     ],
     relatedThemeSlugs: ['contemporary', 'warm-minimalism', 'modern-indian-luxury', 'scandinavian'],
@@ -457,9 +575,15 @@ Turnkey cost benchmarks:
     slug: 'home-renovation-cost-ghaziabad-indirapuram-vaishali-crossings-republik',
     title: 'Home Renovation Cost in Ghaziabad: Indirapuram, Vaishali & Crossings Republik (2025)',
     seoTitle: 'Home Renovation Cost in Ghaziabad (2025) - Indirapuram & Vaishali Rates | HomeServe',
-    metaDescription: 'Detailed 2025 renovation price guide for Ghaziabad (Indirapuram, Vaishali, Vasundhara, Crossings Republik, Raj Nagar Extension). Itemised civil, kitchen, and bathroom costs.',
+    metaDescription:
+      'Detailed 2025 renovation price guide for Ghaziabad (Indirapuram, Vaishali, Vasundhara, Crossings Republik, Raj Nagar Extension). Itemised civil, kitchen, and bathroom costs.',
     primaryKeyword: 'home renovation cost in ghaziabad',
-    secondaryKeywords: ['renovation cost indirapuram', 'flat interior cost vaishali', 'home interior crossings republik', '2bhk renovation cost ghaziabad'],
+    secondaryKeywords: [
+      'renovation cost indirapuram',
+      'flat interior cost vaishali',
+      'home interior crossings republik',
+      '2bhk renovation cost ghaziabad',
+    ],
     searchIntent: 'commercial_investigation',
     category: 'delhi-ncr-costs',
     categoryLabel: 'Cost Guides',
@@ -473,7 +597,8 @@ Turnkey cost benchmarks:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&q=80',
       alt: 'Modern renovated 3BHK flat in Indirapuram Ghaziabad with sleek modular kitchen and bright living room',
-      caption: 'A 1,600 sq.ft. apartment renovation in Ahinsa Khand, Indirapuram featuring open modular kitchen layout and false ceiling integration.',
+      caption:
+        'A 1,600 sq.ft. apartment renovation in Ahinsa Khand, Indirapuram featuring open modular kitchen layout and false ceiling integration.',
     },
     tableOfContents: [
       { title: 'Renovation Cost per Sq. Ft. in Ghaziabad Micro-Markets', anchor: 'ghaziabad-costs' },
@@ -482,7 +607,8 @@ Turnkey cost benchmarks:
       { title: 'Itemised Material & Labour Rates', anchor: 'itemised-rates' },
       { title: 'Frequently Asked Questions', anchor: 'faq' },
     ],
-    summary: 'Home renovation costs in Ghaziabad generally range between ₹1,100 to ₹2,200 per sq. ft. for high-rise apartments across Indirapuram, Vaishali, Vasundhara, and Crossings Republik. Here is the realistic breakdown for budgeting.',
+    summary:
+      'Home renovation costs in Ghaziabad generally range between ₹1,100 to ₹2,200 per sq. ft. for high-rise apartments across Indirapuram, Vaishali, Vasundhara, and Crossings Republik. Here is the realistic breakdown for budgeting.',
     sections: [
       {
         heading: 'Renovation Cost per Sq. Ft. in Ghaziabad Micro-Markets',
@@ -497,9 +623,21 @@ Benchmark per sq. ft. rates:
         heading: '2BHK & 3BHK Flat Budget Benchmarks',
         content: `Typical full turnkey investment estimates for Ghaziabad high-rise properties:`,
         pricingTable: [
-          { item: '2BHK Flat (900 – 1,100 sq.ft, Indirapuram/Vasundhara)', range: '₹7.8L – ₹13.0L', timeline: '4 to 6 Weeks' },
-          { item: '3BHK Flat (1,350 – 1,750 sq.ft, Vaishali/Ahinsa Khand)', range: '₹12.5L – ₹22.0L', timeline: '6 to 8 Weeks' },
-          { item: '3BHK+Servant / 4BHK (1,850 – 2,400 sq.ft, Crossings/Raj Nagar)', range: '₹18.0L – ₹30.0L', timeline: '7 to 10 Weeks' },
+          {
+            item: '2BHK Flat (900 – 1,100 sq.ft, Indirapuram/Vasundhara)',
+            range: '₹7.8L – ₹13.0L',
+            timeline: '4 to 6 Weeks',
+          },
+          {
+            item: '3BHK Flat (1,350 – 1,750 sq.ft, Vaishali/Ahinsa Khand)',
+            range: '₹12.5L – ₹22.0L',
+            timeline: '6 to 8 Weeks',
+          },
+          {
+            item: '3BHK+Servant / 4BHK (1,850 – 2,400 sq.ft, Crossings/Raj Nagar)',
+            range: '₹18.0L – ₹30.0L',
+            timeline: '7 to 10 Weeks',
+          },
         ],
       },
       {
@@ -512,11 +650,13 @@ Benchmark per sq. ft. rates:
     faqs: [
       {
         question: 'Do you provide renovation services in Crossings Republik and Raj Nagar Extension?',
-        answer: 'Yes. HomeServe provides turnkey renovation services across all parts of Ghaziabad including Indirapuram, Vaishali, Vasundhara, Crossings Republik, and Raj Nagar Extension.',
+        answer:
+          'Yes. HomeServe provides turnkey renovation services across all parts of Ghaziabad including Indirapuram, Vaishali, Vasundhara, Crossings Republik, and Raj Nagar Extension.',
       },
       {
         question: 'Can an open kitchen layout be created in older Ghaziabad apartments?',
-        answer: 'Yes, provided the dividing wall is non-structural partition brickwork. HomeServe inspects structural columns and beams during the site survey before proposing wall removal.',
+        answer:
+          'Yes, provided the dividing wall is non-structural partition brickwork. HomeServe inspects structural columns and beams during the site survey before proposing wall removal.',
       },
     ],
     relatedThemeSlugs: ['scandinavian', 'japandi', 'warm-minimalism', 'contemporary-indian'],
@@ -529,9 +669,15 @@ Benchmark per sq. ft. rates:
     slug: 'south-delhi-builder-floor-renovation-guidelines-costs-regulations',
     title: 'South Delhi Builder Floor Renovation: Costs, MCD Guidelines & Structural Rules (2025)',
     seoTitle: 'South Delhi Builder Floor Renovation Guide (2025) - Costs & MCD Rules | HomeServe',
-    metaDescription: 'Essential guide to renovating builder floors in South Delhi (GK, Hauz Khas, Defence Colony, Vasant Vihar, CR Park). MCD guidelines, structural safety, and turnkey pricing.',
+    metaDescription:
+      'Essential guide to renovating builder floors in South Delhi (GK, Hauz Khas, Defence Colony, Vasant Vihar, CR Park). MCD guidelines, structural safety, and turnkey pricing.',
     primaryKeyword: 'south delhi builder floor renovation',
-    secondaryKeywords: ['builder floor renovation cost delhi', 'delhi mcd renovation guidelines', 'home renovation south delhi', 'gk builder floor interior design'],
+    secondaryKeywords: [
+      'builder floor renovation cost delhi',
+      'delhi mcd renovation guidelines',
+      'home renovation south delhi',
+      'gk builder floor interior design',
+    ],
     searchIntent: 'commercial_investigation',
     category: 'renovation-guides',
     categoryLabel: 'Renovation Guides',
@@ -545,7 +691,8 @@ Benchmark per sq. ft. rates:
     heroImage: {
       src: 'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1200&q=80',
       alt: 'Luxury living room renovation in a South Delhi builder floor with high ceilings and Italian marble',
-      caption: 'A 2,200 sq.ft. builder floor in Greater Kailash II renovated with imported marble flooring, teak wall mouldings, and architectural ambient cove lighting.',
+      caption:
+        'A 2,200 sq.ft. builder floor in Greater Kailash II renovated with imported marble flooring, teak wall mouldings, and architectural ambient cove lighting.',
     },
     tableOfContents: [
       { title: 'The South Delhi Builder Floor Landscape', anchor: 'landscape' },
@@ -555,7 +702,8 @@ Benchmark per sq. ft. rates:
       { title: 'Common Heritage & Modern Blend Design Directions', anchor: 'design-directions' },
       { title: 'Frequently Asked Questions', anchor: 'faq' },
     ],
-    summary: 'Renovating a builder floor in South Delhi (Greater Kailash, Defence Colony, Hauz Khas, Safdarjung Enclave, Vasant Vihar, CR Park) involves unique structural, municipal, and heritage considerations. Here is the definitive guide to costs, MCD regulations, and execution.',
+    summary:
+      'Renovating a builder floor in South Delhi (Greater Kailash, Defence Colony, Hauz Khas, Safdarjung Enclave, Vasant Vihar, CR Park) involves unique structural, municipal, and heritage considerations. Here is the definitive guide to costs, MCD regulations, and execution.',
     sections: [
       {
         heading: 'The South Delhi Builder Floor Landscape',
@@ -576,9 +724,21 @@ Because each property is unique, renovation costs are dictated by whether struct
         heading: 'Turnkey Renovation Costs in South Delhi',
         content: `Turnkey execution benchmarks for South Delhi residential properties:`,
         pricingTable: [
-          { item: 'Full Floor Turnkey Modernisation (1,500 – 2,000 sq.ft)', range: '₹22.0L – ₹40.0L', timeline: '7 to 10 Weeks' },
-          { item: 'Luxury Builder Floor Overhaul (2,200 – 3,200 sq.ft)', range: '₹38.0L – ₹75.0L+', timeline: '10 to 14 Weeks' },
-          { item: 'Heritage Kothi / Bungalow Restoration (3,500+ sq.ft)', range: '₹60.0L – ₹1.2Cr+', timeline: '14 to 20 Weeks' },
+          {
+            item: 'Full Floor Turnkey Modernisation (1,500 – 2,000 sq.ft)',
+            range: '₹22.0L – ₹40.0L',
+            timeline: '7 to 10 Weeks',
+          },
+          {
+            item: 'Luxury Builder Floor Overhaul (2,200 – 3,200 sq.ft)',
+            range: '₹38.0L – ₹75.0L+',
+            timeline: '10 to 14 Weeks',
+          },
+          {
+            item: 'Heritage Kothi / Bungalow Restoration (3,500+ sq.ft)',
+            range: '₹60.0L – ₹1.2Cr+',
+            timeline: '14 to 20 Weeks',
+          },
         ],
       },
       {
@@ -591,37 +751,40 @@ Because each property is unique, renovation costs are dictated by whether struct
     faqs: [
       {
         question: 'Do I need MCD permission to renovate my bathrooms and kitchen in South Delhi?',
-        answer: 'No formal MCD sanction is required for internal repairs, waterproofing, electrical rewiring, and bathroom/kitchen modernisation as long as structural columns and exterior building dimensions are unchanged.',
+        answer:
+          'No formal MCD sanction is required for internal repairs, waterproofing, electrical rewiring, and bathroom/kitchen modernisation as long as structural columns and exterior building dimensions are unchanged.',
       },
       {
         question: 'How do you handle noise restrictions and neighbours in South Delhi colonies?',
-        answer: 'HomeServe adheres to strict RWA working hours (typically 10 AM to 6 PM on weekdays) and installs dust containment barriers to ensure minimal disruption to other floor residents in the building.',
+        answer:
+          'HomeServe adheres to strict RWA working hours (typically 10 AM to 6 PM on weekdays) and installs dust containment barriers to ensure minimal disruption to other floor residents in the building.',
       },
     ],
     relatedThemeSlugs: ['modern-indian-luxury', 'heritage-colonial-indian', 'contemporary', 'warm-minimalism'],
     relatedServiceSlugs: ['full-home-renovation', 'modular-kitchen', 'bathroom-renovation', 'structural-repairs'],
     relatedLocations: ['delhi', 'gurugram', 'noida'],
   },
-];
+]
 
 export function getAllBlogPosts(): BlogPost[] {
-  return BLOG_POSTS;
+  return BLOG_POSTS
 }
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-  return BLOG_POSTS.find(p => p.slug === slug);
+  return BLOG_POSTS.find((p) => p.slug === slug)
 }
 
 export function getBlogPostsByCategory(category: string): BlogPost[] {
-  return BLOG_POSTS.filter(p => p.category === category);
+  return BLOG_POSTS.filter((p) => p.category === category)
 }
 
 export function getRelatedBlogPosts(currentSlug: string, count = 3): BlogPost[] {
-  const current = getBlogPostBySlug(currentSlug);
-  if (!current) return BLOG_POSTS.slice(0, count);
+  const current = getBlogPostBySlug(currentSlug)
+  if (!current) return BLOG_POSTS.slice(0, count)
 
-  return BLOG_POSTS
-    .filter(p => p.slug !== currentSlug)
-    .filter(p => p.category === current.category || p.relatedLocations?.some(l => current.relatedLocations?.includes(l)))
-    .slice(0, count);
+  return BLOG_POSTS.filter((p) => p.slug !== currentSlug)
+    .filter(
+      (p) => p.category === current.category || p.relatedLocations?.some((l) => current.relatedLocations?.includes(l)),
+    )
+    .slice(0, count)
 }

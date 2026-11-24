@@ -9,11 +9,26 @@ import { SectionHeading } from './SectionHeading'
 import { Hl } from './Hl'
 
 const ITEMS = [
-  { q: 'Which areas in Delhi NCR do you serve?', a: 'We currently serve Delhi, Noida, Greater Noida, Ghaziabad, Gurugram and Faridabad. Contact us if your location is not listed.' },
-  { q: 'How does milestone-based payment work?', a: 'Payments are released in stages tied to project milestones — typically advance, mid-project and completion. You only pay the next instalment when work reaches the agreed milestone.' },
-  { q: 'Do I need to find separate contractors?', a: 'No. HomeServe provides the entire team — project manager, skilled labour, material procurement and site supervision. You deal with one company throughout.' },
-  { q: 'How accurate is the online cost estimate?', a: 'The online estimator gives an indicative range based on property type, scope and quality level. Final pricing is provided only after a site visit and measurement, via a detailed quotation.' },
-  { q: 'What warranty do you provide?', a: 'We provide warranty coverage on completed work. The exact duration and scope depends on the nature of work and is specified in your project agreement.' },
+  {
+    q: 'Which areas in Delhi NCR do you serve?',
+    a: 'We currently serve Delhi, Noida, Greater Noida, Ghaziabad, Gurugram and Faridabad. Contact us if your location is not listed.',
+  },
+  {
+    q: 'How does milestone-based payment work?',
+    a: 'Payments are released in stages tied to project milestones — typically advance, mid-project and completion. You only pay the next instalment when work reaches the agreed milestone.',
+  },
+  {
+    q: 'Do I need to find separate contractors?',
+    a: 'No. HomeServe provides the entire team — project manager, skilled labour, material procurement and site supervision. You deal with one company throughout.',
+  },
+  {
+    q: 'How accurate is the online cost estimate?',
+    a: 'The online estimator gives an indicative range based on property type, scope and quality level. Final pricing is provided only after a site visit and measurement, via a detailed quotation.',
+  },
+  {
+    q: 'What warranty do you provide?',
+    a: 'We provide warranty coverage on completed work. The exact duration and scope depends on the nature of work and is specified in your project agreement.',
+  },
 ]
 
 export function FAQ() {
@@ -23,8 +38,19 @@ export function FAQ() {
     <section className="bg-blueprint border-b-2 border-ink-900 py-20 lg:py-28">
       <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-24">
         <div className="lg:sticky lg:top-28 lg:h-fit">
-          <SectionHeading index="A-06" eyebrow="General notes" title={<>Good to <Hl>know.</Hl></>} />
-          <Link href="/faqs" className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-900 hover:text-cobalt-600">
+          <SectionHeading
+            index="A-06"
+            eyebrow="General notes"
+            title={
+              <>
+                Good to <Hl>know.</Hl>
+              </>
+            }
+          />
+          <Link
+            href="/faqs"
+            className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-900 hover:text-cobalt-600"
+          >
             View all FAQs <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 /**
  * Canonical site origin, no trailing slash. `NEXT_PUBLIC_APP_URL` is the one place this is set —
- * see .env.local.example. It still points at localhost by default; production deploys must override it
+ * see .env.example. It still points at localhost by default; production deploys must override it
  * with the real domain, or canonical URLs, the sitemap, robots.txt and Open Graph tags will all point at
  * localhost. (Flagged in the launch checklist — this repo has no real domain to put here.)
  */
@@ -28,7 +28,8 @@ export const BUSINESS_PHONE = '+919205803868'
 export const BUSINESS = {
   name: 'HomeServe',
   url: siteUrl(),
-  description: 'HomeServe manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
+  description:
+    'HomeServe manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
   areaServed: NCR_CITIES,
   telephone: BUSINESS_PHONE,
 }

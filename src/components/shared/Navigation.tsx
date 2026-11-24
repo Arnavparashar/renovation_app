@@ -5,10 +5,22 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
-  Menu, X, ChevronDown, Bell,
-  Wrench, Paintbrush, Hammer, Zap, Home, Droplets,
-  TreePine, Sofa, Layers, ArrowRight,
-  LogOut, User as UserIcon,
+  Menu,
+  X,
+  ChevronDown,
+  Bell,
+  Wrench,
+  Paintbrush,
+  Hammer,
+  Zap,
+  Home,
+  Droplets,
+  TreePine,
+  Sofa,
+  Layers,
+  ArrowRight,
+  LogOut,
+  User as UserIcon,
 } from 'lucide-react'
 import { Button, Avatar } from '@/components/ui/shared'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -34,7 +46,9 @@ function UserMenu({
     function onClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
-    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('mousedown', onClick)
     document.addEventListener('keydown', onKey)
     return () => {
@@ -129,28 +143,88 @@ const SERVICE_COLUMNS: MegaMenuColumn[] = [
   {
     heading: 'Full Renovation',
     items: [
-      { icon: <Home size={16} />, label: 'Full Home Renovation', description: 'End-to-end renovation & execution', href: '/services/full-home-renovation' },
-      { icon: <Layers size={16} />, label: 'Modular Kitchen', description: 'Custom kitchens & cabinetry', href: '/services/modular-kitchen' },
-      { icon: <Sofa size={16} />, label: 'Living Room', description: 'Transform your living space', href: '/services/living-room' },
-      { icon: <Paintbrush size={16} />, label: 'Bedroom', description: 'Bedroom design & renovation', href: '/services/bedroom' },
+      {
+        icon: <Home size={16} />,
+        label: 'Full Home Renovation',
+        description: 'End-to-end renovation & execution',
+        href: '/services/full-home-renovation',
+      },
+      {
+        icon: <Layers size={16} />,
+        label: 'Modular Kitchen',
+        description: 'Custom kitchens & cabinetry',
+        href: '/services/modular-kitchen',
+      },
+      {
+        icon: <Sofa size={16} />,
+        label: 'Living Room',
+        description: 'Transform your living space',
+        href: '/services/living-room',
+      },
+      {
+        icon: <Paintbrush size={16} />,
+        label: 'Bedroom',
+        description: 'Bedroom design & renovation',
+        href: '/services/bedroom',
+      },
     ],
   },
   {
     heading: 'Key Services',
     items: [
-      { icon: <Hammer size={16} />, label: 'Kitchen Renovation', description: 'Modular & civil kitchen work', href: '/services/kitchen-renovation' },
-      { icon: <Droplets size={16} />, label: 'Bathroom Renovation', description: 'Full bathroom remodelling', href: '/services/bathroom-renovation' },
-      { icon: <Paintbrush size={16} />, label: 'Painting', description: 'Interior & exterior painting', href: '/services/painting' },
-      { icon: <TreePine size={16} />, label: 'False Ceiling', description: 'Gypsum, POP & wood ceilings', href: '/services/false-ceiling' },
+      {
+        icon: <Hammer size={16} />,
+        label: 'Kitchen Renovation',
+        description: 'Modular & civil kitchen work',
+        href: '/services/kitchen-renovation',
+      },
+      {
+        icon: <Droplets size={16} />,
+        label: 'Bathroom Renovation',
+        description: 'Full bathroom remodelling',
+        href: '/services/bathroom-renovation',
+      },
+      {
+        icon: <Paintbrush size={16} />,
+        label: 'Painting',
+        description: 'Interior & exterior painting',
+        href: '/services/painting',
+      },
+      {
+        icon: <TreePine size={16} />,
+        label: 'False Ceiling',
+        description: 'Gypsum, POP & wood ceilings',
+        href: '/services/false-ceiling',
+      },
     ],
   },
   {
     heading: 'Specialised Work',
     items: [
-      { icon: <Layers size={16} />, label: 'Flooring', description: 'Tiles, marble & wooden flooring', href: '/services/flooring' },
-      { icon: <Zap size={16} />, label: 'Electrical', description: 'Wiring, panels, fixtures', href: '/services/electrical' },
-      { icon: <Droplets size={16} />, label: 'Plumbing', description: 'Pipes, fittings, sanitaryware', href: '/services/plumbing' },
-      { icon: <Wrench size={16} />, label: 'Carpentry & Wardrobes', description: 'Custom furniture & woodwork', href: '/services/carpentry' },
+      {
+        icon: <Layers size={16} />,
+        label: 'Flooring',
+        description: 'Tiles, marble & wooden flooring',
+        href: '/services/flooring',
+      },
+      {
+        icon: <Zap size={16} />,
+        label: 'Electrical',
+        description: 'Wiring, panels, fixtures',
+        href: '/services/electrical',
+      },
+      {
+        icon: <Droplets size={16} />,
+        label: 'Plumbing',
+        description: 'Pipes, fittings, sanitaryware',
+        href: '/services/plumbing',
+      },
+      {
+        icon: <Wrench size={16} />,
+        label: 'Carpentry & Wardrobes',
+        description: 'Custom furniture & woodwork',
+        href: '/services/carpentry',
+      },
     ],
   },
 ]
@@ -176,23 +250,52 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Maintenance', href: '/maintenance' },
 ]
 
+// One style for every text link in the desktop bar (nav items, Dashboard, Sign in), so their
+// padding, size and tracking always match. Display is set per use (`inline-flex` / `hidden nav:inline-flex`)
+// so it can't override `hidden`.
+const BAR_LINK =
+  'h-9 items-center gap-1 whitespace-nowrap px-1.5 font-mono text-[0.75rem] font-medium uppercase tracking-[0.02em] transition-colors duration-150'
+const barLinkTone = (solid: boolean) =>
+  solid ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' : 'text-white/80 hover:text-white hover:bg-white/10'
+
+// Delay before the mega-menu closes once the pointer leaves it or its button, so crossing the gap
+// between the two doesn't close it.
+const MENU_CLOSE_DELAY_MS = 120
+
 // Routes whose first section is a dark full-bleed hero. Everywhere else the nav
 // starts in its solid light style so its links are readable on light backgrounds.
 function hasDarkHero(pathname: string) {
-  return (
-    pathname === '/themes' ||
-    pathname.startsWith('/services/') ||
-    pathname.startsWith('/themes/')
-  )
+  return pathname === '/themes' || pathname.startsWith('/services/') || pathname.startsWith('/themes/')
 }
 
 // ── Marketing Nav (landing page) ──────────────────────────────────────────────
 
-export function MarketingNav({ user: userProp }: { user?: { name?: string; email?: string; avatar?: string; role?: string } | null }) {
+export function MarketingNav({
+  user: userProp,
+}: {
+  user?: { name?: string; email?: string; avatar?: string; role?: string } | null
+}) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeMenu, setActiveMenu] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const openMenu = (label: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    setActiveMenu(label)
+  }
+  const closeMenuSoon = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(() => setActiveMenu(null), MENU_CLOSE_DELAY_MS)
+  }
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current)
+    },
+    [],
+  )
+  const openMega = NAV_ITEMS.find((i) => i.megaMenu && i.label === activeMenu)?.megaMenu
   const pathname = usePathname()
   const overDark = hasDarkHero(pathname)
   const solid = scrolled || !overDark
@@ -219,158 +322,167 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
   }, [pathname])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setActiveMenu(null) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveMenu(null)
+    }
+    // Touch screens wide enough for the desktop bar open the menu with a tap; a tap outside the
+    // header closes it again.
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setActiveMenu(null)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
   }, [])
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         // `isolate` keeps this header's blur in its own stacking context — Safari has a known bug
         // where a fixed backdrop-blur element bleeds into other animated (transform/opacity) elements
         // further down the page, washing out their backgrounds so light text on a dark bar goes
         // near-invisible. Isolating the blurred element is the standard fix.
         'fixed top-0 inset-x-0 z-50 isolate transition-all duration-300',
-        solid
-          ? 'bg-paper-100/95 backdrop-blur-md border-b-2 border-ink-900'
-          : 'bg-transparent',
+        solid ? 'bg-paper-100/95 backdrop-blur-md border-b-2 border-ink-900' : 'bg-transparent',
       )}
     >
       <div className="container-site">
-        <div className="flex items-center justify-between h-15">
-
+        {/* `relative` so the mega-menu below is positioned against this row (the content
+            container), not against the Services button: it then always lines up with the logo
+            and can never run off-screen. */}
+        <div className="relative flex h-15 items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex min-h-11 items-center gap-2.5 shrink-0">
             <div className="h-8 w-8 bg-cobalt-400 flex items-center justify-center">
               <Home size={16} className="text-white" />
             </div>
-            <span className={cn(
-              'text-lg font-extrabold tracking-[-0.04em] transition-colors',
-              solid ? 'text-stone-900' : 'text-white',
-            )}>
+            <span
+              className={cn(
+                'text-lg font-extrabold tracking-[-0.04em] transition-colors',
+                solid ? 'text-stone-900' : 'text-white',
+              )}
+            >
               HomeServe
             </span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1" ref={menuRef}>
-            {NAV_ITEMS.map((item) => (
-              <div key={item.label} className="relative">
-                {item.megaMenu ? (
-                  <button
+          <nav className="hidden nav:flex items-center gap-0.5" ref={menuRef}>
+            {NAV_ITEMS.map((item) =>
+              item.megaMenu ? (
+                <button
+                  key={item.label}
+                  type="button"
+                  className={cn(
+                    'inline-flex',
+                    BAR_LINK,
+                    barLinkTone(solid),
+                    activeMenu === item.label && (solid ? 'bg-stone-100 text-stone-900' : 'bg-white/10 text-white'),
+                  )}
+                  onMouseEnter={() => openMenu(item.label)}
+                  onMouseLeave={closeMenuSoon}
+                  onClick={() => openMenu(item.label)}
+                  aria-expanded={activeMenu === item.label}
+                  aria-haspopup="true"
+                >
+                  {item.label}
+                  <ChevronDown
+                    size={14}
+                    aria-hidden
                     className={cn(
-                      'flex items-center gap-1 whitespace-nowrap px-1.5 py-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] font-medium transition-all duration-150 xl:px-3 xl:tracking-[0.1em]',
-                      solid
-                        ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-                        : 'text-white/80 hover:text-white hover:bg-white/10',
-                      activeMenu === item.label && (solid ? 'bg-stone-100 text-stone-900' : 'bg-white/10 text-white'),
+                      'shrink-0 transition-transform duration-200',
+                      activeMenu === item.label && 'rotate-180',
                     )}
-                    onMouseEnter={() => setActiveMenu(item.label)}
-                    onMouseLeave={() => setActiveMenu(null)}
-                    aria-expanded={activeMenu === item.label}
-                  >
-                    {item.label}
-                    <ChevronDown
-                      size={14}
-                      className={cn('transition-transform duration-200', activeMenu === item.label && 'rotate-180')}
-                    />
-                  </button>
-                ) : (
-                  <Link
-                    href={item.href!}
-                    className={cn(
-                      'flex items-center whitespace-nowrap px-1.5 py-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] font-medium transition-all duration-150 xl:px-3 xl:tracking-[0.1em]',
-                      solid
-                        ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-                        : 'text-white/80 hover:text-white hover:bg-white/10',
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                )}
-
-                {/* Mega Menu Dropdown */}
-                {item.megaMenu && activeMenu === item.label && (
-                  <div
-                    className="absolute top-full left-1/2 -translate-x-1/2 pt-3"
-                    onMouseEnter={() => setActiveMenu(item.label)}
-                    onMouseLeave={() => setActiveMenu(null)}
-                  >
-                    <div className="w-[760px] bg-paper-50 border-2 border-ink-900 shadow-hard p-6 grid grid-cols-4 gap-6 animate-fade-down">
-                      {/* Columns */}
-                      {item.megaMenu.columns.map((col) => (
-                        <div key={col.heading}>
-                          <p className="font-mono text-[0.6875rem] font-semibold text-cobalt-500 uppercase tracking-[0.16em] mb-3">
-                            {col.heading}
-                          </p>
-                          <ul className="space-y-0.5">
-                            {col.items.map((svc) => (
-                              <li key={svc.label}>
-                                <Link
-                                  href={svc.href}
-                                  className="flex items-start gap-2.5 p-2 hover:bg-stone-50 transition-colors group"
-                                >
-                                  <span className="mt-0.5 text-stone-400 group-hover:text-cobalt-500 transition-colors shrink-0">
-                                    {svc.icon}
-                                  </span>
-                                  <div>
-                                    <p className="text-sm font-medium text-stone-800 group-hover:text-cobalt-600 transition-colors">
-                                      {svc.label}
-                                    </p>
-                                    <p className="text-xs text-stone-400 leading-snug mt-0.5">
-                                      {svc.description}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-
-                      {/* Featured tile */}
-                      {item.megaMenu.featured && (
-                        <Link
-                          href={item.megaMenu.featured.href}
-                          className="group relative overflow-hidden bg-stone-900 flex flex-col justify-end p-4 min-h-[180px]"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.megaMenu.featured.image}
-                            alt={item.megaMenu.featured.title}
-                            className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-70 group-hover:scale-105 transition-all duration-500"
-                          />
-                          <div className="relative z-10">
-                            <p className="text-xs font-semibold text-cobalt-300 mb-1">Featured</p>
-                            <p className="text-sm font-semibold text-white leading-snug">
-                              {item.megaMenu.featured.title}
-                            </p>
-                            <p className="text-xs text-white/70 mt-1 leading-relaxed line-clamp-2">
-                              {item.megaMenu.featured.description}
-                            </p>
-                            <span className="mt-3 inline-flex items-center gap-1 text-xs text-cobalt-300 font-medium">
-                              Explore <ArrowRight size={11} />
-                            </span>
-                          </div>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                  />
+                </button>
+              ) : (
+                <Link key={item.label} href={item.href!} className={cn('inline-flex', BAR_LINK, barLinkTone(solid))}>
+                  {item.label}
+                </Link>
+              ),
+            )}
           </nav>
 
+          {/* Mega menu: spans the content container (same left edge as the logo), so it always
+              stays inside the viewport. `pt-3` is the hover bridge from the bar to the panel. */}
+          {openMega && (
+            <div
+              className="absolute inset-x-0 top-full hidden pt-3 nav:block"
+              onMouseEnter={() => openMenu(activeMenu!)}
+              onMouseLeave={closeMenuSoon}
+            >
+              <div className="grid grid-cols-4 gap-6 border-2 border-ink-900 bg-paper-50 p-6 shadow-hard animate-fade-down">
+                {openMega.columns.map((col) => (
+                  <div key={col.heading} className="min-w-0">
+                    {/* px-2 matches the items' padding so the heading lines up with the icons */}
+                    <p className="mb-2 px-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-cobalt-500">
+                      {col.heading}
+                    </p>
+                    <ul className="flex flex-col">
+                      {col.items.map((svc) => (
+                        <li key={svc.label}>
+                          <Link
+                            href={svc.href}
+                            className="group flex items-start gap-3 p-2 transition-colors hover:bg-stone-50"
+                          >
+                            {/* h-5 = the title's line height, so the icon centres on its first line */}
+                            <span className="flex h-5 shrink-0 items-center text-stone-400 transition-colors group-hover:text-cobalt-500">
+                              {svc.icon}
+                            </span>
+                            <span className="flex min-w-0 flex-col gap-0.5">
+                              <span className="text-sm font-medium leading-5 text-stone-800 transition-colors group-hover:text-cobalt-600">
+                                {svc.label}
+                              </span>
+                              <span className="text-xs leading-snug text-stone-400">{svc.description}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+
+                {/* Featured tile */}
+                {openMega.featured && (
+                  <Link
+                    href={openMega.featured.href}
+                    className="group relative flex min-h-[180px] flex-col justify-end overflow-hidden bg-stone-900 p-4"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={openMega.featured.image}
+                      alt={openMega.featured.title}
+                      className="absolute inset-0 h-full w-full object-cover opacity-60 transition-all duration-500 group-hover:scale-105 group-hover:opacity-70"
+                    />
+                    <div className="relative z-10">
+                      <p className="mb-1 text-xs font-semibold text-cobalt-300">Featured</p>
+                      <p className="text-sm font-semibold leading-snug text-white">{openMega.featured.title}</p>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/70">
+                        {openMega.featured.description}
+                      </p>
+                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-cobalt-300">
+                        Explore <ArrowRight size={11} />
+                      </span>
+                    </div>
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {user ? (
               <>
                 {notificationsHref && (
                   <Link
                     href={notificationsHref}
                     className={cn(
-                      'hidden lg:flex items-center justify-center h-9 w-9 transition-all duration-150',
+                      'hidden nav:flex items-center justify-center h-9 w-9 transition-all duration-150',
                       solid
                         ? 'text-stone-500 hover:text-stone-900 hover:bg-stone-100'
                         : 'text-white/70 hover:text-white hover:bg-white/10',
@@ -380,33 +492,17 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                     <Bell size={17} />
                   </Link>
                 )}
-                <Link
-                  href={dashboardHref}
-                  className={cn(
-                    'hidden lg:inline-flex items-center whitespace-nowrap px-1.5 py-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] font-medium transition-all duration-150 xl:px-3 xl:tracking-[0.1em]',
-                    solid
-                      ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-                      : 'text-white/80 hover:text-white hover:bg-white/10',
-                  )}
-                >
+                <Link href={dashboardHref} className={cn('hidden nav:inline-flex', BAR_LINK, barLinkTone(solid))}>
                   Dashboard
                 </Link>
                 <UserMenu user={user} profileHref={profileHref} />
               </>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  className={cn(
-                    'hidden lg:inline-flex items-center whitespace-nowrap px-1.5 py-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] font-medium transition-all duration-150 xl:px-3 xl:tracking-[0.1em]',
-                    solid
-                      ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-                      : 'text-white/80 hover:text-white hover:bg-white/10',
-                  )}
-                >
+                <Link href="/login" className={cn('hidden nav:inline-flex', BAR_LINK, barLinkTone(solid))}>
                   Sign in
                 </Link>
-                <Link href="/get-started" className="hidden lg:block">
+                <Link href="/get-started" className="hidden nav:block">
                   <Button
                     size="sm"
                     className={cn(
@@ -415,8 +511,7 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                     )}
                     variant={solid ? 'primary' : 'secondary'}
                   >
-                    <span className="xl:hidden">Start renovation</span>
-                    <span className="hidden xl:inline">Start Your Renovation</span>
+                    Start renovation
                   </Button>
                 </Link>
               </>
@@ -425,10 +520,8 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
             {/* Mobile hamburger */}
             <button
               className={cn(
-                'lg:hidden flex items-center justify-center h-9 w-9 coarse:h-11 coarse:w-11 transition-all',
-                solid
-                  ? 'text-stone-600 hover:bg-stone-100'
-                  : 'text-white hover:bg-white/10',
+                'nav:hidden flex items-center justify-center h-9 w-9 coarse:h-11 coarse:w-11 transition-all',
+                solid ? 'text-stone-600 hover:bg-stone-100' : 'text-white hover:bg-white/10',
               )}
               onClick={() => setMobileOpen((p) => !p)}
               aria-expanded={mobileOpen}
@@ -447,7 +540,7 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
         // grows past the viewport — on a phone, once nav items + every service under "Services" add
         // up to more than one screen's height, the bottom of the list (Services included) is stuck
         // with nothing to scroll: the page behind can still scroll, the fixed header can't.
-        <div className="lg:hidden max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-ink-900/15 bg-white animate-fade-down">
+        <div className="nav:hidden max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-ink-900/15 bg-white animate-fade-down">
           <nav className="container-site py-4 space-y-1">
             {NAV_ITEMS.map((item) => (
               <div key={item.label}>
@@ -463,16 +556,18 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                 )}
                 {item.megaMenu && (
                   <div className="ml-4 mt-1 space-y-1">
-                    {item.megaMenu.columns.flatMap((col) => col.items).map((svc) => (
-                      <Link
-                        key={svc.label}
-                        href={svc.href}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 hover:bg-stone-50"
-                      >
-                        <span className="text-stone-400">{svc.icon}</span>
-                        {svc.label}
-                      </Link>
-                    ))}
+                    {item.megaMenu.columns
+                      .flatMap((col) => col.items)
+                      .map((svc) => (
+                        <Link
+                          key={svc.label}
+                          href={svc.href}
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-stone-600 hover:bg-stone-50"
+                        >
+                          <span className="text-stone-400">{svc.icon}</span>
+                          {svc.label}
+                        </Link>
+                      ))}
                   </div>
                 )}
               </div>
@@ -499,7 +594,12 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
                     </Button>
                   </Link>
                   <form action="/api/auth/signout" method="post">
-                    <Button type="submit" variant="outline" fullWidth className="justify-start gap-2.5 text-rose-700 border-rose-200 hover:bg-rose-50">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      fullWidth
+                      className="justify-start gap-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+                    >
                       <LogOut size={15} /> Sign out
                     </Button>
                   </form>
@@ -507,7 +607,9 @@ export function MarketingNav({ user: userProp }: { user?: { name?: string; email
               ) : (
                 <>
                   <Link href="/login">
-                    <Button variant="outline" fullWidth>Sign in</Button>
+                    <Button variant="outline" fullWidth>
+                      Sign in
+                    </Button>
                   </Link>
                   <Link href="/get-started">
                     <Button fullWidth>Start Your Renovation</Button>
@@ -570,7 +672,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
 
   return (
     <>
-      <aside aria-label="Account navigation" className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-ink-950 lg:flex">
+      <aside
+        aria-label="Account navigation"
+        className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/5 bg-ink-950 lg:flex"
+      >
         {/* Logo */}
         <div className="flex h-[4.5rem] items-center px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2.5">
@@ -609,7 +714,12 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
                   />
                 )}
                 <span className="relative flex min-w-0 items-center gap-3">
-                  <span className={cn('shrink-0 transition-colors', active ? 'text-cobalt-400' : 'text-stone-300 group-hover:text-stone-300')}>
+                  <span
+                    className={cn(
+                      'shrink-0 transition-colors',
+                      active ? 'text-cobalt-400' : 'text-stone-300 group-hover:text-stone-300',
+                    )}
+                  >
                     {item.icon}
                   </span>
                   <span className="truncate">{item.label}</span>
@@ -638,7 +748,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
       </aside>
 
       {/* Mobile bottom navigation */}
-      <nav aria-label="Portal shortcuts" className="fixed inset-x-0 bottom-0 z-40 isolate border-t-2 border-ink-900 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav
+        aria-label="Portal shortcuts"
+        className="fixed inset-x-0 bottom-0 z-40 isolate border-t-2 border-ink-900 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
         <div className="flex items-stretch justify-around px-1">
           {primary.map((item) => {
             const active = isActive(item.href)
@@ -646,9 +759,14 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium', active ? 'text-white' : 'text-stone-300')}
+                className={cn(
+                  'flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium',
+                  active ? 'text-white' : 'text-stone-300',
+                )}
               >
-                <span className={cn(' px-4 py-1 transition-colors', active && 'bg-white/10 text-brass-300')}>{item.icon}</span>
+                <span className={cn(' px-4 py-1 transition-colors', active && 'bg-white/10 text-brass-300')}>
+                  {item.icon}
+                </span>
                 <span className="max-w-[4.5rem] truncate">{item.label}</span>
               </Link>
             )
@@ -657,7 +775,10 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
             <button
               onClick={() => setMoreOpen((v) => !v)}
               aria-expanded={moreOpen}
-              className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium', moreOpen ? 'text-white' : 'text-stone-300')}
+              className={cn(
+                'flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium',
+                moreOpen ? 'text-white' : 'text-stone-300',
+              )}
             >
               <span className=" px-4 py-1">
                 <Menu size={17} />
@@ -839,11 +960,9 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
       <div className={cn('mx-auto max-w-[1440px] px-5 sm:px-8', showCta ? 'pt-20' : 'pt-16')}>
         {showCta && (
           <div className="mb-16 flex flex-wrap items-end justify-between gap-8 border-b border-paper-100/20 pb-16">
-            <h2
-              className="max-w-3xl font-display text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-paper-100"
-              
-            >
-              Let&apos;s make your home <span className="inline-block bg-cobalt-400 px-[0.14em] text-white">feel new.</span>
+            <h2 className="max-w-3xl font-display text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-paper-100">
+              Let&apos;s make your home{' '}
+              <span className="inline-block bg-cobalt-400 px-[0.14em] text-white">feel new.</span>
             </h2>
             <Link
               href="/get-started"
@@ -872,7 +991,9 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
 
           {cols.map((col) => (
             <div key={col.heading}>
-              <p className="mb-5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-cobalt-400">{col.heading}</p>
+              <p className="mb-5 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-cobalt-400">
+                {col.heading}
+              </p>
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.label}>

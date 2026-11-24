@@ -38,7 +38,7 @@ CREATE TYPE maintenance_emergency_support AS ENUM ('none', 'guidance_only', 'pri
 -- A customer's home(s). Maintenance requests and memberships attach to a property.
 
 CREATE TABLE customer_properties (
-  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id        UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   label          TEXT NOT NULL DEFAULT 'My home',
   address_line   TEXT NOT NULL,
@@ -62,7 +62,7 @@ CREATE TRIGGER customer_properties_updated_at BEFORE UPDATE ON customer_properti
 -- "Quoted after inspection". Admin edits prices; no redeploy needed.
 
 CREATE TABLE maintenance_services (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   slug                  TEXT NOT NULL UNIQUE,
   category              maintenance_category NOT NULL,
   name                  TEXT NOT NULL,
@@ -92,7 +92,7 @@ CREATE TRIGGER maintenance_services_updated_at BEFORE UPDATE ON maintenance_serv
 -- NULL price ⇒ plan cannot be purchased. is_active defaults FALSE.
 
 CREATE TABLE maintenance_plans (
-  id                            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   code                          TEXT NOT NULL UNIQUE,
   name                          TEXT NOT NULL,
   tagline                       TEXT,
@@ -130,7 +130,7 @@ CREATE TRIGGER maintenance_plans_updated_at BEFORE UPDATE ON maintenance_plans
 -- never change what an existing member bought.
 
 CREATE TABLE maintenance_subscriptions (
-  id                       UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id                  UUID NOT NULL REFERENCES auth.users(id),
   plan_id                  UUID NOT NULL REFERENCES maintenance_plans(id),
   property_id              UUID NOT NULL REFERENCES customer_properties(id),
@@ -175,7 +175,7 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public;
 
 CREATE TABLE maintenance_requests (
-  id                     UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_number         TEXT NOT NULL UNIQUE,
   user_id                UUID NOT NULL REFERENCES auth.users(id),
   service_id             UUID NOT NULL REFERENCES maintenance_services(id),
@@ -234,7 +234,7 @@ CREATE INDEX idx_mreq_assigned ON maintenance_requests(assigned_to);
 -- ── maintenance_visits ──────────────────────────────────────
 
 CREATE TABLE maintenance_visits (
-  id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id       UUID NOT NULL REFERENCES maintenance_requests(id) ON DELETE CASCADE,
   scheduled_date   DATE NOT NULL,
   time_window      TEXT NOT NULL DEFAULT 'any' CHECK (time_window IN ('morning', 'afternoon', 'evening', 'any')),
@@ -254,7 +254,7 @@ CREATE TRIGGER maintenance_visits_updated_at BEFORE UPDATE ON maintenance_visits
 -- ── maintenance_request_events (audit trail + customer communication) ──
 
 CREATE TABLE maintenance_request_events (
-  id                   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id           UUID NOT NULL REFERENCES maintenance_requests(id) ON DELETE CASCADE,
   actor_id             UUID REFERENCES auth.users(id),
   actor_role           TEXT NOT NULL CHECK (actor_role IN ('customer', 'homeserve', 'system')),
@@ -274,7 +274,7 @@ CREATE INDEX idx_mevent_actor ON maintenance_request_events(actor_id);
 -- ── maintenance_request_media ───────────────────────────────
 
 CREATE TABLE maintenance_request_media (
-  id                   UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id           UUID NOT NULL REFERENCES maintenance_requests(id) ON DELETE CASCADE,
   storage_path         TEXT NOT NULL UNIQUE,
   kind                 TEXT NOT NULL DEFAULT 'customer_photo' CHECK (kind IN ('customer_photo', 'before', 'after', 'completion')),
@@ -289,7 +289,7 @@ CREATE INDEX idx_mmedia_uploader ON maintenance_request_media(uploaded_by);
 -- ── subscription_usage (benefit ledger) ─────────────────────
 
 CREATE TABLE subscription_usage (
-  id               UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   subscription_id  UUID NOT NULL REFERENCES maintenance_subscriptions(id) ON DELETE CASCADE,
   request_id       UUID REFERENCES maintenance_requests(id) ON DELETE CASCADE,
   usage_type       TEXT NOT NULL CHECK (usage_type IN ('visit', 'inspection', 'discount', 'credit', 'visit_coverage')),
@@ -307,7 +307,7 @@ CREATE INDEX idx_susage_created_by ON subscription_usage(created_by);
 -- ── maintenance_payments (one ledger for membership + request charges) ──
 
 CREATE TABLE maintenance_payments (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id               UUID NOT NULL REFERENCES auth.users(id),
   kind                  TEXT NOT NULL CHECK (kind IN ('membership', 'request_charge')),
   subscription_id       UUID REFERENCES maintenance_subscriptions(id),

@@ -8,11 +8,13 @@ import { BeforeAfterSlider } from '@/components/shared/BeforeAfterSlider'
 
 export const metadata: Metadata = {
   title: 'Our Projects & Case Studies — Delhi NCR Renovations',
-  description: 'Interactive before and after renovation case studies across Delhi, Noida, and Gurugram. Transparent scopes, itemised pricing, and turnkey delivery.',
+  description:
+    'Interactive before and after renovation case studies across Delhi, Noida, and Gurugram. Transparent scopes, itemised pricing, and turnkey delivery.',
   alternates: { canonical: '/projects' },
   openGraph: {
     title: 'HomeServe Projects & Case Studies — Delhi NCR',
-    description: 'Explore interactive before & after transformations delivered across Delhi NCR apartments and builder floors.',
+    description:
+      'Explore interactive before & after transformations delivered across Delhi NCR apartments and builder floors.',
     url: '/projects',
   },
 }
@@ -24,13 +26,18 @@ const PROJECTS = [
     location: 'Greater Kailash II, South Delhi',
     propertyType: '3BHK Builder Floor',
     area: '1,850 sq.ft.',
-    scope: 'Complete civil demolition, Italian vitrified flooring, false ceiling with ambient cove lighting, custom modular kitchen, and 3 bathroom rebuilds.',
+    scope:
+      'Complete civil demolition, Italian vitrified flooring, false ceiling with ambient cove lighting, custom modular kitchen, and 3 bathroom rebuilds.',
     themeStyle: 'Contemporary Indian',
     duration: '7 Weeks',
     budgetRange: '₹18–24L',
     before: 'https://images.unsplash.com/photo-1654028132164-a2ff2d88ea3e?w=900&q=75',
     after: 'https://images.unsplash.com/photo-1717140370275-7d847544b27b?w=900&q=80',
-    keyHighlights: ['Custom pooja niche in brass & teak', 'Concealed CPVC plumbing overhaul', 'Anti-termite treated marine ply woodwork'],
+    keyHighlights: [
+      'Custom pooja niche in brass & teak',
+      'Concealed CPVC plumbing overhaul',
+      'Anti-termite treated marine ply woodwork',
+    ],
   },
   {
     id: 'living-room-noida',
@@ -38,7 +45,8 @@ const PROJECTS = [
     location: 'Sector 50, Noida',
     propertyType: 'High-Rise Apartment',
     area: '480 sq.ft. (Living/Dining Zone)',
-    scope: 'Acoustic TV feature wall with fluted louvres, concealed electrical wiring, designer false ceiling, and low-VOC Royale luxury emulsion.',
+    scope:
+      'Acoustic TV feature wall with fluted louvres, concealed electrical wiring, designer false ceiling, and low-VOC Royale luxury emulsion.',
     themeStyle: 'Warm Minimalist',
     duration: '3.5 Weeks',
     budgetRange: '₹3.8–5.2L',
@@ -52,7 +60,8 @@ const PROJECTS = [
     location: 'DLF Phase 2, Gurugram',
     propertyType: '2BHK Apartment',
     area: '135 sq.ft.',
-    scope: 'Complete removal of old granite slab, new dado anti-skid porcelain tiles, BWP marine plywood carcasses, Kaff chimney ducting, and soft-close Tandem boxes.',
+    scope:
+      'Complete removal of old granite slab, new dado anti-skid porcelain tiles, BWP marine plywood carcasses, Kaff chimney ducting, and soft-close Tandem boxes.',
     themeStyle: 'Modern Ergonomic',
     duration: '3 Weeks',
     budgetRange: '₹3.2–4.8L',
@@ -67,7 +76,6 @@ export default function ProjectsPage() {
     <>
       <MarketingNav />
       <main className="min-h-screen bg-paper-100 pt-20">
-
         {/* Hero Section */}
         <section className="section bg-blueprint border-b-2 border-ink-900 relative overflow-hidden">
           <PlanWatermark />
@@ -80,7 +88,8 @@ export default function ProjectsPage() {
               Real Homes. Real Results.
             </h1>
             <p className="text-lg text-stone-600 leading-relaxed max-w-2xl">
-              Explore interactive split-screen transformations delivered across Delhi NCR apartments and builder floors. Drag the slider to compare existing conditions with our completed turnkey renovations.
+              Explore interactive split-screen transformations delivered across Delhi NCR apartments and builder floors.
+              Drag the slider to compare existing conditions with our completed turnkey renovations.
             </p>
           </div>
         </section>
@@ -106,7 +115,9 @@ export default function ProjectsPage() {
                       afterLabel="Proposed / Completed"
                     />
                     <div className="flex items-center justify-between text-stone-500 font-mono text-[0.6875rem] uppercase tracking-wider px-1">
-                      <span>Case Ref #{idx + 1}: {project.location}</span>
+                      <span>
+                        Case Ref #{idx + 1}: {project.location}
+                      </span>
                       <span>Drag handle to compare</span>
                     </div>
                   </div>
@@ -130,9 +141,7 @@ export default function ProjectsPage() {
                         <MapPin size={13} className="text-cobalt-600" /> {project.location} · {project.area}
                       </p>
 
-                      <p className="text-sm text-stone-700 leading-relaxed mb-6">
-                        {project.scope}
-                      </p>
+                      <p className="text-sm text-stone-700 leading-relaxed mb-6">{project.scope}</p>
 
                       <div className="space-y-2 mb-6 border-t border-b border-stone-200 py-4">
                         <p className="font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-stone-500">
@@ -181,7 +190,8 @@ export default function ProjectsPage() {
                   Ready to transform your home with zero contractor hassle?
                 </h3>
                 <p className="text-sm text-stone-600">
-                  Get a dedicated HomeServe project manager, transparent line-item BOQ, and milestone-linked execution across Delhi, Noida, Gurgaon, Ghaziabad, and Faridabad.
+                  Get a dedicated HomeServe project manager, transparent line-item BOQ, and milestone-linked execution
+                  across Delhi, Noida, Gurgaon, Ghaziabad, and Faridabad.
                 </p>
                 <div className="pt-2 flex flex-wrap justify-center gap-4">
                   <Link
@@ -201,7 +211,6 @@ export default function ProjectsPage() {
             </div>
           </div>
         </section>
-
       </main>
       <Footer />
     </>

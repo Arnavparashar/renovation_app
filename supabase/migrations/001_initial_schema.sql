@@ -4,9 +4,12 @@
 -- Run in Supabase SQL Editor or via supabase db push
 -- ============================================================
 
--- Enable required extensions
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";    -- for fuzzy search
+-- Extensions live in the "extensions" schema (Supabase convention). Never rely on the
+-- search path to find an extension object: the hosted `db push` login role only has
+-- "public" on it (T6.6, 2026-11-23). Primary keys use the built-in gen_random_uuid(),
+-- so uuid-ossp is not needed.
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS "pg_trgm" WITH SCHEMA extensions;    -- for fuzzy search
 
 -- ============================================================
 -- ENUMS
@@ -101,7 +104,7 @@ CREATE TYPE price_unit AS ENUM ('fixed', 'per_sqft', 'per_hour', 'per_unit');
 -- ============================================================
 
 CREATE TABLE user_profiles (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id       UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   role          user_role NOT NULL DEFAULT 'homeowner',
   full_name     TEXT NOT NULL,
@@ -122,7 +125,7 @@ CREATE INDEX idx_user_profiles_role     ON user_profiles(role);
 -- ============================================================
 
 CREATE TABLE contractor_profiles (
-  id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id             UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
   contractor_type     contractor_type NOT NULL DEFAULT 'marketplace',
   specializations     service_category[] NOT NULL DEFAULT '{}',
@@ -147,7 +150,7 @@ CREATE INDEX idx_contractor_profiles_city       ON contractor_profiles(city);
 -- ============================================================
 
 CREATE TABLE services (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category              service_category NOT NULL,
   name                  TEXT NOT NULL,
   description           TEXT NOT NULL,
@@ -170,7 +173,7 @@ CREATE INDEX idx_services_active    ON services(is_active);
 -- ============================================================
 
 CREATE TABLE bookings (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_number        TEXT NOT NULL UNIQUE,  -- HSA-YYYYMMDD-XXXX
   homeowner_id          UUID NOT NULL REFERENCES auth.users(id),
   contractor_id         UUID REFERENCES auth.users(id),
@@ -247,7 +250,7 @@ CREATE TRIGGER contractor_profiles_updated_at
 -- ============================================================
 
 CREATE TABLE milestones (
-  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id        UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
   milestone_number  SMALLINT NOT NULL CHECK (milestone_number IN (1, 2, 3)),
   title             TEXT NOT NULL,
@@ -270,7 +273,7 @@ CREATE INDEX idx_milestones_status  ON milestones(status);
 -- ============================================================
 
 CREATE TABLE payments (
-  id                    UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id            UUID NOT NULL REFERENCES bookings(id),
   milestone_id          UUID REFERENCES milestones(id),
   razorpay_order_id     TEXT NOT NULL UNIQUE,
@@ -300,7 +303,7 @@ CREATE TRIGGER payments_updated_at
 -- ============================================================
 
 CREATE TABLE notification_logs (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id       UUID NOT NULL REFERENCES auth.users(id),
   booking_id    UUID REFERENCES bookings(id),
   event         notification_event NOT NULL,
@@ -323,7 +326,7 @@ CREATE INDEX idx_notification_logs_event    ON notification_logs(event);
 -- ============================================================
 
 CREATE TABLE reviews (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id    UUID NOT NULL UNIQUE REFERENCES bookings(id),
   homeowner_id  UUID NOT NULL REFERENCES auth.users(id),
   contractor_id UUID NOT NULL REFERENCES auth.users(id),

@@ -26,10 +26,17 @@ export function StickyCTA() {
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="fixed inset-x-3 bottom-3 z-50 flex items-stretch gap-1 border-2 border-ink-900 bg-ink-900 shadow-hard-orange md:hidden"
         >
-          <Link href="/get-started" className="flex h-12 flex-1 items-center justify-center gap-2 text-sm font-semibold text-white">
+          <Link
+            href="/get-started"
+            className="flex h-12 flex-1 items-center justify-center gap-2 text-sm font-semibold text-white"
+          >
             Free site visit <ArrowRight size={15} />
           </Link>
-          <a href="tel:+911234567890" aria-label="Call HomeServe" className="flex h-12 w-12 items-center justify-center bg-cobalt-400 text-white">
+          <a
+            href="tel:+911234567890"
+            aria-label="Call HomeServe"
+            className="flex h-12 w-12 items-center justify-center bg-cobalt-400 text-white"
+          >
             <Phone size={17} />
           </a>
         </motion.div>

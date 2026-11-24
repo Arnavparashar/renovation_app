@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminApi } from '@/lib/api-auth'
+import { parseBody, siteVisitSchema } from '@/lib/validations/api'
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdminApi()
   if (!auth.ok) return auth.response
   const { userId: adminUserId, admin: supabase } = auth
 
-  const body = await req.json()
-  const { request_id, scheduled_date, scheduled_time, address, status, site_notes } = body
-
-  if (!request_id) return NextResponse.json({ error: 'request_id is required' }, { status: 400 })
+  const parsed = await parseBody(req, siteVisitSchema)
+  if (!parsed.ok) return parsed.response
+  const { request_id, scheduled_date, scheduled_time, address, status, site_notes } = parsed.data
 
   const { data, error } = await supabase
     .from('site_visits')
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
       scheduled_date: scheduled_date || null,
       scheduled_time: scheduled_time || null,
       address: address || null,
-      status: status ?? 'scheduled',
+      status,
       site_notes: site_notes || null,
       assigned_to: adminUserId,
     })

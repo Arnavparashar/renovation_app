@@ -8,7 +8,14 @@ import { CATEGORY_META, type MaintenanceCategory } from '@/lib/maintenance/confi
 
 // Categories only — no counts, prices or coverage claims. What is actually bookable is
 // decided by the maintenance catalogue in Admin.
-const SHOWN: MaintenanceCategory[] = ['plumbing', 'electrical', 'ac_servicing', 'waterproofing_inspection', 'pest_control', 'home_inspection']
+const SHOWN: MaintenanceCategory[] = [
+  'plumbing',
+  'electrical',
+  'ac_servicing',
+  'waterproofing_inspection',
+  'pest_control',
+  'home_inspection',
+]
 
 export function HomeCare() {
   return (
@@ -18,11 +25,18 @@ export function HomeCare() {
           <SectionHeading
             index="05"
             eyebrow="Home maintenance"
-            title={<>Your home, looked after <Hl>beyond</Hl> renovation.</>}
+            title={
+              <>
+                Your home, looked after <Hl>beyond</Hl> renovation.
+              </>
+            }
             body="Repairs, servicing and check-ups for homes across Delhi NCR, booked directly with HomeServe. Book one service at a time, whether or not we renovated your home."
           />
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/maintenance" className="inline-flex h-12 items-center gap-2 bg-ink-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-cobalt-500">
+            <Link
+              href="/maintenance"
+              className="inline-flex h-12 items-center gap-2 bg-ink-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-cobalt-500"
+            >
               Explore home maintenance <ArrowRight size={15} />
             </Link>
           </div>
@@ -32,14 +46,21 @@ export function HomeCare() {
           <ul className="grid grid-cols-2 gap-px border-2 border-ink-900 bg-ink-900 sm:grid-cols-3">
             {SHOWN.map((c) => (
               <li key={c} className="bg-paper-100">
-                <Link href={`/homeowner/maintenance/new?category=${c}`} className="group flex h-full flex-col gap-3 p-5 transition-colors hover:bg-white">
+                <Link
+                  href={`/homeowner/maintenance/new?category=${c}`}
+                  className="group flex h-full flex-col gap-3 p-5 transition-colors hover:bg-white"
+                >
                   <CategoryIcon category={c} size={22} className="text-cobalt-500" />
-                  <span className="font-display text-base font-bold leading-tight tracking-[-0.02em] text-ink-900">{CATEGORY_META[c].label}</span>
+                  <span className="font-display text-base font-bold leading-tight tracking-[-0.02em] text-ink-900">
+                    {CATEGORY_META[c].label}
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-3 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-900/60">And more · Prices confirmed after inspection</p>
+          <p className="mt-3 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-900/60">
+            And more · Prices confirmed after inspection
+          </p>
         </Reveal>
       </div>
     </section>

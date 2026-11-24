@@ -12,14 +12,12 @@ export const metadata: Metadata = { ...noIndex, title: 'Verify MFA — Admin' }
  */
 export default async function AdminMfaVerifyPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login?redirect=/admin/dashboard')
 
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   if (profile?.role !== 'admin') redirect('/homeowner/dashboard')
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()

@@ -7,9 +7,14 @@ import { ArrowRight, CheckCircle, Phone, MapPin, FileText, Hammer, ShieldCheck }
 
 export const metadata: Metadata = {
   title: 'How It Works — Delhi NCR',
-  description: 'From your first call to final handover — understand exactly how HomeServe manages your home renovation across Delhi NCR.',
+  description:
+    'From your first call to final handover — understand exactly how HomeServe manages your home renovation across Delhi NCR.',
   alternates: { canonical: '/how-it-works' },
-  openGraph: { title: 'How HomeServe works', description: 'From your first call to final handover — how we manage your renovation across Delhi NCR.', url: '/how-it-works' },
+  openGraph: {
+    title: 'How HomeServe works',
+    description: 'From your first call to final handover — how we manage your renovation across Delhi NCR.',
+    url: '/how-it-works',
+  },
 }
 
 const STEPS = [
@@ -64,20 +69,52 @@ const STEPS = [
 ]
 
 const PAYMENT_MILESTONES = [
-  { label: 'Advance', desc: 'Paid on project confirmation. Covers material procurement and mobilisation.', pct: '~20–30%' },
-  { label: 'Mid-project milestone', desc: 'Paid at a defined mid-stage completion point (e.g., civil/carpentry done).', pct: '~40–50%' },
+  {
+    label: 'Advance',
+    desc: 'Paid on project confirmation. Covers material procurement and mobilisation.',
+    pct: '~20–30%',
+  },
+  {
+    label: 'Mid-project milestone',
+    desc: 'Paid at a defined mid-stage completion point (e.g., civil/carpentry done).',
+    pct: '~40–50%',
+  },
   { label: 'Completion', desc: 'Final payment after walkthrough and handover.', pct: '~20–30%' },
 ]
 
 const FAQS = [
-  { q: 'Do you only operate in Delhi NCR?', a: 'Yes, currently we serve Delhi, Noida, Greater Noida, Ghaziabad, Gurugram and Faridabad. We plan to expand to other cities in the future.' },
-  { q: 'Is the site visit free?', a: 'Yes. The site visit and initial consultation are completely free with no obligation.' },
-  { q: 'How long does a quotation take?', a: 'Typically 3–5 working days after the site visit, depending on the scope of work.' },
-  { q: 'Can I change the scope after the quotation?', a: 'Yes. Any changes to scope or materials will be quoted separately as a revision or change order. We will never start additional work without your written approval.' },
-  { q: 'Who supervises the work at site?', a: 'A dedicated HomeServe site supervisor manages day-to-day execution, quality checks and labour coordination.' },
-  { q: 'What is the warranty on work done?', a: 'Warranty terms are defined in your project agreement. Coverage, duration and conditions depend on the scope and type of work. Please ask your project manager for details.' },
-  { q: 'Do I need to buy materials separately?', a: 'No. Material procurement is part of our service. We source materials as per the agreed specification. You are always welcome to specify preferred brands or visit material showrooms with us.' },
-  { q: 'How do I track my project?', a: 'Your homeowner dashboard shows current project status, milestone progress, payment history and uploaded project photos.' },
+  {
+    q: 'Do you only operate in Delhi NCR?',
+    a: 'Yes, currently we serve Delhi, Noida, Greater Noida, Ghaziabad, Gurugram and Faridabad. We plan to expand to other cities in the future.',
+  },
+  {
+    q: 'Is the site visit free?',
+    a: 'Yes. The site visit and initial consultation are completely free with no obligation.',
+  },
+  {
+    q: 'How long does a quotation take?',
+    a: 'Typically 3–5 working days after the site visit, depending on the scope of work.',
+  },
+  {
+    q: 'Can I change the scope after the quotation?',
+    a: 'Yes. Any changes to scope or materials will be quoted separately as a revision or change order. We will never start additional work without your written approval.',
+  },
+  {
+    q: 'Who supervises the work at site?',
+    a: 'A dedicated HomeServe site supervisor manages day-to-day execution, quality checks and labour coordination.',
+  },
+  {
+    q: 'What is the warranty on work done?',
+    a: 'Warranty terms are defined in your project agreement. Coverage, duration and conditions depend on the scope and type of work. Please ask your project manager for details.',
+  },
+  {
+    q: 'Do I need to buy materials separately?',
+    a: 'No. Material procurement is part of our service. We source materials as per the agreed specification. You are always welcome to specify preferred brands or visit material showrooms with us.',
+  },
+  {
+    q: 'How do I track my project?',
+    a: 'Your homeowner dashboard shows current project status, milestone progress, payment history and uploaded project photos.',
+  },
 ]
 
 export default function HowItWorksPage() {
@@ -85,7 +122,6 @@ export default function HowItWorksPage() {
     <>
       <MarketingNav />
       <main className="min-h-screen bg-paper-100 pt-20">
-
         {/* Hero */}
         <section className="py-20 lg:py-28 border-b-2 border-ink-900 bg-blueprint relative overflow-hidden">
           <PlanWatermark />
@@ -93,10 +129,13 @@ export default function HowItWorksPage() {
             <SheetTag code="A-10" title="How it works" />
             <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-3">Transparent process</p>
             <h1 className="font-display text-4xl lg:text-[3.6rem] font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] animate-fade-up mb-5">
-              From your first call to<br />final handover
+              From your first call to
+              <br />
+              final handover
             </h1>
             <p className="text-lg text-stone-500 leading-relaxed mb-8">
-              Renovating your home should feel in control, not stressful. Here is exactly how HomeServe manages your project — step by step, with full transparency.
+              Renovating your home should feel in control, not stressful. Here is exactly how HomeServe manages your
+              project — step by step, with full transparency.
             </p>
             <Link
               href="/get-started"
@@ -121,9 +160,7 @@ export default function HowItWorksPage() {
                       <div className={`h-12 w-12 flex items-center justify-center shrink-0 ${step.color}`}>
                         <Icon size={20} />
                       </div>
-                      {i < STEPS.length - 1 && (
-                        <div className="flex-1 w-px bg-stone-200 my-3" />
-                      )}
+                      {i < STEPS.length - 1 && <div className="flex-1 w-px bg-stone-200 my-3" />}
                     </div>
                     {/* Content */}
                     <div className="flex-1 pb-4">
@@ -149,7 +186,10 @@ export default function HowItWorksPage() {
           <div className="container-site max-w-4xl">
             <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-2">No upfront lump sums</p>
             <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-3">Milestone-based payments</h2>
-            <p className="text-stone-500 mb-8">You never pay the full project amount upfront. Payments are split across defined project milestones so your money tracks actual progress.</p>
+            <p className="text-stone-500 mb-8">
+              You never pay the full project amount upfront. Payments are split across defined project milestones so
+              your money tracks actual progress.
+            </p>
             <div className="grid sm:grid-cols-3 gap-4">
               {PAYMENT_MILESTONES.map((m, i) => (
                 <div key={i} className="p-5 bg-white border border-ink-900/15">
@@ -161,7 +201,9 @@ export default function HowItWorksPage() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-stone-400 mt-4">* Actual percentages are agreed in your quotation. They vary by project size and scope.</p>
+            <p className="text-xs text-stone-400 mt-4">
+              * Actual percentages are agreed in your quotation. They vary by project size and scope.
+            </p>
           </div>
         </section>
 
@@ -171,10 +213,15 @@ export default function HowItWorksPage() {
             <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-8">Common questions</h2>
             <div className="space-y-3">
               {FAQS.map(({ q, a }) => (
-                <details key={q} className="group p-5 border border-ink-900/15 bg-white cursor-pointer open:border-cobalt-200">
+                <details
+                  key={q}
+                  className="group p-5 border border-ink-900/15 bg-white cursor-pointer open:border-cobalt-200"
+                >
                   <summary className="flex items-center justify-between text-sm font-semibold text-stone-800 list-none select-none">
                     {q}
-                    <span className="shrink-0 ml-3 text-stone-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                    <span className="shrink-0 ml-3 text-stone-400 group-open:rotate-45 transition-transform text-lg leading-none">
+                      +
+                    </span>
                   </summary>
                   <p className="mt-3 text-sm text-stone-600 leading-relaxed">{a}</p>
                 </details>
@@ -187,7 +234,9 @@ export default function HowItWorksPage() {
         <section className="py-16 bg-stone-900">
           <div className="container-site text-center max-w-2xl">
             <h2 className="text-2xl font-semibold text-white tracking-tight mb-3">Ready to start your renovation?</h2>
-            <p className="text-stone-300 mb-6">Submit your requirement and our team will be in touch within 24 hours.</p>
+            <p className="text-stone-300 mb-6">
+              Submit your requirement and our team will be in touch within 24 hours.
+            </p>
             <Link
               href="/get-started"
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-cobalt-500 text-white text-sm font-semibold hover:bg-cobalt-400 transition-colors"
@@ -197,7 +246,6 @@ export default function HowItWorksPage() {
             </Link>
           </div>
         </section>
-
       </main>
       <Footer />
     </>

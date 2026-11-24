@@ -1,0 +1,3 @@
+# Prettier also skips everything in .gitignore (.next, node_modules, env files, …)
+package-lock.json
+supabase/migrations/

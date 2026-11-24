@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settlePayment, notifyHomeowner } from '@/lib/payments/settle'
+import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
+import { isMfaAdmin } from '@/lib/auth/mfa'
 
 /**
  * POST /api/payments  (client-side confirmation after the Razorpay modal succeeds)
@@ -15,13 +17,14 @@ import { settlePayment, notifyHomeowner } from '@/lib/payments/settle'
 export async function POST(req: Request) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json()
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return NextResponse.json({ error: 'Missing payment fields' }, { status: 400 })
-    }
+    const parsed = await parseBody(req, razorpayConfirmSchema)
+    if (!parsed.ok) return parsed.response
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data
 
     if (!verifyRazorpaySignature({ razorpay_order_id, razorpay_payment_id, razorpay_signature })) {
       return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 })
@@ -39,7 +42,9 @@ export async function POST(req: Request) {
     const owner = (payment.booking as unknown as { homeowner_id: string } | null)?.homeowner_id
     if (owner !== user.id) {
       const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-      if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      if (!(await isMfaAdmin(supabase, profile?.role))) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
     }
 
     const result = await settlePayment(admin, razorpay_order_id, razorpay_payment_id, razorpay_signature)

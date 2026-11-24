@@ -13,15 +13,13 @@ export const metadata: Metadata = { ...noIndex, title: 'Set up MFA — Admin' }
  */
 export default async function AdminMfaSetupPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login?redirect=/admin/dashboard')
 
   // Server-side role check
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role')
-    .eq('user_id', user.id)
-    .single()
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
   if (profile?.role !== 'admin') redirect('/homeowner/dashboard')
 
   // If already at aal2, no need to setup/verify again

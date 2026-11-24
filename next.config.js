@@ -22,19 +22,16 @@ const nextConfig = {
     serverActions: {
       allowedOrigins: [
         'localhost:3000',
-        ...(process.env.NEXT_PUBLIC_APP_URL
-          ? [process.env.NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')]
-          : []),
+        ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')] : []),
       ],
     },
   },
 
-  images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: '*.supabase.co' },
-      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
-    ],
-  },
+  // No `images.remotePatterns`: the app does not use next/image, and allowing remote hosts
+  // (especially the `*.supabase.co` wildcard, i.e. any Supabase project) would let Next's image
+  // optimizer fetch attacker-hosted AVIF/SVG files, the attack path for critical advisories
+  // GHSA-2xp9-vwfh-vxw4 / GHSA-2464-fhr4-w9xw in Next < 15.5.28 (T1.2b). Re-add specific hosts
+  // only together with next/image and after the Next 15 upgrade (T1.2c).
 
   // FIND-02: HTTP security headers applied to every response.
   // These provide defence-in-depth against XSS escalation, clickjacking,
@@ -83,7 +80,7 @@ const nextConfig = {
                 ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com"
                 : "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
               "style-src 'self' 'unsafe-inline'",
-              "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+              'frame-src https://api.razorpay.com https://checkout.razorpay.com',
               "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://images.unsplash.com",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com",
               "font-src 'self' data:",

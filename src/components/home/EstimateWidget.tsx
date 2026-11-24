@@ -6,7 +6,14 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CountUp } from '@/components/motion/CountUp'
-import { ESTIMATOR_SCOPE_TO_LEAD, QUALITY_TIERS, SERVICE_BASE, calcEstimate, formatINR, type QualityTier } from '@/lib/estimate'
+import {
+  ESTIMATOR_SCOPE_TO_LEAD,
+  QUALITY_TIERS,
+  SERVICE_BASE,
+  calcEstimate,
+  formatINR,
+  type QualityTier,
+} from '@/lib/estimate'
 import { SizeInput } from '@/components/size/SizeInput'
 import { DEFAULT_SIZE, computeSize, encodeSize, formatSqft, type SizeValue } from '@/lib/size'
 
@@ -21,7 +28,12 @@ const SCOPES = [
 /** Square segmented control; the ink block glides between options. Shared with EstimateCalculator
  *  (the full /estimate page) so the two calculators don't visually drift apart from each other. */
 export function Segmented<T extends string>({
-  id, value, options, onChange, disabled, render,
+  id,
+  value,
+  options,
+  onChange,
+  disabled,
+  render,
 }: {
   id: string
   value: T
@@ -33,7 +45,10 @@ export function Segmented<T extends string>({
   return (
     <div
       role="radiogroup"
-      className={cn('flex flex-wrap border-2 border-ink-900 bg-white transition-opacity', disabled && 'pointer-events-none opacity-35')}
+      className={cn(
+        'flex flex-wrap border-2 border-ink-900 bg-white transition-opacity',
+        disabled && 'pointer-events-none opacity-35',
+      )}
     >
       {options.map((o) => {
         const active = o === value
@@ -90,12 +105,18 @@ export function EstimateWidget({ className }: { className?: string }) {
       <div className="space-y-5 p-5 sm:p-6">
         <div>
           <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ink-900/60">01 · Scope</p>
-          <Segmented id="scope" value={scope} options={SCOPES.map((s) => s.key)} onChange={setScope}
-            render={(k) => SCOPES.find((s) => s.key === k)!.label} />
+          <Segmented
+            id="scope"
+            value={scope}
+            options={SCOPES.map((s) => s.key)}
+            onChange={setScope}
+            render={(k) => SCOPES.find((s) => s.key === k)!.label}
+          />
         </div>
         <div className={cn('transition-opacity', perUnit && 'pointer-events-none opacity-35')}>
           <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ink-900/60">
-            02 · Property size {perUnit && <span className="normal-case tracking-normal text-ink-900/60">— priced per unit</span>}
+            02 · Property size{' '}
+            {perUnit && <span className="normal-case tracking-normal text-ink-900/60">— priced per unit</span>}
           </p>
           <SizeInput value={size} onChange={setSize} modes={['bhk_preset', 'total_area']} compact />
         </div>
@@ -107,7 +128,8 @@ export function EstimateWidget({ className }: { className?: string }) {
 
       <div className="border-t-2 border-ink-900 bg-paper-100 p-5 sm:p-6">
         <p className="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ink-900/60">
-          {scopeLabel}{perUnit ? '' : hasSize ? ` · ${formatSqft(sizeRes.areaSqft)}` : ''} · {quality}
+          {scopeLabel}
+          {perUnit ? '' : hasSize ? ` · ${formatSqft(sizeRes.areaSqft)}` : ''} · {quality}
         </p>
         {hasSize ? (
           <p className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] font-bold leading-none tracking-[-0.03em] text-ink-900">
@@ -116,7 +138,9 @@ export function EstimateWidget({ className }: { className?: string }) {
             <CountUp value={high} format={(n) => formatINR(Math.round(n))} />
           </p>
         ) : (
-          <p className="mt-2 font-display text-xl font-bold leading-tight text-ink-900/60">Enter your area to see a range</p>
+          <p className="mt-2 font-display text-xl font-bold leading-tight text-ink-900/60">
+            Enter your area to see a range
+          </p>
         )}
         <p className="mt-3 text-xs leading-relaxed text-ink-900/60">
           Indicative range. Your exact quote follows a free site visit and an itemised BOQ.
@@ -130,7 +154,10 @@ export function EstimateWidget({ className }: { className?: string }) {
             <ArrowRight size={16} />
           </span>
         </Link>
-        <Link href={`/estimate?${sizeQ}&quality=${quality}&svc=${encodeURIComponent(scope)}`} className="mt-3 block text-center font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-ink-900/60 transition-colors hover:text-ink-900">
+        <Link
+          href={`/estimate?${sizeQ}&quality=${quality}&svc=${encodeURIComponent(scope)}`}
+          className="mt-3 block text-center font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-ink-900/60 transition-colors hover:text-ink-900"
+        >
           Room-by-room sizes & full calculator →
         </Link>
       </div>
