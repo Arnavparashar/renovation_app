@@ -43,7 +43,9 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
       <div className="bg-sage-50 border border-sage-200 p-4 text-center">
         <p className="text-2xl mb-2">🌟</p>
         <p className="font-medium text-sage-800">Thank you for your review!</p>
-        <p className="text-sm text-sage-700 mt-1">Your feedback helps HomeServe get better.</p>
+        <p className="text-sm text-sage-700 mt-1">
+          Your feedback helps HomeServe get better. We check reviews before showing them on our website.
+        </p>
       </div>
     )
   }

@@ -15,6 +15,7 @@ interface ReviewRow {
   comment: string | null
   subject_type: 'project' | 'maintenance'
   created_at: string
+  published: boolean
   booking_id: string | null
   maintenance_request_id: string | null
 }
@@ -33,7 +34,7 @@ export default async function HomeownerReviewsPage() {
   const [{ data: rows }, { data: doneProjects }, { data: doneServices }] = await Promise.all([
     supabase
       .from('reviews')
-      .select('id, rating, comment, subject_type, created_at, booking_id, maintenance_request_id')
+      .select('id, rating, comment, subject_type, created_at, published, booking_id, maintenance_request_id')
       .eq('homeowner_id', user.id)
       .order('created_at', { ascending: false }),
     supabase
@@ -149,6 +150,9 @@ export default async function HomeownerReviewsPage() {
                   <div className="flex flex-col items-end gap-1">
                     <StarRating rating={r.rating} size="sm" showValue />
                     <span className="text-xs text-stone-400">{formatDate(r.created_at)}</span>
+                    <span className="text-xs text-stone-500">
+                      {r.published ? 'Shown on our website' : 'Awaiting approval by HomeServe'}
+                    </span>
                   </div>
                 </div>
                 {r.comment && (

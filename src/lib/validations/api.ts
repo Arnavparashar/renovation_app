@@ -160,3 +160,7 @@ export const serviceUpdateSchema = z
 // ── Themes (anonymous saves) ────────────────────────────────────────────────
 
 export const themeSaveSchema = z.object({ deviceId: uuid })
+
+// ── Reviews moderation (Q14: public only after admin approval) ─────────────
+
+export const reviewModerationSchema = z.object({ published: z.boolean() }).strict()
