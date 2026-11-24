@@ -2088,6 +2088,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_quotation: {
+        Args: {
+          p_booking_number: string
+          p_city: string
+          p_homeowner_id: string
+          p_milestones: Json
+          p_quotation_id: string
+        }
+        Returns: string
+      }
       enforce_retention_schedule: {
         Args: Record<PropertyKey, never>
         Returns: {

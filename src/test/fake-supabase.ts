@@ -4,7 +4,8 @@
  * so tests can both script results and assert exactly what was written. Never talks to a database.
  */
 
-export type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete'
+/** `rpc` calls are recorded with the function name as `table` and the arguments as `payload`. */
+export type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete' | 'rpc'
 
 export interface Call {
   table: string
@@ -50,8 +51,20 @@ export function fakeSupabase(
     return builder
   }
 
+  const rpc = (fn: string, args?: unknown) => {
+    const call: Call = { table: fn, op: 'rpc', payload: args, filters: [] }
+    return {
+      then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+        calls.push(call)
+        const r = responder(call) ?? {}
+        return Promise.resolve({ data: r.data ?? null, error: r.error ?? null }).then(resolve, reject)
+      },
+    }
+  }
+
   const client = {
     from,
+    rpc,
     auth: {
       getUser: async () => ({ data: { user } }),
       admin: { getUserById: async () => ({ data: { user } }) },
