@@ -71,7 +71,7 @@ describe('rateLimit', () => {
     expect(upstash.limit).toHaveBeenCalledWith('ip:2')
     expect(upstash.configs[0]).toMatchObject({
       limiter: { tokens: 5, window: '600000 ms' },
-      prefix: 'homeserve:ratelimit',
+      prefix: 'renozo:ratelimit',
       analytics: false,
     })
   })
