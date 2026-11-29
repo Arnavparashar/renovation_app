@@ -2,7 +2,7 @@
 // Presentation constants and rules live here. Commercial values — service prices,
 // plan prices, visits, discounts, credits, caps — live in the database
 // (maintenance_services / maintenance_plans) and are edited by admin, so nothing here
-// is a HomeServe price or promise.
+// is a Renozo price or promise.
 
 export type MaintenanceCategory =
   | 'plumbing'
@@ -64,11 +64,11 @@ export const REQUEST_STATUS: Record<
     label: 'Confirmed',
     customer: 'Confirmed',
     variant: 'accent',
-    hint: 'HomeServe has confirmed your request. A visit will be scheduled.',
+    hint: 'Renozo has confirmed your request. A visit will be scheduled.',
   },
   scheduled: { label: 'Scheduled', customer: 'Visit scheduled', variant: 'accent', hint: 'Your visit is scheduled.' },
   visit_underway: {
-    label: 'HomeServe visit',
+    label: 'Renozo visit',
     customer: 'Team visiting',
     variant: 'accent',
     hint: 'Our team is visiting your home.',
@@ -210,9 +210,8 @@ export function remindersForMonth(month: number) {
 
 /** Warranty vs maintenance — the one place this distinction is worded, so it stays consistent. */
 export const WARRANTY_VS_MAINTENANCE = {
-  warranty:
-    'Warranty covers issues with the work HomeServe did on your renovation, as set out in your project agreement.',
+  warranty: 'Warranty covers issues with the work Renozo did on your renovation, as set out in your project agreement.',
   maintenance:
-    'Maintenance is a separate, paid home-care service for upkeep and repairs, whether or not your home was renovated by HomeServe.',
+    'Maintenance is a separate, paid home-care service for upkeep and repairs, whether or not your home was renovated by Renozo.',
   membership: 'A maintenance membership does not extend or change your renovation warranty.',
 }

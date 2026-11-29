@@ -225,7 +225,7 @@ export default async function MaintenanceRequestPage({
                   <li key={e.id} className="relative text-sm">
                     <span className="absolute -left-[1.6rem] top-1.5 h-2 w-2 bg-ink-900" />
                     <p className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-stone-400">
-                      {e.actor_role === 'customer' ? 'You' : e.actor_role === 'homeserve' ? 'HomeServe' : 'System'} ·{' '}
+                      {e.actor_role === 'customer' ? 'You' : e.actor_role === 'homeserve' ? 'Renozo' : 'System'} ·{' '}
                       {new Date(e.created_at).toLocaleString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -291,7 +291,7 @@ export default async function MaintenanceRequestPage({
                     ? `${fmtDate(r.preferred_date)} · ${slotLabel(r.preferred_slot)}`
                     : slotLabel(r.preferred_slot),
                 )}
-              {r.team_label && row('HomeServe team', r.team_label)}
+              {r.team_label && row('Renozo team', r.team_label)}
             </dl>
             <p className="mt-3 border-t border-ink-900/10 pt-3 text-sm leading-snug text-stone-600">{r.description}</p>
           </div>
@@ -335,7 +335,7 @@ export default async function MaintenanceRequestPage({
                   {r.payment_status === 'paid'
                     ? `Paid on ${fmtDate(r.paid_at)}.`
                     : r.payment_status === 'waived'
-                      ? 'HomeServe has waived this amount.'
+                      ? 'Renozo has waived this amount.'
                       : r.payment_status === 'not_required'
                         ? 'Nothing to pay.'
                         : payable

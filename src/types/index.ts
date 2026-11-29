@@ -1,5 +1,5 @@
 // ============================================================
-// HomeServe AI — Shared TypeScript Types
+// Renozo — Shared TypeScript Types
 // ============================================================
 
 // ----- User & Roles -----

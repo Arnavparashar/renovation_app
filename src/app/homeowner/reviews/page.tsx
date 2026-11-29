@@ -21,7 +21,7 @@ interface ReviewRow {
 }
 
 /**
- * Reviews are about HomeServe's work on a project or a maintenance service, written by the
+ * Reviews are about Renozo's work on a project or a maintenance service, written by the
  * customer who received it. Nothing is generated; an empty state is shown until they write one.
  */
 export default async function HomeownerReviewsPage() {
@@ -93,8 +93,8 @@ export default async function HomeownerReviewsPage() {
         <h1 className="page-title">My reviews</h1>
         <p className="mt-1 text-sm text-stone-500">
           {reviews.length > 0
-            ? `You have reviewed ${reviews.length} job${reviews.length !== 1 ? 's' : ''} with HomeServe.`
-            : 'Tell us how HomeServe did on a completed project or service.'}
+            ? `You have reviewed ${reviews.length} job${reviews.length !== 1 ? 's' : ''} with Renozo.`
+            : 'Tell us how Renozo did on a completed project or service.'}
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export default async function HomeownerReviewsPage() {
             tone="warm"
             icon={<Star size={22} />}
             title="No reviews yet"
-            description="Once a project or service is complete you can rate your experience with HomeServe here."
+            description="Once a project or service is complete you can rate your experience with Renozo here."
             action={
               <Link
                 href="/homeowner/history"
@@ -144,14 +144,14 @@ export default async function HomeownerReviewsPage() {
               <div key={r.id} className="space-y-3 border border-ink-900/15 bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-ink-900">HomeServe</p>
+                    <p className="text-sm font-semibold text-ink-900">Renozo</p>
                     <p className="mt-0.5 text-xs text-stone-500">{s.label}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <StarRating rating={r.rating} size="sm" showValue />
                     <span className="text-xs text-stone-400">{formatDate(r.created_at)}</span>
                     <span className="text-xs text-stone-500">
-                      {r.published ? 'Shown on our website' : 'Awaiting approval by HomeServe'}
+                      {r.published ? 'Shown on our website' : 'Awaiting approval by Renozo'}
                     </span>
                   </div>
                 </div>

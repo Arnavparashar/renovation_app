@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       .eq('homeowner_id', user.id)
       .eq('booking_type', 'project')
       .eq('status', 'completed')
-    if (!count) return NextResponse.json({ error: 'This plan is for homes renovated by HomeServe.' }, { status: 403 })
+    if (!count) return NextResponse.json({ error: 'This plan is for homes renovated by Renozo.' }, { status: 403 })
   }
 
   const { data: live } = await admin

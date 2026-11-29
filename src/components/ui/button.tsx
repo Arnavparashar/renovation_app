@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * HomeServe button — blueprint style: square, flat, colour change on hover.
+ * Renozo button — blueprint style: square, flat, colour change on hover.
  * Sizes grow on touch screens (pointer: coarse) so every button is a comfortable tap target on
  * iOS Safari and Android Chrome without changing the desktop density.
  */

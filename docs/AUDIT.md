@@ -139,6 +139,8 @@ Moved on 2026-11-23 to **[docs/DATABASE.md §13](DATABASE.md#13-reference-column
 
 ## 10. Legacy name "HomeServe AI"
 
+> **Superseded 2026-11-29:** the product is now **Renozo**. This section is the 2026-11-17 snapshot; the current list is AGENTS.md known issue 13.
+
 The product is **HomeServe** (owner, 2026-11-17). The legacy name was replaced in the docs and in the `package.json` / `package-lock.json` `name` field. Remaining occurrences, found 2026-11-17 and **not yet changed** (BUILD-PLAN T4.7):
 
 | Location                                                                            | Text                                                                           | Kind                                                                                                                                                                 |

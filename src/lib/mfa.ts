@@ -1,7 +1,7 @@
 /**
  * MFA helpers for the admin portal.
  *
- * HomeServe uses Supabase Auth TOTP (Time-based One-Time Password) as the MFA
+ * Renozo uses Supabase Auth TOTP (Time-based One-Time Password) as the MFA
  * factor for administrative accounts.
  *
  * The enforcement model:

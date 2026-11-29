@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
   if (!Number.isFinite(amount) || amount <= 0) {
     console.error('[payments/milestone] stored amount missing or invalid', milestone.id)
     return NextResponse.json(
-      { error: 'This milestone has no valid amount on record. Please contact HomeServe.' },
+      { error: 'This milestone has no valid amount on record. Please contact Renozo.' },
       { status: 422 },
     )
   }

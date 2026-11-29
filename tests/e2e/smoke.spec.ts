@@ -12,7 +12,7 @@ test.describe('public pages', () => {
     test(`${name} page loads`, async ({ page }) => {
       const res = await page.goto(path)
       expect(res?.status()).toBe(200)
-      await expect(page).toHaveTitle(/HomeServe/)
+      await expect(page).toHaveTitle(/Renozo/)
       await expect(page.locator('h1').first()).toBeVisible()
     })
   }

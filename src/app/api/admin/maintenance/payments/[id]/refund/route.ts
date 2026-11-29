@@ -8,7 +8,7 @@ import { rupees } from '@/lib/maintenance/format'
 /**
  * POST /api/admin/maintenance/payments/:id/refund — refund a captured maintenance payment in full.
  *   razorpay → the refund is requested from Razorpay first; only then is the ledger updated
- *   offline  → the ledger is updated; returning the money is done by HomeServe outside the system
+ *   offline  → the ledger is updated; returning the money is done by Renozo outside the system
  * Refunding a membership cancels it; refunding a request charge re-opens the amount due.
  */
 export async function POST(_req: Request, { params }: { params: { id: string } }) {

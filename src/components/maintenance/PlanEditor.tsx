@@ -110,7 +110,7 @@ export function PlanEditor({ plan }: { plan: MaintenancePlan }) {
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className={legend}>Pricing (set by HomeServe — nothing is assumed)</legend>
+        <legend className={legend}>Pricing (set by Renozo — nothing is assumed)</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           <Input
             type="number"
@@ -251,7 +251,7 @@ export function PlanEditor({ plan }: { plan: MaintenancePlan }) {
             label="Emergency wording shown to customers (optional)"
             value={f.emergency_notes}
             onChange={(e) => set('emergency_notes', e.target.value)}
-            hint="Only state what HomeServe will actually deliver"
+            hint="Only state what Renozo will actually deliver"
           />
         </div>
       </fieldset>
@@ -303,7 +303,7 @@ export function PlanEditor({ plan }: { plan: MaintenancePlan }) {
             checked={f.requires_project}
             onChange={(e) => set('requires_project', e.target.checked)}
           />{' '}
-          Only for customers with a completed HomeServe renovation
+          Only for customers with a completed Renozo renovation
         </label>
       </fieldset>
 

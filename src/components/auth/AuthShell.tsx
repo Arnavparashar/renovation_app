@@ -35,7 +35,7 @@ export function AuthShell({
           <span className="flex h-8 w-8 items-center justify-center bg-cobalt-400">
             <Home size={16} className="text-white" />
           </span>
-          <span className="text-lg font-extrabold tracking-[-0.04em] text-white">HomeServe</span>
+          <span className="text-lg font-extrabold tracking-[-0.04em] text-white">Renozo</span>
         </Link>
         <div>
           <p className="mb-5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-paper-100/60">
@@ -77,7 +77,7 @@ export function AuthShell({
           <span className="flex h-8 w-8 items-center justify-center bg-cobalt-400">
             <Home size={16} className="text-white" />
           </span>
-          <span className="text-lg font-extrabold tracking-[-0.04em] text-ink-900">HomeServe</span>
+          <span className="text-lg font-extrabold tracking-[-0.04em] text-ink-900">Renozo</span>
         </Link>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           <p className="eyebrow mb-3">{eyebrow}</p>

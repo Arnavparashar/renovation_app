@@ -8,10 +8,10 @@ import { ArrowRight, CheckCircle, Phone, MapPin, FileText, Hammer, ShieldCheck }
 export const metadata: Metadata = {
   title: 'How It Works — Delhi NCR',
   description:
-    'From your first call to final handover — understand exactly how HomeServe manages your home renovation across Delhi NCR.',
+    'From your first call to final handover — understand exactly how Renozo manages your home renovation across Delhi NCR.',
   alternates: { canonical: '/how-it-works' },
   openGraph: {
-    title: 'How HomeServe works',
+    title: 'How Renozo works',
     description: 'From your first call to final handover — how we manage your renovation across Delhi NCR.',
     url: '/how-it-works',
   },
@@ -101,7 +101,7 @@ const FAQS = [
   },
   {
     q: 'Who supervises the work at site?',
-    a: 'A dedicated HomeServe site supervisor manages day-to-day execution, quality checks and labour coordination.',
+    a: 'A dedicated Renozo site supervisor manages day-to-day execution, quality checks and labour coordination.',
   },
   {
     q: 'What is the warranty on work done?',
@@ -134,7 +134,7 @@ export default function HowItWorksPage() {
               final handover
             </h1>
             <p className="text-lg text-stone-500 leading-relaxed mb-8">
-              Renovating your home should feel in control, not stressful. Here is exactly how HomeServe manages your
+              Renovating your home should feel in control, not stressful. Here is exactly how Renozo manages your
               project — step by step, with full transparency.
             </p>
             <Link

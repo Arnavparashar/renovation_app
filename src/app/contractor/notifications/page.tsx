@@ -21,7 +21,7 @@ type Row = {
   reference_id: string | null
 }
 
-// What each event means to the technician receiving it — same events HomeServe sends, read from
+// What each event means to the technician receiving it — same events Renozo sends, read from
 // their side of the job rather than the customer's.
 const EVENTS: Record<string, { title: string; message: string; icon: React.ReactNode }> = {
   booking_assigned: {

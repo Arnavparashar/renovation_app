@@ -6,7 +6,7 @@ import { CUSTOMER_CANCELLABLE } from '@/lib/maintenance/config'
 
 /**
  * POST /api/maintenance/requests/:id — actions a customer may take on their own request:
- * confirm the work, reopen it with a note, cancel it early, or send HomeServe a message.
+ * confirm the work, reopen it with a note, cancel it early, or send Renozo a message.
  * Status changes are conditional updates (…WHERE status = <current>) so two racing clicks
  * cannot both succeed.
  */

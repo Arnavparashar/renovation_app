@@ -37,7 +37,7 @@ export default async function ContractorDashboard() {
       <PageHeader
         eyebrow="Site team"
         title={firstName ? `Hello, ${firstName}` : 'Your jobs'}
-        description="Renovation jobs and maintenance visits HomeServe has assigned to you."
+        description="Renovation jobs and maintenance visits Renozo has assigned to you."
         actions={
           <Link
             href="/contractor/jobs"
@@ -61,7 +61,7 @@ export default async function ContractorDashboard() {
             <EmptyState
               icon={<Briefcase size={20} />}
               title="No jobs in hand"
-              description="When HomeServe assigns you a job it will show up here."
+              description="When Renozo assigns you a job it will show up here."
             />
           </div>
         ) : (

@@ -1,5 +1,5 @@
 -- ============================================================
--- HomeServe — Accept a quotation in one transaction
+-- Renozo — Accept a quotation in one transaction
 -- Migration: 038_accept_quotation_function.sql
 --
 -- BUILD-PLAN T2.1a. Until now POST /api/quotations/[id]/accept made four separate calls

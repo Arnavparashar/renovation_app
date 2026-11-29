@@ -55,7 +55,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       return NextResponse.json({ ok: true, status: 'active', cancel_at_period_end: true })
     }
     return NextResponse.json(
-      { error: 'This membership cannot be cancelled here. Please contact HomeServe.' },
+      { error: 'This membership cannot be cancelled here. Please contact Renozo.' },
       { status: 409 },
     )
   }
@@ -108,7 +108,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const { data: plan } = await admin.from('maintenance_plans').select('*').eq('id', sub.plan_id).maybeSingle()
   if (!plan || !planPurchasable(plan)) {
     return NextResponse.json(
-      { error: 'This plan is no longer offered for renewal. Please contact HomeServe.' },
+      { error: 'This plan is no longer offered for renewal. Please contact Renozo.' },
       { status: 409 },
     )
   }

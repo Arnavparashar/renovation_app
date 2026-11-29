@@ -37,7 +37,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const plan = buildMilestoneRows(q.total_amount, q.payment_schedule)
   if (!plan.ok) {
     return NextResponse.json(
-      { error: `${plan.error} Nothing was changed. Please contact HomeServe to re-issue the quotation.` },
+      { error: `${plan.error} Nothing was changed. Please contact Renozo to re-issue the quotation.` },
       { status: 422 },
     )
   }

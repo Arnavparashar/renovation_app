@@ -130,7 +130,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
           .eq('user_id', act.assigned_to)
           .maybeSingle()
         if (p?.role !== 'admin')
-          return NextResponse.json({ error: 'Only HomeServe staff accounts can be assigned.' }, { status: 400 })
+          return NextResponse.json({ error: 'Only Renozo staff accounts can be assigned.' }, { status: 400 })
       }
       await admin
         .from('maintenance_requests')

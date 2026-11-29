@@ -26,7 +26,7 @@ export default async function NewWarrantyRequestPage() {
         </Link>
         <div>
           <h1 className="page-title">Raise a Warranty Request</h1>
-          <p className="text-sm text-stone-500">Report an issue with your completed HomeServe project</p>
+          <p className="text-sm text-stone-500">Report an issue with your completed Renozo project</p>
         </div>
       </div>
 

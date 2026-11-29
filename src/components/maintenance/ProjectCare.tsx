@@ -8,7 +8,7 @@ import { CATEGORY_META, WARRANTY_VS_MAINTENANCE, remindersForMonth } from '@/lib
 type Booking = WarrantyFacts & { id: string; status: string }
 
 /**
- * After handover: what the warranty says (facts entered by HomeServe, nothing assumed),
+ * After handover: what the warranty says (facts entered by Renozo, nothing assumed),
  * then — separately and quietly — what upkeep might be worth thinking about.
  * Warranty and maintenance are deliberately two blocks with their own wording.
  */

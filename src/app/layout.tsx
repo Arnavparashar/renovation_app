@@ -34,9 +34,9 @@ export const metadata: Metadata = {
   // resolve it against the real domain. Still reads from NEXT_PUBLIC_APP_URL, so it's localhost until
   // that env var is set to the production domain (see lib/seo.ts).
   metadataBase: new URL(siteUrl()),
-  title: { default: 'HomeServe — Home Renovation & Maintenance, Delhi NCR', template: '%s — HomeServe' },
+  title: { default: 'Renozo — Home Renovation & Maintenance, Delhi NCR', template: '%s — Renozo' },
   description:
-    'HomeServe is a trusted home renovation company serving Delhi NCR. We manage your renovation from consultation and quotation to execution and handover.',
+    'Renozo is a trusted home renovation company serving Delhi NCR. We manage your renovation from consultation and quotation to execution and handover.',
   keywords: [
     'home renovation Delhi NCR',
     'home renovation Delhi',
@@ -45,19 +45,19 @@ export const metadata: Metadata = {
     'home renovation company Delhi NCR',
     'home maintenance Delhi NCR',
   ],
-  authors: [{ name: 'HomeServe' }],
-  creator: 'HomeServe',
+  authors: [{ name: 'Renozo' }],
+  creator: 'Renozo',
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     url: '/',
-    siteName: 'HomeServe',
-    title: 'HomeServe — Home Renovation Services in Delhi NCR',
+    siteName: 'Renozo',
+    title: 'Renozo — Home Renovation Services in Delhi NCR',
     description:
-      'HomeServe manages your home renovation from planning to handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
+      'Renozo manages your home renovation from planning to handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
   },
-  twitter: { card: 'summary_large_image', title: 'HomeServe', description: 'Home renovation services in Delhi NCR' },
+  twitter: { card: 'summary_large_image', title: 'Renozo', description: 'Home renovation services in Delhi NCR' },
   robots: { index: true, follow: true },
 }
 

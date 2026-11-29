@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'HomeServe — Home renovation & maintenance, Delhi NCR',
-    short_name: 'HomeServe',
-    description: 'Track your renovation, book home maintenance and manage payments with HomeServe.',
+    name: 'Renozo — Home renovation & maintenance, Delhi NCR',
+    short_name: 'Renozo',
+    description: 'Track your renovation, book home maintenance and manage payments with Renozo.',
     start_url: '/homeowner/dashboard',
     display: 'standalone',
     background_color: '#EEEAE1',

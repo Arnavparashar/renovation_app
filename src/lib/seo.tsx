@@ -26,10 +26,10 @@ export const BUSINESS_PHONE = '+919205803868'
  * results rather than merely a visual placeholder. Add them here once real.
  */
 export const BUSINESS = {
-  name: 'HomeServe',
+  name: 'Renozo',
   url: siteUrl(),
   description:
-    'HomeServe manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
+    'Renozo manages home renovation and home maintenance in Delhi NCR — from planning and quotation through execution, handover and post-handover care — as a single accountable team.',
   areaServed: NCR_CITIES,
   telephone: BUSINESS_PHONE,
 }

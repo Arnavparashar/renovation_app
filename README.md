@@ -1,6 +1,6 @@
-# HomeServe
+# Renozo
 
-**Website and operations platform for HomeServe, a home-renovation business in Delhi NCR.**
+**Website and operations platform for Renozo, a home-renovation business in Delhi NCR.**
 
 One Next.js app runs the whole business: the public site that brings in leads, and three signed-in portals (admin, homeowner, contractor) that carry each lead through site visit, quotation, project and milestone payments, then warranty and maintenance.
 
@@ -30,12 +30,12 @@ One Next.js app runs the whole business: the public site that brings in leads, a
 
 ## What's inside
 
-| Area                  | Who uses it                 | Highlights                                                                                                                                                                                |
-| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Public site**       | Visitors                    | Services, themes, projects, blog, locations, FAQs, cost estimate, legal pages, and the lead form at `/get-started`. SEO: sitemap, robots, Open Graph images                               |
-| **Admin portal**      | HomeServe staff             | Leads, site visits, quotation builder, projects and bookings, milestone payments, customers, maintenance, support tickets, contractor applications, team and users. **TOTP MFA required** |
-| **Homeowner portal**  | Customers                   | Requests, quotations (view and accept), Razorpay payments, project progress, warranty claims, reviews, maintenance membership, support, notifications                                     |
-| **Contractor portal** | HomeServe's site contractor | Assigned jobs and site visits, notifications, profile                                                                                                                                     |
+| Area                  | Who uses it              | Highlights                                                                                                                                                                                |
+| --------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Public site**       | Visitors                 | Services, themes, projects, blog, locations, FAQs, cost estimate, legal pages, and the lead form at `/get-started`. SEO: sitemap, robots, Open Graph images                               |
+| **Admin portal**      | Renozo staff             | Leads, site visits, quotation builder, projects and bookings, milestone payments, customers, maintenance, support tickets, contractor applications, team and users. **TOTP MFA required** |
+| **Homeowner portal**  | Customers                | Requests, quotations (view and accept), Razorpay payments, project progress, warranty claims, reviews, maintenance membership, support, notifications                                     |
+| **Contractor portal** | Renozo's site contractor | Assigned jobs and site visits, notifications, profile                                                                                                                                     |
 
 Public signup only ever creates **homeowner** accounts. Admin and contractor accounts are created with a local script (see [step 4](#4-create-an-admin-account)).
 

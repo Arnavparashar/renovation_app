@@ -65,7 +65,7 @@ export default async function ContractorLayout({ children }: { children: React.R
         user={{
           name: profile?.full_name ?? 'Site contractor',
           email: profile?.email,
-          role: 'HomeServe site team',
+          role: 'Renozo site team',
           avatar: profile?.avatar_url,
         }}
       />

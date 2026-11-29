@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to save request. Please try again.' }, { status: 500 })
     }
 
-    // Tell HomeServe (T4.1). Awaited so it completes on serverless; never throws, so a mail
+    // Tell Renozo (T4.1). Awaited so it completes on serverless; never throws, so a mail
     // problem can't fail the visitor's submission.
     await notifyNewLead({
       id: data.id,

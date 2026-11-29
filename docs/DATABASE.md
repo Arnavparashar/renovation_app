@@ -1,4 +1,4 @@
-# DATABASE.md: HomeServe database (Supabase)
+# DATABASE.md: Renozo database (Supabase)
 
 **Single source of truth for the database.** Production project: `bswcryjjogsroxdtaqwa` ("Homeserve"). **Status (2026-11-23): plan, awaiting owner approval. Nothing has been applied to production.**
 
@@ -10,7 +10,7 @@ Contents: [1 Overview](#1-overview) · [2 Live state vs migrations](#2-live-stat
 
 ## 1. Overview
 
-The database runs the business side of HomeServe: leads, site visits and measurements, quotations, renovation projects with milestone payments (Razorpay), project updates, messages and photos, warranty, reviews, maintenance memberships and requests, support tickets, contractor applications and DPDP data-erasure requests.
+The database runs the business side of Renozo: leads, site visits and measurements, quotations, renovation projects with milestone payments (Razorpay), project updates, messages and photos, warranty, reviews, maintenance memberships and requests, support tickets, contractor applications and DPDP data-erasure requests.
 
 | Supabase feature | How it is used                                                                                                                                                                                   |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -121,7 +121,7 @@ Full columns, keys, indexes and policies per table: [§13.3](#133-tables).
 |             | `milestones`                 | Payment stages of a project (stored split, default 30/40/30)                               | project pages, `/api/payments/milestone`                                                               |
 |             | `payments`                   | Razorpay orders/payments for bookings and milestones                                       | `/homeowner/payments`, `/admin/payments`, webhook                                                      |
 |             | `project_updates`            | Progress posts on a project                                                                | project pages                                                                                          |
-|             | `project_messages`           | Homeowner ↔ HomeServe messages on a project                                                | project pages                                                                                          |
+|             | `project_messages`           | Homeowner ↔ Renozo messages on a project                                                   | project pages                                                                                          |
 |             | `project_photos`             | Private project photos (paths in `project-media`)                                          | project pages, `/api/project-photos`                                                                   |
 |             | `warranty_requests`          | Post-handover warranty claims                                                              | `/homeowner/warranty`                                                                                  |
 |             | `reviews`                    | Ratings for projects and maintenance jobs; `published` rows are public                     | `/homeowner/reviews`, home testimonials                                                                |
@@ -208,13 +208,13 @@ No foreign keys, so not drawn: `theme_saves`, `admin_audit_log` (only `actor_id`
 
 ### 6.1 Roles
 
-| Role                    | Who                                                     | How Postgres sees it                                                                     |
-| ----------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Public visitor          | not signed in                                           | `anon`                                                                                   |
-| Homeowner               | anyone who signs up                                     | `authenticated`, `user_profiles.role = 'homeowner'`                                      |
-| Contractor / technician | HomeServe's own contractor, created by an admin         | `authenticated`, `role = 'contractor'`                                                   |
-| Admin                   | HomeServe staff, created by an admin, **TOTP required** | `authenticated`, `role = 'admin'` **and** JWT `aal = 'aal2'` (`private.is_admin()`, 032) |
-| Server                  | route handlers, cron, Razorpay webhook                  | `service_role`: **bypasses RLS**                                                         |
+| Role                    | Who                                                  | How Postgres sees it                                                                     |
+| ----------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Public visitor          | not signed in                                        | `anon`                                                                                   |
+| Homeowner               | anyone who signs up                                  | `authenticated`, `user_profiles.role = 'homeowner'`                                      |
+| Contractor / technician | Renozo's own contractor, created by an admin         | `authenticated`, `role = 'contractor'`                                                   |
+| Admin                   | Renozo staff, created by an admin, **TOTP required** | `authenticated`, `role = 'admin'` **and** JWT `aal = 'aal2'` (`private.is_admin()`, 032) |
+| Server                  | route handlers, cron, Razorpay webhook               | `service_role`: **bypasses RLS**                                                         |
 
 ### 6.2 Access matrix
 

@@ -1,7 +1,7 @@
 /**
  * HTML escaping for email bodies. Every value that came from a user (names, messages, subjects,
  * addresses…) must go through `escapeHtml` before it is placed in an email's HTML, so a visitor
- * can't inject markup or links into mail that HomeServe sends (including mail to admins).
+ * can't inject markup or links into mail that Renozo sends (including mail to admins).
  * Subjects are plain text and must NOT be escaped.
  */
 const ENTITIES: Record<string, string> = {

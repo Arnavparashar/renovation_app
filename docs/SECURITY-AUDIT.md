@@ -121,7 +121,7 @@ If `createRazorpayOrder` throws, the route returns an unhandled 500. The `paymen
 ### S-10 (Medium): unescaped user input in emails (found 2026-11-19 while building T4.1)
 
 - **Evidence:** `src/lib/support/notify.ts` and `src/lib/contractor-applications/notify.ts` interpolated `ticket.name`, `ticket.subject`, the message, `app.full_name`, `app.message` and similar straight into HTML. The templated notifications (`src/lib/notifications/index.ts`, `maintenance-templates.ts`) did the same with `data.name` and other values.
-- **Impact:** anyone using the public contact form or the contractor application form could inject links or markup into email sent to HomeServe admins. That is a credible phishing path, because the email arrives from HomeServe's own sender.
+- **Impact:** anyone using the public contact form or the contractor application form could inject links or markup into email sent to Renozo admins. That is a credible phishing path, because the email arrives from Renozo's own sender.
 - **Fix:** `src/lib/notifications/escape.ts` (`escapeHtml`, `escapeAll`). Templated emails build their HTML from escaped data and keep the plain-text subject and recipient raw. The hand-built admin and applicant emails escape every user-supplied value. Tests in `src/lib/notifications/escape.test.ts`.
 
 ### S-09 (Info)

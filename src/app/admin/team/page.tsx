@@ -54,7 +54,7 @@ export default async function AdminTeamPage() {
       <div>
         <h1 className="page-title">Site Team</h1>
         <p className="text-sm text-stone-500 mt-0.5">
-          Technicians and site contractors who carry out jobs on HomeServe&apos;s behalf.
+          Technicians and site contractors who carry out jobs on Renozo&apos;s behalf.
         </p>
       </div>
 

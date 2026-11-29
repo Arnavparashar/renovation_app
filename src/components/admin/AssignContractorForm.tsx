@@ -22,7 +22,7 @@ interface Props {
 const nameOf = (c: Contractor) =>
   (Array.isArray(c.user) ? c.user[0]?.full_name : c.user?.full_name) ?? 'Site contractor'
 
-/** HomeServe works with its own contractor(s); this assigns a job to one of the accounts set up by an admin. */
+/** Renozo works with its own contractor(s); this assigns a job to one of the accounts set up by an admin. */
 export default function AssignContractorForm({ bookingId, currentContractorId, contractors, bookingStatus }: Props) {
   const router = useRouter()
   const [selected, setSelected] = useState<string>(currentContractorId ?? contractors[0]?.user_id ?? '')

@@ -34,12 +34,12 @@ export async function notifyAdminsOfNewApplication(app: ContractorApplication) {
 export async function notifyApplicantReceived(app: ContractorApplication & { email: string }) {
   await sendRawEmail(
     app.email,
-    `We received your application — HomeServe`,
+    `We received your application — Renozo`,
     baseEmailLayout(
       `
     <h2 style="color:#111827;margin:0 0 16px;">Thanks for applying</h2>
     <p style="color:#374151;margin:0 0 8px;">Hi <strong>${escapeHtml(app.full_name)}</strong>,</p>
-    <p style="color:#374151;margin:0 0 20px;">We've received your application to join the HomeServe site team. Our team will review it and get back to you.</p>
+    <p style="color:#374151;margin:0 0 20px;">We've received your application to join the Renozo site team. Our team will review it and get back to you.</p>
   `,
       'Application received',
     ),
@@ -49,12 +49,12 @@ export async function notifyApplicantReceived(app: ContractorApplication & { ema
 export async function notifyApplicantRejected(app: ContractorApplication & { email: string }, reason: string) {
   await sendRawEmail(
     app.email,
-    `Update on your HomeServe application`,
+    `Update on your Renozo application`,
     baseEmailLayout(
       `
     <h2 style="color:#111827;margin:0 0 16px;">About your application</h2>
     <p style="color:#374151;margin:0 0 8px;">Hi <strong>${escapeHtml(app.full_name)}</strong>,</p>
-    <p style="color:#374151;margin:0 0 16px;">Thanks for your interest in joining HomeServe. We're not able to move forward with your application right now.</p>
+    <p style="color:#374151;margin:0 0 16px;">Thanks for your interest in joining Renozo. We're not able to move forward with your application right now.</p>
     <p style="color:#374151;margin:0;">${escapeHtml(reason)}</p>
   `,
       'About your application',

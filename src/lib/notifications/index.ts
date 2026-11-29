@@ -40,7 +40,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
   ...MAINTENANCE_EMAIL,
   booking_created: (data) => ({
     to: data.email,
-    subject: `Booking Confirmed – ${data.booking_number} | HomeServe`,
+    subject: `Booking Confirmed – ${data.booking_number} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">Booking Received! 🎉</h2>
@@ -60,10 +60,10 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 
   booking_assigned: (data) => ({
     to: data.email,
-    subject: `Team member assigned – ${data.booking_number} | HomeServe`,
+    subject: `Team member assigned – ${data.booking_number} | Renozo`,
     html: baseEmailLayout(
       `
-      <h2 style="color:#111827;margin:0 0 16px;">Great news! A HomeServe team member has been assigned 👷</h2>
+      <h2 style="color:#111827;margin:0 0 16px;">Great news! A Renozo team member has been assigned 👷</h2>
       <p style="color:#374151;margin:0 0 20px;">Hi <strong>${data.name}</strong>, <strong>${data.contractor_name}</strong> has been assigned to your booking <strong>${data.booking_number}</strong> and will arrive on <strong>${data.scheduled_date} at ${data.scheduled_time}</strong>.</p>
       <p style="color:#374151;margin:0 0 20px;">You can follow progress from your booking dashboard.</p>
       <a href="${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${data.booking_id}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">View Booking Details</a>
@@ -87,7 +87,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 
   booking_completed: (data) => ({
     to: data.email,
-    subject: `Job Complete – ${data.booking_number} | HomeServe`,
+    subject: `Job Complete – ${data.booking_number} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">Your service is complete! ✅</h2>
@@ -101,7 +101,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 
   payment_received: (data) => ({
     to: data.email,
-    subject: `Payment Confirmed – ₹${data.amount} | HomeServe`,
+    subject: `Payment Confirmed – ₹${data.amount} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">Payment Received ✅</h2>
@@ -114,7 +114,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 
   payment_failed: (data) => ({
     to: data.email,
-    subject: `Payment Unsuccessful – ₹${data.amount} | HomeServe`,
+    subject: `Payment Unsuccessful – ₹${data.amount} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">Payment unsuccessful</h2>
@@ -128,7 +128,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
   // Contractor notifications
   booking_assigned_contractor: (data) => ({
     to: data.email,
-    subject: `New Job Assigned – ${data.booking_number} | HomeServe`,
+    subject: `New Job Assigned – ${data.booking_number} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">You have a new job! 🔧</h2>
@@ -147,7 +147,7 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 
   technician_visit_assigned: (data) => ({
     to: data.email,
-    subject: `New visit assigned – ${data.request_number} | HomeServe`,
+    subject: `New visit assigned – ${data.request_number} | Renozo`,
     html: baseEmailLayout(
       `
       <h2 style="color:#111827;margin:0 0 16px;">You have a new visit! 🔧</h2>
@@ -171,20 +171,20 @@ const EMAIL_TEMPLATES: Record<string, (data: Record<string, string>) => EmailPay
 const SMS_TEMPLATES: Record<string, (data: Record<string, string>) => string> = {
   ...MAINTENANCE_SMS,
   booking_created: (d) =>
-    `HomeServe: Booking ${d.booking_number} confirmed for ${d.service_name} on ${d.scheduled_date}. Track: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
+    `Renozo: Booking ${d.booking_number} confirmed for ${d.service_name} on ${d.scheduled_date}. Track: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
   booking_assigned: (d) =>
-    `HomeServe: ${d.contractor_name} assigned to booking ${d.booking_number}. Arriving ${d.scheduled_date} at ${d.scheduled_time}. Track: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
+    `Renozo: ${d.contractor_name} assigned to booking ${d.booking_number}. Arriving ${d.scheduled_date} at ${d.scheduled_time}. Track: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
   milestone_payment_due: (d) =>
-    `HomeServe: Milestone ${d.milestone_number} complete. Payment of ${d.amount} due for booking ${d.booking_number}. Approve: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
+    `Renozo: Milestone ${d.milestone_number} complete. Payment of ${d.amount} due for booking ${d.booking_number}. Approve: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
   booking_completed: (d) =>
-    `HomeServe: Booking ${d.booking_number} complete! Please rate your experience: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
-  payment_received: (d) => `HomeServe: Payment of Rs.${d.amount} received for booking ${d.booking_number}. Thank you!`,
+    `Renozo: Booking ${d.booking_number} complete! Please rate your experience: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/bookings/${d.booking_id}`,
+  payment_received: (d) => `Renozo: Payment of Rs.${d.amount} received for booking ${d.booking_number}. Thank you!`,
   payment_failed: (d) =>
-    `HomeServe: Your payment of Rs.${d.amount} for booking ${d.booking_number} was unsuccessful. Please retry: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/payments`,
+    `Renozo: Your payment of Rs.${d.amount} for booking ${d.booking_number} was unsuccessful. Please retry: ${process.env.NEXT_PUBLIC_APP_URL}/homeowner/payments`,
   booking_assigned_contractor: (d) =>
-    `HomeServe: New job ${d.booking_number} assigned to you. ${d.service_name} on ${d.scheduled_date}. View: ${process.env.NEXT_PUBLIC_APP_URL}/contractor/jobs/${d.booking_id}`,
+    `Renozo: New job ${d.booking_number} assigned to you. ${d.service_name} on ${d.scheduled_date}. View: ${process.env.NEXT_PUBLIC_APP_URL}/contractor/jobs/${d.booking_id}`,
   technician_visit_assigned: (d) =>
-    `HomeServe: New visit ${d.request_number} assigned to you. ${d.service_name} on ${d.scheduled_date}, ${d.time_window}. View: ${process.env.NEXT_PUBLIC_APP_URL}/contractor/visits/${d.visit_id}`,
+    `Renozo: New visit ${d.request_number} assigned to you. ${d.service_name} on ${d.scheduled_date}, ${d.time_window}. View: ${process.env.NEXT_PUBLIC_APP_URL}/contractor/visits/${d.visit_id}`,
 }
 
 // ============================================================
@@ -193,7 +193,7 @@ const SMS_TEMPLATES: Record<string, (data: Record<string, string>) => string> = 
 
 async function sendEmail(payload: EmailPayload) {
   const { data, error } = await getResend().emails.send({
-    from: `${process.env.RESEND_FROM_NAME ?? 'HomeServe'} <${process.env.RESEND_FROM_EMAIL ?? 'noreply@homeserve.ai'}>`,
+    from: `${process.env.RESEND_FROM_NAME ?? 'Renozo'} <${process.env.RESEND_FROM_EMAIL ?? 'noreply@homeserve.ai'}>`,
     to: payload.to,
     subject: payload.subject,
     html: payload.html,
@@ -214,7 +214,7 @@ export async function sendRawEmail(to: string | string[], subject: string, html:
     return
   }
   const { error } = await getResend().emails.send({
-    from: `${process.env.RESEND_FROM_NAME ?? 'HomeServe'} <${process.env.RESEND_FROM_EMAIL ?? 'noreply@homeserve.ai'}>`,
+    from: `${process.env.RESEND_FROM_NAME ?? 'Renozo'} <${process.env.RESEND_FROM_EMAIL ?? 'noreply@homeserve.ai'}>`,
     to,
     subject,
     html,

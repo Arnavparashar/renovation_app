@@ -30,9 +30,9 @@ const STEPS = [
   },
   {
     t: 'We confirm and schedule',
-    b: 'HomeServe reviews your request, confirms it and books a visit at a time that works.',
+    b: 'Renozo reviews your request, confirms it and books a visit at a time that works.',
   },
-  { t: 'Our team visits', b: 'A HomeServe team member inspects, explains what is needed and does the work.' },
+  { t: 'Our team visits', b: 'A Renozo team member inspects, explains what is needed and does the work.' },
   { t: 'You confirm', b: 'You see the status at every step, and confirm when you are happy with the work.' },
 ]
 
@@ -55,7 +55,7 @@ export default async function MaintenancePage() {
             </h1>
             <p className="text-lg leading-relaxed text-stone-500">
               Repairs, servicing and check-ups for homes in Delhi, Noida, Greater Noida, Ghaziabad, Gurugram and
-              Faridabad, booked directly with HomeServe. You do not need to have renovated with us.
+              Faridabad, booked directly with Renozo. You do not need to have renovated with us.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -172,7 +172,7 @@ export default async function MaintenancePage() {
                   href="/maintenance/plans"
                   className="font-medium text-cobalt-600 underline-offset-4 hover:underline"
                 >
-                  HomeServe memberships
+                  Renozo memberships
                 </Link>{' '}
                 are optional and sit alongside one-off services.
               </p>

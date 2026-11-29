@@ -77,7 +77,7 @@ function LoginForm() {
       subtitle="Sign in to follow your project, service requests and payments."
       footer={
         <>
-          New to HomeServe?{' '}
+          New to Renozo?{' '}
           <Link href="/signup" className="font-semibold text-cobalt-600 underline-offset-4 hover:underline">
             Create an account
           </Link>

@@ -1,6 +1,6 @@
-# HomeServe: Deployment Guide
+# Renozo: Deployment Guide
 
-How to stand up a HomeServe environment (development, staging or production) from this repository. Environment variable **names** are listed here; never commit their values.
+How to stand up a Renozo environment (development, staging or production) from this repository. Environment variable **names** are listed here; never commit their values.
 
 ## Prerequisites
 
@@ -110,7 +110,7 @@ Migrations 011–016 add the maintenance catalogue, requests, memberships and pa
 2. **Plans** (`/admin/maintenance/plans`): the Essential, Plus and Complete plans are inactive drafts with no price. A plan can't be activated without an annual price ([BUILD-PLAN T5.1](BUILD-PLAN.md)).
 3. **Payments:** memberships and request charges use the same Razorpay keys and webhook as renovation payments. Memberships are one-time annual orders; monthly auto-debit would need Razorpay Subscriptions and is not enabled.
 4. **Warranty:** on each project (`/admin/projects/[id]`), record the handover date and warranty period from the project agreement.
-5. **Offline payments:** `/admin/maintenance/[id]` records money received outside Razorpay (UPI, cash, cheque) with a reference. `/admin/maintenance/memberships` can sell or grant a membership directly. Online payments are refunded through Razorpay; offline refunds are recorded here, and HomeServe returns the money itself.
+5. **Offline payments:** `/admin/maintenance/[id]` records money received outside Razorpay (UPI, cash, cheque) with a reference. `/admin/maintenance/memberships` can sell or grant a membership directly. Online payments are refunded through Razorpay; offline refunds are recorded here, and Renozo returns the money itself.
 6. **Audit log:** `/admin/maintenance/audit` lists who changed prices, plans, warranty, payments and refunds. Entries are append-only.
 
 ## 10. Local development

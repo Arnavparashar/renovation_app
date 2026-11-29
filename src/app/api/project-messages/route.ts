@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
 
   // Mark messages as read for the current reader
   if (!isAdmin) {
-    // Mark HomeServe messages as read by homeowner
+    // Mark Renozo messages as read by homeowner
     await admin
       .from('project_messages')
       .update({ is_read: true })

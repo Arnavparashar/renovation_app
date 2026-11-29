@@ -87,7 +87,7 @@ export default async function NewMaintenanceRequestPage({
       </Link>
       <h1 className="page-title">Request a service</h1>
       <p className="mb-8 mt-1 text-sm text-stone-500">
-        Booked directly with HomeServe. We confirm first — you only pay once the work is done.
+        Booked directly with Renozo. We confirm first — you only pay once the work is done.
       </p>
       {formServices.length === 0 ? (
         <p className="border border-ink-900/15 bg-white p-6 text-stone-600">

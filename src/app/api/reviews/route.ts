@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { reviewSchema } from '@/lib/maintenance/schemas'
 
 /**
- * Reviews are about HomeServe's work: either a completed renovation project or a completed
+ * Reviews are about Renozo's work: either a completed renovation project or a completed
  * maintenance service. One review per customer per project / request. Only genuine customers
  * of a completed job can review it — nothing is seeded or generated.
  */

@@ -125,11 +125,11 @@ export default async function HomeownerBookingDetail({ params }: Props) {
             </CardContent>
           </Card>
 
-          {/* Assigned HomeServe team member */}
+          {/* Assigned Renozo team member */}
           {contractor ? (
             <Card>
               <CardHeader>
-                <CardTitle>Your HomeServe team</CardTitle>
+                <CardTitle>Your Renozo team</CardTitle>
               </CardHeader>
               <CardContent className="flex items-center gap-4">
                 <Avatar name={contractor.full_name ?? 'C'} size="lg" />

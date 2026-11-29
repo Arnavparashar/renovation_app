@@ -4,11 +4,11 @@ import { LegalPage } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'The terms that apply when you use HomeServe for a renovation or home maintenance service.',
+  description: 'The terms that apply when you use Renozo for a renovation or home maintenance service.',
   alternates: { canonical: '/terms' },
   openGraph: {
-    title: 'Terms of Service — HomeServe',
-    description: 'The terms that apply when you use HomeServe for a renovation or home maintenance service.',
+    title: 'Terms of Service — Renozo',
+    description: 'The terms that apply when you use Renozo for a renovation or home maintenance service.',
     url: '/terms',
   },
 }
@@ -19,14 +19,14 @@ export default function TermsPage() {
       code="L-02"
       title="Terms of Service"
       updated="22 September 2026"
-      intro="These terms apply whenever you use the HomeServe website or book a renovation or maintenance service with us. Please read them alongside our Privacy Policy and Cancellation & Refund Policy."
+      intro="These terms apply whenever you use the Renozo website or book a renovation or maintenance service with us. Please read them alongside our Privacy Policy and Cancellation & Refund Policy."
     >
       <h2>1. Who we are</h2>
       <p>
-        HomeServe is a single, accountable home renovation and home maintenance company operating in Delhi NCR (Delhi,
+        Renozo is a single, accountable home renovation and home maintenance company operating in Delhi NCR (Delhi,
         Noida, Greater Noida, Ghaziabad, Gurugram and Faridabad). We are not a marketplace, directory, or
-        lead-generation platform — the work on your home is planned, quoted, and carried out by HomeServe&apos;s own
-        team, under one agreement with you.
+        lead-generation platform — the work on your home is planned, quoted, and carried out by Renozo&apos;s own team,
+        under one agreement with you.
       </p>
 
       <h2>2. Accepting these terms</h2>
@@ -41,7 +41,7 @@ export default function TermsPage() {
         <li>The information you give us — your name, contact details, and property address — must be accurate.</li>
         <li>You are responsible for keeping your account credentials confidential and for activity on your account.</li>
         <li>
-          Public sign-up creates a homeowner account. Contractor and staff accounts are set up directly by HomeServe.
+          Public sign-up creates a homeowner account. Contractor and staff accounts are set up directly by Renozo.
         </li>
       </ul>
 
@@ -74,7 +74,7 @@ export default function TermsPage() {
         </li>
         <li>
           Maintenance charges (visit fee, labour, and any materials) are confirmed after the visit and can be paid
-          online or, where HomeServe agrees, recorded as an offline payment.
+          online or, where Renozo agrees, recorded as an offline payment.
         </li>
         <li>
           Membership plans, where active, are paid upfront for a fixed annual term and do not renew automatically.
@@ -89,16 +89,16 @@ export default function TermsPage() {
       <p>
         Workmanship warranty terms for a completed renovation project — the coverage period and what it includes — are
         set out in that project&apos;s agreement and recorded on your account once your project is handed over. A
-        warranty covers defects in HomeServe&apos;s work; it is separate from optional home maintenance, which covers
+        warranty covers defects in Renozo&apos;s work; it is separate from optional home maintenance, which covers
         general wear-and-tear repairs and servicing outside the warranty&apos;s scope.
       </p>
 
       <h2>7. Membership</h2>
       <p>
-        A HomeServe home-care membership, where offered, is optional and entitles you to the benefits described on the
-        plan you choose — for example, included visits, member pricing, or priority scheduling — for a fixed term. It
-        does not extend, replace, or change your renovation warranty. Every service is still available to book
-        individually without a membership.
+        A Renozo home-care membership, where offered, is optional and entitles you to the benefits described on the plan
+        you choose — for example, included visits, member pricing, or priority scheduling — for a fixed term. It does
+        not extend, replace, or change your renovation warranty. Every service is still available to book individually
+        without a membership.
       </p>
 
       <h2>8. Your responsibilities</h2>
@@ -113,7 +113,7 @@ export default function TermsPage() {
 
       <h2>9. Reviews</h2>
       <p>
-        Reviews on our site are written only by customers about work HomeServe actually completed for them. We do not
+        Reviews on our site are written only by customers about work Renozo actually completed for them. We do not
         create, edit, or pay for reviews, and we do not remove a genuine review because it is critical.
       </p>
 
@@ -128,15 +128,15 @@ export default function TermsPage() {
 
       <h2>11. Intellectual property</h2>
       <p>
-        The HomeServe name, logo, website design, and written content are owned by HomeServe or licensed to us. Nothing
-        in these terms transfers that ownership to you. Photographs and design ideas you upload as part of a request
-        remain yours; you give us permission to use them only to deliver the service you asked for.
+        The Renozo name, logo, website design, and written content are owned by Renozo or licensed to us. Nothing in
+        these terms transfers that ownership to you. Photographs and design ideas you upload as part of a request remain
+        yours; you give us permission to use them only to deliver the service you asked for.
       </p>
 
       <h2>12. Liability</h2>
       <p>
         We carry out our services with reasonable care and skill and stand behind our work through the warranty terms in
-        your project agreement. To the extent permitted by law, HomeServe&apos;s liability for a claim arising from our
+        your project agreement. To the extent permitted by law, Renozo&apos;s liability for a claim arising from our
         services is limited to the amount you paid us for that project or service. We are not liable for indirect or
         consequential losses, or for delays caused by circumstances outside our reasonable control.
       </p>

@@ -6,7 +6,7 @@ import { OPEN_STATUSES } from '@/lib/maintenance/config'
 
 /**
  * POST /api/maintenance/requests
- * A customer asks HomeServe for a maintenance service. Ownership of the property (and
+ * A customer asks Renozo for a maintenance service. Ownership of the property (and
  * the optional related project) is verified server-side; writes use the service role.
  */
 export async function POST(req: Request) {

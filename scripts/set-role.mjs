@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Create or promote an internal HomeServe account. Public sign-up only ever creates homeowners;
+// Create or promote an internal Renozo account. Public sign-up only ever creates homeowners;
 // the administrator and the contractor accounts are made here, with the service-role key.
 //   node scripts/set-role.mjs you@example.com admin                       # promote an existing account
 //   node scripts/set-role.mjs you@example.com admin "Full Name" "Password" # create it, then promote

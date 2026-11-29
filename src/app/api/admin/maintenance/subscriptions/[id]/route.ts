@@ -58,7 +58,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     .update({
       status: 'cancelled',
       cancelled_at: new Date().toISOString(),
-      cancellation_reason: act.reason ?? 'Cancelled by HomeServe',
+      cancellation_reason: act.reason ?? 'Cancelled by Renozo',
     })
     .eq('id', sub.id)
   await logAdmin(admin, user.id, {

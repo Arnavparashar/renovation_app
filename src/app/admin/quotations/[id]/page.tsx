@@ -101,7 +101,7 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
         {/* Header */}
         <div className="flex items-start justify-between pb-6 border-b border-stone-100">
           <div>
-            <p className="text-2xl font-bold text-stone-900 tracking-tight">HomeServe</p>
+            <p className="text-2xl font-bold text-stone-900 tracking-tight">Renozo</p>
             <p className="text-sm text-cobalt-600 font-medium">Home Renovation Services · Delhi NCR</p>
           </div>
           <div className="text-right">

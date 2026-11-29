@@ -7,11 +7,11 @@ import { JsonLd, faqJsonLd } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'FAQs',
-  description: 'Frequently asked questions about HomeServe home renovation services in Delhi NCR.',
+  description: 'Frequently asked questions about Renozo home renovation services in Delhi NCR.',
   alternates: { canonical: '/faqs' },
   openGraph: {
-    title: 'Frequently asked questions — HomeServe',
-    description: 'Everything you need to know about renovating your home with HomeServe.',
+    title: 'Frequently asked questions — Renozo',
+    description: 'Everything you need to know about renovating your home with Renozo.',
     url: '/faqs',
   },
 }
@@ -21,11 +21,11 @@ const FAQS = [
     category: 'Getting Started',
     questions: [
       {
-        q: 'How do I start my renovation with HomeServe?',
+        q: 'How do I start my renovation with Renozo?',
         a: 'Submit a renovation request through our website by clicking "Start Your Renovation". Our team will review your requirements and call you within one business day to discuss your project and schedule a free site visit.',
       },
       {
-        q: 'Does HomeServe charge for the initial consultation or site visit?',
+        q: 'Does Renozo charge for the initial consultation or site visit?',
         a: 'No. The initial consultation and site visit are completely free. We will visit your home, understand your requirements, take measurements and observations, and then prepare a detailed, transparent quotation.',
       },
       {
@@ -33,7 +33,7 @@ const FAQS = [
         a: 'We typically provide a detailed quotation within 3–5 working days after the site visit, depending on the scope of your project.',
       },
       {
-        q: 'Which areas does HomeServe currently serve?',
+        q: 'Which areas does Renozo currently serve?',
         a: 'We currently operate exclusively in Delhi NCR, covering Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, and Faridabad.',
       },
     ],
@@ -43,7 +43,7 @@ const FAQS = [
     questions: [
       {
         q: 'Who executes the renovation work?',
-        a: "HomeServe's own team manages and executes the renovation. We are not a marketplace or contractor directory — we are a single, accountable renovation company responsible for your project from planning to handover.",
+        a: "Renozo's own team manages and executes the renovation. We are not a marketplace or contractor directory — we are a single, accountable renovation company responsible for your project from planning to handover.",
       },
       {
         q: 'How long does a typical renovation take?',
@@ -51,7 +51,7 @@ const FAQS = [
       },
       {
         q: 'Will there be a project manager assigned to my project?',
-        a: 'Yes. A dedicated project manager from HomeServe will be your single point of contact throughout the project, from site visits and planning through execution and handover.',
+        a: 'Yes. A dedicated project manager from Renozo will be your single point of contact throughout the project, from site visits and planning through execution and handover.',
       },
       {
         q: 'Can I stay in my home during the renovation?',
@@ -85,7 +85,7 @@ const FAQS = [
     questions: [
       {
         q: 'Who sources the materials?',
-        a: 'HomeServe procures materials on your behalf. We work with trusted suppliers and show you material options within your budget and preference. You retain visibility and approval over material choices.',
+        a: 'Renozo procures materials on your behalf. We work with trusted suppliers and show you material options within your budget and preference. You retain visibility and approval over material choices.',
       },
       {
         q: 'Can I choose my own materials or brands?',
@@ -106,7 +106,7 @@ const FAQS = [
       },
       {
         q: 'How do I raise a service request after project completion?',
-        a: 'Log in to your HomeServe account and go to Warranty & Support. You can submit a service request describing the issue, attach photos, and our team will review and schedule a site visit if needed.',
+        a: 'Log in to your Renozo account and go to Warranty & Support. You can submit a service request describing the issue, attach photos, and our team will review and schedule a site visit if needed.',
       },
     ],
   },
@@ -128,7 +128,7 @@ export default function FAQsPage() {
               Frequently Asked Questions
             </h1>
             <p className="text-base text-stone-500">
-              Everything you need to know about renovating your home with HomeServe.
+              Everything you need to know about renovating your home with Renozo.
             </p>
           </div>
         </div>

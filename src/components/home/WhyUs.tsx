@@ -106,7 +106,7 @@ export function WhyUs() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://images.unsplash.com/photo-1577199001468-44c049e7603f?w=1100&q=80"
-                alt="A finished home by HomeServe"
+                alt="A finished home by Renozo"
                 loading="lazy"
                 className="absolute inset-0 h-full w-full object-cover"
               />
@@ -120,7 +120,7 @@ export function WhyUs() {
         <div>
           <SectionHeading
             index="A-05"
-            eyebrow="Why HomeServe"
+            eyebrow="Why Renozo"
             title={
               <>
                 One team. <Hl>Full accountability.</Hl>

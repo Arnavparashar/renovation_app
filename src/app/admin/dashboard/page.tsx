@@ -219,7 +219,7 @@ async function getAdminData() {
       .select('id', { count: 'exact', head: true })
       .not('status', 'in', '(closed,cancelled)'),
 
-    // Maintenance requests still waiting on HomeServe to even confirm them
+    // Maintenance requests still waiting on Renozo to even confirm them
     supabase
       .from('maintenance_requests')
       .select('id, request_number, category, urgency, created_at')
@@ -377,7 +377,7 @@ export default async function AdminDashboard() {
         <div>
           <h1 className="page-title">Operations Dashboard</h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            HomeServe · Delhi NCR ·{' '}
+            Renozo · Delhi NCR ·{' '}
             {new Date().toLocaleDateString('en-IN', {
               weekday: 'long',
               day: 'numeric',

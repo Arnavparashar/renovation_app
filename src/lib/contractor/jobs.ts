@@ -37,7 +37,7 @@ const VISIT_STATUS: Record<string, { label: string; variant: ContractorJob['stat
 }
 
 /**
- * One combined feed of everything HomeServe has assigned to this contractor — renovation bookings and
+ * One combined feed of everything Renozo has assigned to this contractor — renovation bookings and
  * maintenance visits alike. Before this, a maintenance visit the admin scheduled was invisible anywhere
  * in the contractor's portal (maintenance_visits had no assignee at all); this is the fix.
  */

@@ -90,7 +90,7 @@ export default function QuotationBuilder({ requests, defaultRequest, defaultArea
       `3. Any additional scope or changes in specification will be quoted separately.\n` +
       `4. Payment terms as per the payment schedule agreed upon acceptance.\n` +
       `5. GST at ${gstRate}% is applicable on all services.\n` +
-      `6. HomeServe's standard warranty terms apply.`,
+      `6. Renozo's standard warranty terms apply.`,
   )
   const [notes, setNotes] = useState('')
 

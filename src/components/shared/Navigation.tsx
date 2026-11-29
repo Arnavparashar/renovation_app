@@ -366,7 +366,7 @@ export function MarketingNav({
                 solid ? 'text-stone-900' : 'text-white',
               )}
             >
-              HomeServe
+              Renozo
             </span>
           </Link>
 
@@ -682,7 +682,7 @@ export function AppSidebar({ items, user, onSignOut }: AppSidebarProps) {
             <div className="flex h-8 w-8 items-center justify-center bg-cobalt-400">
               <Home size={16} className="text-white" />
             </div>
-            <span className="text-lg font-extrabold tracking-[-0.04em] text-white">HomeServe</span>
+            <span className="text-lg font-extrabold tracking-[-0.04em] text-white">Renozo</span>
           </Link>
         </div>
 
@@ -859,7 +859,7 @@ export function AppTopBar({
   return (
     <header className="sticky top-0 z-30 isolate flex h-[4.5rem] shrink-0 items-center justify-between border-b-2 border-ink-900 bg-paper-100/90 px-5 backdrop-blur-md sm:px-8">
       <div className="flex items-center gap-4">
-        <Link href="/" aria-label="HomeServe home" className="flex min-h-11 min-w-11 items-center gap-2 lg:hidden">
+        <Link href="/" aria-label="Renozo home" className="flex min-h-11 min-w-11 items-center gap-2 lg:hidden">
           <div className="flex h-8 w-8 items-center justify-center bg-cobalt-500">
             <Home size={15} className="text-white" />
           </div>
@@ -982,7 +982,7 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
               <div className="flex h-8 w-8 items-center justify-center bg-cobalt-400">
                 <Home size={16} className="text-white" />
               </div>
-              <span className="text-lg font-extrabold tracking-[-0.04em] text-paper-100">HomeServe</span>
+              <span className="text-lg font-extrabold tracking-[-0.04em] text-paper-100">Renozo</span>
             </Link>
             <p className="max-w-[240px] text-sm leading-snug text-stone-300">
               Your trusted home renovation partner across Delhi NCR. From planning to handover, under one roof.
@@ -1013,7 +1013,7 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
 
         <TitleBlock className="mt-16" />
         <div className="flex flex-wrap items-center justify-between gap-4 py-6 font-mono text-[0.6875rem] uppercase tracking-wider text-stone-300">
-          <p>© {year} HomeServe. All rights reserved.</p>
+          <p>© {year} Renozo. All rights reserved.</p>
           <p>Delhi · Noida · Greater Noida · Ghaziabad · Gurugram · Faridabad</p>
         </div>
       </div>
@@ -1024,7 +1024,7 @@ export function Footer({ showCta = true }: { showCta?: boolean }) {
           className="-mb-[0.2em] whitespace-nowrap text-center font-display font-bold leading-[0.82] tracking-[-0.03em] text-paper-100/[0.055]"
           style={{ fontSize: 'clamp(4.5rem, 17vw, 15rem)' }}
         >
-          HomeServe
+          Renozo
         </p>
       </div>
     </footer>

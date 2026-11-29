@@ -3,7 +3,7 @@ import { noIndex } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'Forgot password',
-  description: 'Reset your HomeServe account password.',
+  description: 'Reset your Renozo account password.',
   ...noIndex,
 }
 

@@ -85,7 +85,7 @@ export function RequestActions({
                   }
                 }}
               >
-                Send to HomeServe
+                Send to Renozo
               </Button>
             </div>
           )}
@@ -98,8 +98,8 @@ export function RequestActions({
             rows={2}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Message HomeServe about this request…"
-            aria-label="Message HomeServe"
+            placeholder="Message Renozo about this request…"
+            aria-label="Message Renozo"
           />
           <Button
             size="sm"

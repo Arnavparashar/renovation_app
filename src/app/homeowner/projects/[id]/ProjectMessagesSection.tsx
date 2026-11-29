@@ -60,7 +60,7 @@ export default function ProjectMessagesSection({ bookingId }: { bookingId: strin
             <Loader2 size={16} className="animate-spin text-stone-500" />
           </div>
         ) : messages.length === 0 ? (
-          <p className="text-xs text-stone-400 text-center py-6">Send a message to your HomeServe project team</p>
+          <p className="text-xs text-stone-400 text-center py-6">Send a message to your Renozo project team</p>
         ) : (
           messages.map((m) => (
             <div key={m.id} className={`flex ${m.sender === 'homeowner' ? 'justify-end' : 'justify-start'}`}>
@@ -73,7 +73,7 @@ export default function ProjectMessagesSection({ bookingId }: { bookingId: strin
               >
                 {m.body && <p>{m.body}</p>}
                 <p className={`text-[0.6875rem] mt-1 ${m.sender === 'homeowner' ? 'text-white/90' : 'text-stone-400'}`}>
-                  {m.sender === 'homeowner' ? 'You' : 'HomeServe'} ·{' '}
+                  {m.sender === 'homeowner' ? 'You' : 'Renozo'} ·{' '}
                   {new Date(m.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
@@ -88,7 +88,7 @@ export default function ProjectMessagesSection({ bookingId }: { bookingId: strin
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Message your HomeServe team…"
+          placeholder="Message your Renozo team…"
           className="field flex-1"
         />
         <button

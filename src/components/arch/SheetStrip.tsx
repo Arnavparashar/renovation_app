@@ -26,7 +26,7 @@ export function SheetStrip({ items, prefix }: { items: { label: string; href: st
           {detail ? ' · Detail' : ''}
         </span>
       </span>
-      <span className="hidden shrink-0 sm:block">HomeServe · Delhi NCR · Rev 03</span>
+      <span className="hidden shrink-0 sm:block">Renozo · Delhi NCR · Rev 03</span>
     </div>
   )
 }

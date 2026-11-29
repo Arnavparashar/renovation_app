@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     'Interactive before and after renovation case studies across Delhi, Noida, and Gurugram. Transparent scopes, itemised pricing, and turnkey delivery.',
   alternates: { canonical: '/projects' },
   openGraph: {
-    title: 'HomeServe Projects & Case Studies — Delhi NCR',
+    title: 'Renozo Projects & Case Studies — Delhi NCR',
     description:
       'Explore interactive before & after transformations delivered across Delhi NCR apartments and builder floors.',
     url: '/projects',
@@ -190,7 +190,7 @@ export default function ProjectsPage() {
                   Ready to transform your home with zero contractor hassle?
                 </h3>
                 <p className="text-sm text-stone-600">
-                  Get a dedicated HomeServe project manager, transparent line-item BOQ, and milestone-linked execution
+                  Get a dedicated Renozo project manager, transparent line-item BOQ, and milestone-linked execution
                   across Delhi, Noida, Gurgaon, Ghaziabad, and Faridabad.
                 </p>
                 <div className="pt-2 flex flex-wrap justify-center gap-4">

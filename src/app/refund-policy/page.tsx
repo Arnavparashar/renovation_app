@@ -5,12 +5,12 @@ import { LegalPage } from '@/components/legal/LegalPage'
 export const metadata: Metadata = {
   title: 'Cancellation & Refund Policy',
   description:
-    'How cancellations and refunds work for HomeServe renovation projects, maintenance visits, and memberships.',
+    'How cancellations and refunds work for Renozo renovation projects, maintenance visits, and memberships.',
   alternates: { canonical: '/refund-policy' },
   openGraph: {
-    title: 'Cancellation & Refund Policy — HomeServe',
+    title: 'Cancellation & Refund Policy — Renozo',
     description:
-      'How cancellations and refunds work for HomeServe renovation projects, maintenance visits, and memberships.',
+      'How cancellations and refunds work for Renozo renovation projects, maintenance visits, and memberships.',
     url: '/refund-policy',
   },
 }
@@ -32,7 +32,7 @@ export default function RefundPolicyPage() {
       <h3>After you accept a quotation, before work begins</h3>
       <p>
         If you cancel after paying the advance milestone but before work has started on site, we refund the advance
-        payment, less any cost HomeServe has already committed on your behalf at that point — for example, materials
+        payment, less any cost Renozo has already committed on your behalf at that point — for example, materials
         specifically ordered for your project. We will always tell you the amount involved before deducting it.
       </p>
       <h3>Once work has started</h3>

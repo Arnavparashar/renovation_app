@@ -1,5 +1,5 @@
 -- ============================================================
--- HomeServe: LOCAL test data (supabase/seed.sql)
+-- Renozo: LOCAL test data (supabase/seed.sql)
 --
 -- Loaded only by `npx supabase db reset` / `supabase start` on the LOCAL stack.
 -- NEVER run against production: `supabase db push` does not include it unless --include-seed
@@ -9,7 +9,7 @@
 --
 -- Test accounts (all @example.test, local only). Password for every account: LocalTest-2026!
 --   admin@example.test       admin (must enrol TOTP at /admin/mfa/setup before admin data shows)
---   contractor@example.test  contractor (HomeServe's own contractor, verified)
+--   contractor@example.test  contractor (Renozo's own contractor, verified)
 --   homeowner@example.test   homeowner with a lead → quote → project assigned to the contractor
 --   homeowner2@example.test  homeowner with no booking assigned to the contractor
 -- ============================================================
@@ -51,7 +51,7 @@ UPDATE public.user_profiles SET city = 'Noida'
 
 INSERT INTO public.contractor_profiles (user_id, contractor_type, specializations, experience_years, bio, is_verified, city)
 VALUES ('c0000000-0000-4000-8000-000000000001', 'employed', '{Carpentry,Plumbing,"Modular Kitchen"}', 12,
-        'Site lead for HomeServe projects in Noida.', true, 'Noida');
+        'Site lead for Renozo projects in Noida.', true, 'Noida');
 
 -- ── Leads ───────────────────────────────────────────────────────────────────
 INSERT INTO public.renovation_requests (id, city, locality, property_type, scope, budget_range, timeline_preference,

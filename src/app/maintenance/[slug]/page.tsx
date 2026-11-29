@@ -106,8 +106,7 @@ export default async function MaintenanceServicePage({ params }: { params: { slu
 
               <p className="flex gap-2 border-l-4 border-cobalt-400 bg-white p-4 text-sm text-stone-600">
                 <Info size={16} className="mt-0.5 shrink-0" />
-                {WARRANTY_VS_MAINTENANCE.maintenance} Issues with work HomeServe did on your renovation are handled
-                under{' '}
+                {WARRANTY_VS_MAINTENANCE.maintenance} Issues with work Renozo did on your renovation are handled under{' '}
                 <Link
                   href="/homeowner/warranty"
                   className="font-medium text-cobalt-600 underline-offset-4 hover:underline"

@@ -380,7 +380,7 @@ export default async function BlogPostPage({ params }: Props) {
                 Ready to plan your renovation in Delhi NCR?
               </h3>
               <p className="text-xs sm:text-sm text-stone-300">
-                Get itemised transparent pricing, verified materials, and single-point turnkey execution by HomeServe.
+                Get itemised transparent pricing, verified materials, and single-point turnkey execution by Renozo.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">

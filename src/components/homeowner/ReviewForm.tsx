@@ -44,7 +44,7 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
         <p className="text-2xl mb-2">🌟</p>
         <p className="font-medium text-sage-800">Thank you for your review!</p>
         <p className="text-sm text-sage-700 mt-1">
-          Your feedback helps HomeServe get better. We check reviews before showing them on our website.
+          Your feedback helps Renozo get better. We check reviews before showing them on our website.
         </p>
       </div>
     )
@@ -84,7 +84,7 @@ export default function ReviewForm({ bookingId, maintenanceRequestId, subjectNam
   return (
     <div className="space-y-4">
       <p className="text-sm text-stone-600">
-        How was your experience with HomeServe on <strong>{subjectName}</strong>?
+        How was your experience with Renozo on <strong>{subjectName}</strong>?
       </p>
 
       {/* Star picker */}

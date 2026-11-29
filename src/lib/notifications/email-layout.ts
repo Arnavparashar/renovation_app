@@ -17,7 +17,7 @@ export function baseEmailLayout(content: string, title: string) {
           <!-- Header -->
           <tr>
             <td style="background:#2563eb;padding:24px 32px;">
-              <h1 style="margin:0;color:#fff;font-size:22px;font-weight:700;">HomeServe</h1>
+              <h1 style="margin:0;color:#fff;font-size:22px;font-weight:700;">Renozo</h1>
               <p style="margin:4px 0 0;color:#bfdbfe;font-size:14px;">Your trusted home services partner</p>
             </td>
           </tr>
@@ -31,7 +31,7 @@ export function baseEmailLayout(content: string, title: string) {
           <tr>
             <td style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb;">
               <p style="margin:0;color:#9ca3af;font-size:12px;text-align:center;">
-                © 2026 HomeServe — All payments are 100% secure.<br>
+                © 2026 Renozo — All payments are 100% secure.<br>
                 Need help? Reply to this email or call our support team.
               </p>
             </td>

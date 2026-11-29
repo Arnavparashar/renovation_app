@@ -44,7 +44,7 @@ export default async function JoinPage({ searchParams }: { searchParams: { plan?
       .eq('booking_type', 'project'),
   ])
   const taken: Record<string, string> = {}
-  for (const s of live ?? []) taken[s.property_id] = (s.plan_snapshot as { name?: string }).name ?? 'HomeServe'
+  for (const s of live ?? []) taken[s.property_id] = (s.plan_snapshot as { name?: string }).name ?? 'Renozo'
   const suggestions: AddressSuggestion[] = (projects ?? []).flatMap((b) => {
     const city =
       NCR_CITY_LIST.find((c) => c.toLowerCase() === (b.city ?? '').trim().toLowerCase()) ??
@@ -78,9 +78,7 @@ export default async function JoinPage({ searchParams }: { searchParams: { plan?
       ) : (
         <div className="space-y-8">
           <div>
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-600">
-              HomeServe membership
-            </p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-600">Renozo membership</p>
             <h1 className="mt-1 page-title">{plan.name}</h1>
             <p className="mt-1 text-stone-500">{plan.tagline}</p>
           </div>
