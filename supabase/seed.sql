@@ -12,6 +12,9 @@
 --   contractor@example.test  contractor (Renozo's own contractor, verified)
 --   homeowner@example.test   homeowner with a lead → quote → project assigned to the contractor
 --   homeowner2@example.test  homeowner with no booking assigned to the contractor
+--   agent@example.test       approved referral agent: one referred client, a pending commission
+--   agent2@example.test      approved referral agent: one referred client, no commission
+--   applicant@example.test   homeowner whose agent application is pending
 -- ============================================================
 
 -- ── Auth users ──────────────────────────────────────────────────────────────
@@ -32,7 +35,10 @@ FROM (VALUES
   ('a0000000-0000-4000-8000-000000000001'::uuid, 'admin@example.test',      'Asha Admin',       '9000000001'),
   ('c0000000-0000-4000-8000-000000000001'::uuid, 'contractor@example.test', 'Chetan Contractor', '9000000002'),
   ('d0000000-0000-4000-8000-000000000001'::uuid, 'homeowner@example.test',  'Harsh Homeowner',  '9000000003'),
-  ('d0000000-0000-4000-8000-000000000002'::uuid, 'homeowner2@example.test', 'Hema Homeowner',   '9000000004')
+  ('d0000000-0000-4000-8000-000000000002'::uuid, 'homeowner2@example.test', 'Hema Homeowner',   '9000000004'),
+  ('f0000000-0000-4000-8000-000000000001'::uuid, 'agent@example.test',      'Arjun Agent',      '9000000005'),
+  ('f0000000-0000-4000-8000-000000000002'::uuid, 'agent2@example.test',     'Anita Agent',      '9000000006'),
+  ('f0000000-0000-4000-8000-000000000003'::uuid, 'applicant@example.test',  'Aman Applicant',   '9000000007')
 ) AS u(id, email, full_name, phone);
 
 INSERT INTO auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -158,3 +164,27 @@ VALUES ('70000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-0000000
 
 INSERT INTO public.support_ticket_messages (ticket_id, sender_role, body)
 VALUES ('70000000-0000-4000-8000-000000000001', 'customer', 'Please send a GST invoice for the advance payment.');
+
+-- ── Referral agents (migration 040) ─────────────────────────────────────────
+INSERT INTO public.agent_applications (user_id, full_name, phone, city, occupation, status, reviewed_by, reviewed_at)
+VALUES
+  ('f0000000-0000-4000-8000-000000000001', 'Arjun Agent', '9000000005', 'Noida', 'Property broker', 'approved',
+   'a0000000-0000-4000-8000-000000000001', NOW() - INTERVAL '30 days'),
+  ('f0000000-0000-4000-8000-000000000002', 'Anita Agent', '9000000006', 'Gurugram', 'RWA member', 'approved',
+   'a0000000-0000-4000-8000-000000000001', NOW() - INTERVAL '25 days'),
+  ('f0000000-0000-4000-8000-000000000003', 'Aman Applicant', '9000000007', 'Delhi', 'Interior designer', 'pending',
+   NULL, NULL);
+UPDATE public.user_profiles SET role = 'agent'
+  WHERE user_id IN ('f0000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000002');
+
+INSERT INTO public.renovation_requests (id, city, locality, property_type, scope, full_name, mobile, status,
+  referred_by_agent_id, client_contact_consent, client_contact_consent_at, notes)
+VALUES
+  ('10000000-0000-4000-8000-000000000011', 'Noida', 'Sector 62', '3BHK', '{full_home}', 'Rohit Client', '9000000011',
+   'qualified', 'f0000000-0000-4000-8000-000000000001', TRUE, NOW() - INTERVAL '10 days', 'Referred by Arjun.'),
+  ('10000000-0000-4000-8000-000000000012', 'Gurugram', 'Sector 56', '2BHK', '{kitchen}', 'Sunita Client', '9000000012',
+   'new', 'f0000000-0000-4000-8000-000000000002', TRUE, NOW() - INTERVAL '2 days', NULL);
+
+INSERT INTO public.agent_commissions (agent_id, renovation_request_id, commission_type, amount, status, created_by)
+VALUES ('f0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000011', 'fixed', 7500, 'pending',
+        'a0000000-0000-4000-8000-000000000001');

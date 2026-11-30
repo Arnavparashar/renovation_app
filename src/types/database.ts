@@ -54,6 +54,112 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_applications: {
+        Row: {
+          city: string | null
+          created_at: string
+          full_name: string
+          id: string
+          message: string | null
+          occupation: string | null
+          phone: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database['public']['Enums']['agent_application_status']
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          created_at?: string
+          full_name: string
+          id?: string
+          message?: string | null
+          occupation?: string | null
+          phone: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database['public']['Enums']['agent_application_status']
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          occupation?: string | null
+          phone?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database['public']['Enums']['agent_application_status']
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      agent_commissions: {
+        Row: {
+          admin_notes: string | null
+          agent_id: string | null
+          amount: number
+          approved_at: string | null
+          cancelled_at: string | null
+          commission_type: string
+          created_at: string
+          created_by: string | null
+          id: string
+          paid_at: string | null
+          renovation_request_id: string
+          status: Database['public']['Enums']['agent_commission_status']
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          agent_id?: string | null
+          amount: number
+          approved_at?: string | null
+          cancelled_at?: string | null
+          commission_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          paid_at?: string | null
+          renovation_request_id: string
+          status?: Database['public']['Enums']['agent_commission_status']
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          agent_id?: string | null
+          amount?: number
+          approved_at?: string | null
+          cancelled_at?: string | null
+          commission_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          paid_at?: string | null
+          renovation_request_id?: string
+          status?: Database['public']['Enums']['agent_commission_status']
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'agent_commissions_renovation_request_id_fkey'
+            columns: ['renovation_request_id']
+            isOneToOne: true
+            referencedRelation: 'renovation_requests'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       bookings: {
         Row: {
           address: string
@@ -1524,6 +1630,8 @@ export type Database = {
           budget_range: Database['public']['Enums']['budget_range'] | null
           carpet_area_sqft: number | null
           city: Database['public']['Enums']['ncr_city']
+          client_contact_consent: boolean
+          client_contact_consent_at: string | null
           contacted_at: string | null
           created_at: string
           email: string | null
@@ -1541,6 +1649,7 @@ export type Database = {
           notes: string | null
           preferred_contact_time: string | null
           property_type: Database['public']['Enums']['property_type']
+          referred_by_agent_id: string | null
           request_number: string
           retain_until: string | null
           rooms_detail: NonNullable<Json>
@@ -1563,6 +1672,8 @@ export type Database = {
           budget_range?: Database['public']['Enums']['budget_range'] | null
           carpet_area_sqft?: number | null
           city: Database['public']['Enums']['ncr_city']
+          client_contact_consent?: boolean
+          client_contact_consent_at?: string | null
           contacted_at?: string | null
           created_at?: string
           email?: string | null
@@ -1580,6 +1691,7 @@ export type Database = {
           notes?: string | null
           preferred_contact_time?: string | null
           property_type: Database['public']['Enums']['property_type']
+          referred_by_agent_id?: string | null
           request_number: string
           retain_until?: string | null
           rooms_detail?: NonNullable<Json>
@@ -1601,6 +1713,8 @@ export type Database = {
           budget_range?: Database['public']['Enums']['budget_range'] | null
           carpet_area_sqft?: number | null
           city?: Database['public']['Enums']['ncr_city']
+          client_contact_consent?: boolean
+          client_contact_consent_at?: string | null
           contacted_at?: string | null
           created_at?: string
           email?: string | null
@@ -1618,6 +1732,7 @@ export type Database = {
           notes?: string | null
           preferred_contact_time?: string | null
           property_type?: Database['public']['Enums']['property_type']
+          referred_by_agent_id?: string | null
           request_number?: string
           retain_until?: string | null
           rooms_detail?: NonNullable<Json>
@@ -2108,10 +2223,29 @@ export type Database = {
       execute_erasure: { Args: { p_actor: string; p_request_id: string }; Returns: Json }
       fail_maintenance_payment: { Args: { p_order_id: string; p_payload?: Json }; Returns: Json }
       fail_payment: { Args: { p_order_id: string; p_payload?: Json }; Returns: Json }
+      get_agent_referrals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: Database['public']['Enums']['ncr_city']
+          client_name: string
+          commission_amount: number
+          commission_status: Database['public']['Enums']['agent_commission_status']
+          id: string
+          lead_status: Database['public']['Enums']['lead_status']
+          locality: string
+          property_type: Database['public']['Enums']['property_type']
+          request_number: string
+          submitted_at: string
+        }[]
+      }
       recalculate_request_charges: { Args: { p_actor?: string; p_request_id: string }; Returns: Json }
       refund_maintenance_payment: { Args: { p_payload?: Json; p_payment_id: string }; Returns: Json }
       refund_maintenance_payment_by_order: { Args: { p_order_id: string; p_payload?: Json }; Returns: Json }
       refund_payment: { Args: { p_payload?: Json; p_payment_id: string }; Returns: Json }
+      review_agent_application: {
+        Args: { p_application_id: string; p_approve: boolean; p_rejection_reason?: string }
+        Returns: Database['public']['Enums']['agent_application_status']
+      }
       roll_memberships: { Args: Record<PropertyKey, never>; Returns: Json }
       settle_maintenance_payment: {
         Args: { p_order_id: string; p_payload?: Json; p_payment_id: string; p_signature?: string }
@@ -2120,6 +2254,22 @@ export type Database = {
       settle_payment: {
         Args: { p_order_id: string; p_payload?: Json; p_payment_id: string; p_signature?: string }
         Returns: Json
+      }
+      submit_agent_referral: {
+        Args: {
+          p_city: Database['public']['Enums']['ncr_city']
+          p_client_consent: boolean
+          p_full_name: string
+          p_locality: string
+          p_mobile: string
+          p_notes: string
+          p_property_type: Database['public']['Enums']['property_type']
+          p_scope: Database['public']['Enums']['renovation_scope'][]
+        }
+        Returns: {
+          id: string
+          request_number: string
+        }[]
       }
       theme_save_count: { Args: { p_slug: string }; Returns: number }
       theme_save_counts: {
@@ -2131,6 +2281,8 @@ export type Database = {
       }
     }
     Enums: {
+      agent_application_status: 'pending' | 'approved' | 'rejected'
+      agent_commission_status: 'pending' | 'approved' | 'paid' | 'cancelled'
       booking_status:
         | 'pending'
         | 'payment_pending'
@@ -2257,7 +2409,7 @@ export type Database = {
       support_ticket_status: 'open' | 'in_progress' | 'resolved' | 'closed'
       timeline_preference: 'immediately' | 'within_1_month' | '1_3_months' | '3_6_months' | 'just_exploring'
       update_category: 'before' | 'progress' | 'milestone' | 'completion' | 'general'
-      user_role: 'homeowner' | 'contractor' | 'admin'
+      user_role: 'homeowner' | 'contractor' | 'admin' | 'agent'
       warranty_request_status: 'new' | 'under_review' | 'site_visit_required' | 'in_progress' | 'resolved' | 'closed'
     }
     CompositeTypes: {
@@ -2369,6 +2521,8 @@ export const Constants = {
   },
   public: {
     Enums: {
+      agent_application_status: ['pending', 'approved', 'rejected'],
+      agent_commission_status: ['pending', 'approved', 'paid', 'cancelled'],
       booking_status: [
         'pending',
         'payment_pending',
@@ -2501,7 +2655,7 @@ export const Constants = {
       support_ticket_status: ['open', 'in_progress', 'resolved', 'closed'],
       timeline_preference: ['immediately', 'within_1_month', '1_3_months', '3_6_months', 'just_exploring'],
       update_category: ['before', 'progress', 'milestone', 'completion', 'general'],
-      user_role: ['homeowner', 'contractor', 'admin'],
+      user_role: ['homeowner', 'contractor', 'admin', 'agent'],
       warranty_request_status: ['new', 'under_review', 'site_visit_required', 'in_progress', 'resolved', 'closed'],
     },
   },

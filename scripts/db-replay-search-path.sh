@@ -15,7 +15,9 @@
 # Afterwards the local DB has the migrations but no seed: run `npx supabase db reset` to restore it.
 set -u
 cd "$(dirname "$0")/.."
-CONTAINER=supabase_db_renozo
+# Container name follows supabase/config.toml project_id (supabase_db_<project_id>).
+PROJECT_ID=$(sed -n 's/^project_id = "\(.*\)"\r*$/\1/p' supabase/config.toml)
+CONTAINER=supabase_db_${PROJECT_ID:-renozo}
 PSQL=(docker exec -i -e PGOPTIONS=-csearch_path=public "$CONTAINER" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1)
 LIVE=0; UNTIL=999
 while [ $# -gt 0 ]; do
