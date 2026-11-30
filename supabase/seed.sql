@@ -12,9 +12,11 @@
 --   contractor@example.test  contractor (Renozo's own contractor, verified)
 --   homeowner@example.test   homeowner with a lead → quote → project assigned to the contractor
 --   homeowner2@example.test  homeowner with no booking assigned to the contractor
+--   homeowner3@example.test  homeowner whose instant job is assigned to the contractor (not started; mobile phase 2)
 --   agent@example.test       approved referral agent: one referred client, a pending commission
 --   agent2@example.test      approved referral agent: one referred client, no commission
 --   applicant@example.test   homeowner whose agent application is pending
+--   contractor@ also has an assigned (not started) instant job and a scheduled maintenance visit.
 -- ============================================================
 
 -- ── Auth users ──────────────────────────────────────────────────────────────
@@ -36,6 +38,7 @@ FROM (VALUES
   ('c0000000-0000-4000-8000-000000000001'::uuid, 'contractor@example.test', 'Chetan Contractor', '9000000002'),
   ('d0000000-0000-4000-8000-000000000001'::uuid, 'homeowner@example.test',  'Harsh Homeowner',  '9000000003'),
   ('d0000000-0000-4000-8000-000000000002'::uuid, 'homeowner2@example.test', 'Hema Homeowner',   '9000000004'),
+  ('d0000000-0000-4000-8000-000000000003'::uuid, 'homeowner3@example.test', 'Hari Homeowner',   '9000000008'),
   ('f0000000-0000-4000-8000-000000000001'::uuid, 'agent@example.test',      'Arjun Agent',      '9000000005'),
   ('f0000000-0000-4000-8000-000000000002'::uuid, 'agent2@example.test',     'Anita Agent',      '9000000006'),
   ('f0000000-0000-4000-8000-000000000003'::uuid, 'applicant@example.test',  'Aman Applicant',   '9000000007')
@@ -188,3 +191,20 @@ VALUES
 INSERT INTO public.agent_commissions (agent_id, renovation_request_id, commission_type, amount, status, created_by)
 VALUES ('f0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000011', 'fixed', 7500, 'pending',
         'a0000000-0000-4000-8000-000000000001');
+
+-- ── Contractor fixtures for the mobile app (phase 2) ───────────────────────────
+-- An instant job assigned to the contractor (not started yet) and a maintenance visit assigned to them.
+INSERT INTO public.bookings (id, homeowner_id, contractor_id, service_category, booking_type, status, description,
+  address, city, scheduled_date, scheduled_time, total_amount, paid_amount)
+VALUES ('40000000-0000-4000-8000-000000000009', 'd0000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001',
+        'Plumbing', 'instant', 'assigned', 'Replace kitchen sink mixer', 'C-12, Saket', 'Delhi', CURRENT_DATE + 2, '10:00',
+        1500, 0);
+
+INSERT INTO public.maintenance_requests (id, user_id, service_id, category, property_id, address_snapshot, city, description)
+SELECT '80000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001', s.id, s.category,
+       '60000000-0000-4000-8000-000000000001', 'Tower B, Sector 50', 'Noida', 'Bathroom tap leaking under the basin.'
+FROM public.maintenance_services s WHERE s.slug = 'plumbing-visit';
+
+INSERT INTO public.maintenance_visits (id, request_id, scheduled_date, time_window, status, technician_id, notes)
+VALUES ('90000000-0000-4000-8000-000000000001', '80000000-0000-4000-8000-000000000001', CURRENT_DATE + 1, 'morning',
+        'scheduled', 'c0000000-0000-4000-8000-000000000001', 'Bring a basin wrench.');
