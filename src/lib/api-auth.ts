@@ -15,6 +15,7 @@
  */
 
 import { NextResponse } from 'next/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { authenticateRequest } from '@/lib/supabase/request-auth'
 
@@ -26,6 +27,8 @@ export type ApiAuthResult =
       /** role = 'admin' AND the session passed MFA (aal2). Use this, never `role === 'admin'`, to grant admin access. */
       isAdmin: boolean
       admin: ReturnType<typeof createAdminClient>
+      /** The caller's own client (cookie session or verified token): RLS and DB-side checks apply. */
+      supabase: SupabaseClient
     }
   | { ok: false; response: NextResponse }
 
@@ -48,7 +51,7 @@ export async function requireAuthApi(): Promise<ApiAuthResult> {
   const role = profile?.role ?? 'homeowner'
   // Admin = role admin AND MFA (aal2) for this request, whether it came with a cookie or a token.
   const isAdmin = role === 'admin' && (await auth.isAal2())
-  return { ok: true, userId: auth.user.id, role, isAdmin, admin }
+  return { ok: true, userId: auth.user.id, role, isAdmin, admin, supabase: auth.supabase }
 }
 
 /**

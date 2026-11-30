@@ -9,22 +9,24 @@
  * Uses the local seed accounts (supabase/seed.sql). The admin test enrols a TOTP factor for the
  * local admin and removes it again afterwards.
  */
-import { createHmac, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { requireAdminApi, requireAuthApi } from '@/lib/api-auth'
+import {
+  IT,
+  IT_ENABLED as enabled,
+  anonClient as client,
+  claimsOf,
+  signHS256,
+  signIn,
+  totp,
+  useLocalStackEnv,
+} from '@/test/local-supabase'
 
 import { verifyBearer } from './request-auth'
-
-const IT = {
-  url: process.env.RENOZO_IT_API_URL ?? '',
-  anon: process.env.RENOZO_IT_ANON_KEY ?? '',
-  service: process.env.RENOZO_IT_SERVICE_ROLE_KEY ?? '',
-  jwtSecret: process.env.RENOZO_IT_JWT_SECRET ?? '',
-}
-const enabled = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(IT.url) && !!IT.anon && !!IT.service && !!IT.jwtSecret
 
 const headerState = vi.hoisted(() => ({ authorization: null as string | null }))
 vi.mock('server-only', () => ({}))
@@ -33,48 +35,13 @@ vi.mock('next/headers', () => ({
   cookies: async () => ({ getAll: () => [], set: () => {} }),
 }))
 
-const PW = 'LocalTest-2026!'
-const b64url = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
-function signHS256(claims: object, secret: string): string {
-  const head = b64url({ alg: 'HS256', typ: 'JWT' })
-  const body = b64url(claims)
-  const sig = createHmac('sha256', secret).update(`${head}.${body}`).digest('base64url')
-  return `${head}.${body}.${sig}`
-}
-const claimsOf = (token: string) =>
-  JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')) as Record<string, unknown>
-
-// RFC 6238 TOTP (SHA-1, 6 digits, 30 s) for the admin MFA test.
-function totp(base32: string, at = Date.now()): string {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-  let bits = ''
-  for (const ch of base32.replace(/=+$/, '').toUpperCase()) bits += alphabet.indexOf(ch).toString(2).padStart(5, '0')
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))
-  const counter = Buffer.alloc(8)
-  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30000)))
-  const h = createHmac('sha1', key).update(counter).digest()
-  const o = h[h.length - 1] & 0xf
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0')
-}
-
-function client(): SupabaseClient {
-  return createClient(IT.url, IT.anon, { auth: { persistSession: false, autoRefreshToken: false } })
-}
-async function signIn(email: string): Promise<{ c: SupabaseClient; token: string }> {
-  const c = client()
-  const { data, error } = await c.auth.signInWithPassword({ email, password: PW })
-  if (error || !data.session) throw new Error(`${email}: ${error?.message}`)
-  return { c, token: data.session.access_token }
-}
 const cfg = () => ({ supabaseUrl: IT.url, anonKey: IT.anon })
 
 describe.skipIf(!enabled)('bearer tokens against the local Supabase (T8.3)', () => {
   let homeowner: { c: SupabaseClient; token: string }
 
   beforeAll(async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = IT.url
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = IT.anon
-    process.env.SUPABASE_SERVICE_ROLE_KEY = IT.service
+    useLocalStackEnv()
     homeowner = await signIn('homeowner@example.test')
   })
 

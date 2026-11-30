@@ -12,7 +12,8 @@
     "lint": "next lint",
     "prepare": "husky",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:integration": "vitest run --no-file-parallelism integration"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

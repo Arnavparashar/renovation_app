@@ -17,6 +17,7 @@ import {
   HardHat,
   User,
   UserPlus,
+  Handshake,
   Star,
 } from 'lucide-react'
 import { AppSidebar, AppTopBar } from '@/components/shared/Navigation'
@@ -73,6 +74,7 @@ const NAV = [
   { label: 'Customers', href: '/admin/customers', icon: <Users size={17} /> },
   { label: 'Site Team', href: '/admin/team', icon: <HardHat size={17} /> },
   { label: 'Applications', href: '/admin/contractor-applications', icon: <UserPlus size={17} /> },
+  { label: 'Agents', href: '/admin/agents', icon: <Handshake size={17} /> },
   { label: 'Services', href: '/admin/services', icon: <Flag size={17} /> },
   { label: 'Tickets', href: '/admin/tickets', icon: <LifeBuoy size={17} /> },
   { label: 'Reviews', href: '/admin/reviews', icon: <Star size={17} /> },
