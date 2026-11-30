@@ -1,12 +1,14 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
+import { homeForRole } from '@/lib/auth/redirect'
 
 // Route → required role mapping
 const ROLE_ROUTES: Record<string, string[]> = {
   '/homeowner': ['homeowner', 'admin'],
   '/admin': ['admin'],
   '/contractor': ['contractor', 'admin'],
+  '/agent': ['agent'], // referral agents (migration 040, T8.5)
 }
 
 // POST endpoints that create records and are worth throttling per IP — public lead/contact
@@ -110,13 +112,9 @@ export async function middleware(request: NextRequest) {
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
   if (!profile || !requiredRoles.includes(profile.role)) {
-    // Redirect to their correct portal
-    const roleRedirects: Record<string, string> = {
-      homeowner: '/homeowner/dashboard',
-      admin: '/admin/dashboard',
-      contractor: '/contractor/dashboard',
-    }
-    const correctPath = profile ? (roleRedirects[profile.role] ?? '/login') : '/login'
+    // Redirect to their correct portal (single source: ROLE_HOME). An unknown role goes to the public
+    // home page, never /login, which would bounce a signed-in user straight back here.
+    const correctPath = profile ? homeForRole(profile.role) : '/login'
     return NextResponse.redirect(new URL(correctPath, request.url))
   }
 

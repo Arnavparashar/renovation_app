@@ -72,6 +72,25 @@ export function totp(base32: string, at = Date.now()): string {
 }
 
 /**
+ * Real website session cookies (the exact format @supabase/ssr writes) for a seed account, so tests
+ * can drive the middleware and server pages as a signed-in user.
+ */
+export async function sessionCookies(email: string): Promise<{ name: string; value: string }[]> {
+  const { createServerClient } = await import('@supabase/ssr')
+  const { c } = await signIn(email)
+  const { data } = await c.auth.getSession()
+  const jar = new Map<string, string>()
+  const ssr = createServerClient(IT.url, IT.anon, {
+    cookies: {
+      getAll: () => Array.from(jar).map(([name, value]) => ({ name, value })),
+      setAll: (list: { name: string; value: string }[]) => list.forEach(({ name, value }) => jar.set(name, value)),
+    },
+  })
+  await ssr.auth.setSession({ access_token: data.session!.access_token, refresh_token: data.session!.refresh_token })
+  return Array.from(jar).map(([name, value]) => ({ name, value }))
+}
+
+/**
  * Sign in as the local admin and complete TOTP, giving an aal2 token. Returns `cleanup` to remove
  * the temporary factor (call it in afterAll).
  */

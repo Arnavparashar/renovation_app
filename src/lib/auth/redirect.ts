@@ -3,15 +3,27 @@ export const ROLE_HOME: Record<string, string> = {
   homeowner: '/homeowner/dashboard',
   contractor: '/contractor/dashboard',
   admin: '/admin/dashboard',
+  agent: '/agent', // referral agents work in the mobile app; the website shows a summary page (T8.5)
 }
 
-const PORTAL: Record<string, string> = { homeowner: '/homeowner', contractor: '/contractor', admin: '/admin' }
+/** Home for a role; an unknown role goes to the public home page (never a page that redirects back). */
+export function homeForRole(role: string | null | undefined): string {
+  return (role && ROLE_HOME[role]) || '/'
+}
+
+const PORTAL: Record<string, string> = {
+  homeowner: '/homeowner',
+  contractor: '/contractor',
+  admin: '/admin',
+  agent: '/agent',
+}
 
 /** Where a signed-in user of each role manages their own account details. */
 export const ROLE_PROFILE: Record<string, string> = {
   homeowner: '/homeowner/profile',
   contractor: '/contractor/profile',
   admin: '/admin/profile',
+  agent: '/agent', // the agent page includes the account section
 }
 
 /** Roles with an in-app notification feed. Admin has none yet — they work off the list pages directly. */
