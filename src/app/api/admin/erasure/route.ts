@@ -159,17 +159,32 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // 5. Delete auth.users record LAST (cascades to any remaining FK rows)
-      await admin.auth.admin.deleteUser(userId)
+      // 5. Delete auth.users record LAST. This fails while other rows still reference the user
+      //    (this erasure request, bookings, leads, tickets… all NO ACTION foreign keys): the personal
+      //    data above is already anonymised, but the login remains. Report it truthfully instead of
+      //    logging a deletion that did not happen (T8.6; the full fix is an owner decision, T8.7).
+      const { error: deleteErr } = await admin.auth.admin.deleteUser(userId)
+      if (deleteErr) console.error('[admin/erasure] deleteUser', deleteErr.status ?? '', deleteErr.code ?? '')
 
       await admin.from('erasure_audit_log').insert({
         request_id: requestId,
         actor_id: adminId,
-        action: 'auth_user_deleted',
+        action: deleteErr ? 'auth_user_delete_failed' : 'auth_user_deleted',
         details: { user_id: userId },
       })
 
-      return NextResponse.json({ ok: true, status: 'completed', summary })
+      return NextResponse.json({
+        ok: true,
+        status: 'completed',
+        summary,
+        authUserDeleted: !deleteErr,
+        ...(deleteErr
+          ? {
+              warning:
+                'Personal data was erased, but the login could not be deleted because other records still reference it.',
+            }
+          : {}),
+      })
     } catch (err) {
       console.error('[admin/erasure] execute', err instanceof Error ? err.message : 'unknown')
       return NextResponse.json({ error: 'Erasure execution failed. Check server logs.' }, { status: 500 })
