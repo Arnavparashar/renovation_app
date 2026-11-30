@@ -2,7 +2,8 @@
  * Shared authentication helpers for API routes.
  *
  * All helpers verify the user server-side via supabase.auth.getUser() — never
- * trust client-supplied user info. The service-role client is used only for
+ * trust client-supplied user info. Callers may use the website's cookie session or, from the
+ * mobile app, `Authorization: Bearer <Supabase access token>` (BUILD-PLAN T8.3). The service-role client is used only for
  * writes that the API has already authorized.
  *
  * MFA enforcement:
@@ -14,9 +15,8 @@
  */
 
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isMfaAdmin } from '@/lib/auth/mfa'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 
 export type ApiAuthResult =
   | {
@@ -34,17 +34,21 @@ const fail = (status: number, error: string): ApiAuthResult => ({
   response: NextResponse.json({ error }, { status }),
 })
 
-/** Authenticated user (any role). */
+/**
+ * Authenticated user (any role), from the website's cookie session or a mobile-app bearer token
+ * (verified by Supabase Auth; see lib/supabase/request-auth.ts). A bad bearer token is a 401.
+ */
 export async function requireAuthApi(): Promise<ApiAuthResult> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return fail(401, 'Unauthorized')
+  const auth = await authenticateRequest()
+  if (auth.kind !== 'user') return fail(401, 'Unauthorized')
+  // Service-role client only AFTER the caller is authenticated; it is never chosen because a
+  // token is present, and route code still checks ownership before using it.
   const admin = createAdminClient()
-  const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
+  const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', auth.user.id).single()
   const role = profile?.role ?? 'homeowner'
-  return { ok: true, userId: user.id, role, isAdmin: await isMfaAdmin(supabase, role), admin }
+  // Admin = role admin AND MFA (aal2) for this request, whether it came with a cookie or a token.
+  const isAdmin = role === 'admin' && (await auth.isAal2())
+  return { ok: true, userId: auth.user.id, role, isAdmin, admin }
 }
 
 /**

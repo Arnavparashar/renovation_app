@@ -5,11 +5,13 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { renovationRequestSchema } from '@/lib/validations'
 import { notifyNewLead } from '@/lib/leads/notify'
 import { isMfaAdmin } from '@/lib/auth/mfa'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 
 // POST /api/renovation-requests — public lead form.
 // Anonymous visitors have no RLS access to this table, so the row is written with
 // the service-role client after server-side validation. The optional logged-in
-// user is looked up from the session cookie so the lead can be linked to them.
+// user is looked up from the session cookie (website) or a verified bearer token
+// (mobile app, T8.3) so the lead can be linked to them.
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null)
@@ -38,24 +40,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Total area should be between 50 and 1,00,000 sq ft' }, { status: 400 })
     }
 
-    const cookieStore = cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll()
-          },
-          setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
-            cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+    let user: { id: string } | null = null
+    if (req.headers.get('authorization') !== null) {
+      // Mobile app (T8.3): the token is verified by Supabase Auth. A bad token is refused, never
+      // saved as an anonymous lead.
+      const auth = await authenticateRequest(req)
+      if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      user = auth.user
+    } else {
+      const cookieStore = cookies()
+      const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            getAll() {
+              return cookieStore.getAll()
+            },
+            setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+              cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+            },
           },
         },
-      },
-    )
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+      )
+      const {
+        data: { user: cookieUser },
+      } = await supabase.auth.getUser()
+      user = cookieUser
+    }
 
     const { data, error } = await createAdminClient()
       .from('renovation_requests')

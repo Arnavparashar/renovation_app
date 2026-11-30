@@ -132,7 +132,7 @@ Today every API route authenticates with the **Supabase session cookie** (`requi
 5. Rate limits (middleware) also apply to app requests; add a per-user key for authenticated routes later.
 6. Tests: a route test per auth mode (cookie, bearer, bad bearer → 401).
 
-Tracked as BUILD-PLAN **T8.3**. Until it ships, app actions that need the API cannot link to the signed-in user (a renovation request sent without a recognised session is saved as an anonymous lead).
+**Status (2026-12-01): built (T8.3)** in `src/lib/supabase/request-auth.ts`, used by `requireAuthApi()`/`requireAdminApi()` and the app's routes (renovation request, erasure). A bearer header means bearer only (bad token → 401, no cookie fallback); expired, malformed, anon / service-role keys and other projects' tokens are refused; Supabase Auth verifies every token. Remaining routes: T8.3b.
 
 ## 8. App store requirements
 

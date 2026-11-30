@@ -8,6 +8,13 @@ vi.mock('@supabase/ssr', () => ({ createServerClient: () => state.server.client 
 vi.mock('next/headers', () => ({ cookies: () => ({ getAll: () => [], set: () => {} }) }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
 vi.mock('@/lib/notifications', () => mail)
+const bearer = vi.hoisted(() => ({ result: { kind: 'none' } as unknown, calls: 0 }))
+vi.mock('@/lib/supabase/request-auth', () => ({
+  authenticateRequest: async () => {
+    bearer.calls++
+    return bearer.result
+  },
+}))
 
 import { POST } from './route'
 
@@ -67,6 +74,42 @@ describe('POST /api/renovation-requests (T4.1 new-lead email)', () => {
     process.env.LEADS_NOTIFY_EMAIL = 'leads@homeserve.example'
     expect((await post({ ...lead, scope: [] })).status).toBe(400)
     expect(mail.sendRawEmail).not.toHaveBeenCalled()
+  })
+})
+
+describe('POST /api/renovation-requests: mobile bearer token (T8.3)', () => {
+  const postWith = async (authorization: string) => {
+    const res = await POST(
+      new NextRequest('http://test/api/renovation-requests', {
+        method: 'POST',
+        body: JSON.stringify(lead),
+        headers: { authorization },
+      }),
+    )
+    return { status: res.status, body: await res.json() }
+  }
+  beforeEach(() => {
+    bearer.calls = 0
+  })
+
+  it('a verified token links the lead to that user', async () => {
+    bearer.result = { kind: 'user', via: 'bearer', user: { id: 'app-user-1' } }
+    expect((await postWith('Bearer good')).status).toBe(200)
+    expect(state.admin.where('renovation_requests', 'insert')[0].payload).toMatchObject({ user_id: 'app-user-1' })
+  })
+
+  it('a rejected token is a 401 and nothing is saved (never an anonymous lead)', async () => {
+    bearer.result = { kind: 'invalid', reason: 'rejected' }
+    const { status } = await postWith('Bearer forged')
+    expect(status).toBe(401)
+    expect(state.admin.where('renovation_requests', 'insert')).toHaveLength(0)
+    expect(mail.sendRawEmail).not.toHaveBeenCalled()
+  })
+
+  it('without an Authorization header the cookie path is used, as before', async () => {
+    expect((await post(lead)).status).toBe(200)
+    expect(bearer.calls).toBe(0)
+    expect(state.admin.where('renovation_requests', 'insert')[0].payload).toMatchObject({ user_id: null })
   })
 })
 

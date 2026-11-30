@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { z } from 'zod'
 
@@ -23,10 +23,9 @@ const requestSchema = z.object({
  *   3. Identity must be verified (prevents account enumeration attacks)
  */
 export async function POST(req: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Website cookie session or mobile-app bearer token (verified by Supabase Auth, T8.3).
+  const auth = await authenticateRequest(req)
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json().catch(() => ({}))
@@ -91,11 +90,9 @@ export async function POST(req: NextRequest) {
  *
  * Returns the authenticated user's erasure requests.
  */
-export async function GET(): Promise<NextResponse> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const auth = await authenticateRequest(req)
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = createAdminClient()
