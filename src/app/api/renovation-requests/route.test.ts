@@ -9,12 +9,19 @@ vi.mock('next/headers', () => ({ cookies: () => ({ getAll: () => [], set: () => 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
 vi.mock('@/lib/notifications', () => mail)
 const bearer = vi.hoisted(() => ({ result: { kind: 'none' } as unknown, calls: 0 }))
-vi.mock('@/lib/supabase/request-auth', () => ({
-  authenticateRequest: async () => {
-    bearer.calls++
-    return bearer.result
-  },
-}))
+// Bearer requests get a canned result; requests without the header run the REAL helper, so the
+// cookie path (this route's own cookie client, mocked via @supabase/ssr above) is exercised.
+vi.mock('@/lib/supabase/request-auth', async (importActual) => {
+  const actual = await importActual<typeof import('@/lib/supabase/request-auth')>()
+  return {
+    ...actual,
+    authenticateRequest: async (req: { headers: Headers }, opts?: Parameters<typeof actual.authenticateRequest>[1]) => {
+      if (req?.headers.get('authorization') === null) return actual.authenticateRequest(req, opts)
+      bearer.calls++
+      return bearer.result
+    },
+  }
+})
 
 import { POST } from './route'
 

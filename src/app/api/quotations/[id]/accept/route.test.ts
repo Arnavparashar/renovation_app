@@ -1,10 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeSupabase, type Call, type Responder } from '@/test/fake-supabase'
+import { bearerCaller } from '@/test/token-auth'
 
 // Swappable fakes for the two Supabase clients the route uses.
 const state = vi.hoisted(() => ({ server: null as any, admin: null as any }))
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => state.server.client }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
+const token = vi.hoisted(() => ({ auth: null as unknown }))
+vi.mock('@/lib/supabase/request-auth', async (importActual) =>
+  (await import('@/test/token-auth')).tokenAuthMock(token, await importActual()),
+)
 
 import { POST } from './route'
 
@@ -136,5 +141,35 @@ describe('POST /api/quotations/[id]/accept', () => {
     setup(quotation, undefined, null)
     expect((await accept()).status).toBe(401)
     expect(state.admin.calls).toHaveLength(0)
+  })
+})
+
+describe('POST /api/quotations/[id]/accept: mobile token callers (T8.3b)', () => {
+  afterEach(() => {
+    token.auth = null
+  })
+
+  it("a token user cannot accept another user's quote: RLS on their own client hides it, nothing is written", async () => {
+    setup(quotation)
+    // The token user's user-scoped client (RLS) does not return someone else's quotation.
+    token.auth = bearerCaller('token-intruder', fakeSupabase(() => ({ data: null }), { id: 'token-intruder' }).client)
+    expect((await accept()).status).toBe(404)
+    expect(state.admin.calls).toHaveLength(0)
+  })
+
+  it('the owner using a token accepts in one call, as the homeowner, with the 30/40/30 schedule', async () => {
+    setup(quotation)
+    token.auth = bearerCaller('home-1', state.server.client)
+    expect((await accept()).status).toBe(200)
+    const [call] = state.admin.where('accept_quotation', 'rpc')
+    expect(call.payload.p_homeowner_id).toBe('home-1')
+    expect(call.payload.p_milestones.map((m: any) => m.percentage)).toEqual([30, 40, 30])
+  })
+
+  it('a double click from the app still gets 409', async () => {
+    setup(quotation, (c) => (c.op === 'rpc' ? { error: { code: 'HS409' } } : undefined))
+    token.auth = bearerCaller('home-1', state.server.client)
+    expect((await accept()).status).toBe(409)
+    expect(state.admin.calls).toHaveLength(1)
   })
 })

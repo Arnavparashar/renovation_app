@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 /**
  * GET /api/project-photos?booking_id=xxx
@@ -13,10 +12,8 @@ import { isMfaAdmin } from '@/lib/auth/mfa'
  * Admins may pass any booking_id; customers are restricted to their own bookings.
  */
 export async function GET(req: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
@@ -27,7 +24,7 @@ export async function GET(req: NextRequest) {
 
   // Role check
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = await isMfaAdmin(supabase, profile?.role)
+  const isAdmin = await isMfaAdminRequest(auth, profile?.role)
 
   // For non-admin users, verify they own the booking
   if (!isAdmin) {

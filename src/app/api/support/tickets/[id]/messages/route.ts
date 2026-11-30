@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { replyMessageSchema } from '@/lib/support/schemas'
 
 /** POST — a signed-in homeowner adding a follow-up message to their own ticket. Reopens it if it had
  *  been marked resolved/closed, since a new message means it isn't actually done. */
 export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const parsed = replyMessageSchema.safeParse(await request.json().catch(() => null))

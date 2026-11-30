@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { buildMilestoneRows } from '@/lib/quotations/milestones'
 
@@ -19,11 +19,10 @@ import { buildMilestoneRows } from '@/lib/quotations/milestones'
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: quotationId } = await params
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest()
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   // Fetch quotation — RLS: customer can only see their own
   const { data: q, error: qErr } = await supabase.from('quotations').select('*').eq('id', quotationId).single()

@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { User } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -12,17 +11,19 @@ export type Auth =
 
 const deny = (status: number, error: string): Auth => ({ ok: false, res: NextResponse.json({ error }, { status }) })
 
-/** Signed-in user (server-verified). `admin` is the service-role client for writes the API has authorised. */
+/**
+ * Signed-in user (server-verified): website cookie session or mobile-app bearer token (verified by
+ * Supabase Auth, T8.3b). `admin` is the service-role client for writes the API has authorised; it is
+ * never chosen because a token is present.
+ */
 export async function requireUser(): Promise<Auth> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return deny(401, 'Unauthorized')
+  const auth = await authenticateRequest()
+  if (auth.kind !== 'user') return deny(401, 'Unauthorized')
+  const user = auth.user
   const admin = createAdminClient()
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
   const role = profile?.role ?? 'homeowner'
-  return { ok: true, user, admin, role, isAdmin: await isMfaAdmin(supabase, role) }
+  return { ok: true, user, admin, role, isAdmin: await isMfaAdminRequest(auth, role) }
 }
 
 /**

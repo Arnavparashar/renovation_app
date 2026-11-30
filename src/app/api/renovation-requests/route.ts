@@ -4,8 +4,22 @@ import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { renovationRequestSchema } from '@/lib/validations'
 import { notifyNewLead } from '@/lib/leads/notify'
-import { isMfaAdmin } from '@/lib/auth/mfa'
-import { authenticateRequest } from '@/lib/supabase/request-auth'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
+
+/** The website's cookie-session client for this route (unchanged from before T8.3). */
+function cookieSupabase() {
+  const cookieStore = cookies()
+  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
+        cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+      },
+    },
+  })
+}
 
 // POST /api/renovation-requests — public lead form.
 // Anonymous visitors have no RLS access to this table, so the row is written with
@@ -40,34 +54,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Total area should be between 50 and 1,00,000 sq ft' }, { status: 400 })
     }
 
-    let user: { id: string } | null = null
-    if (req.headers.get('authorization') !== null) {
-      // Mobile app (T8.3): the token is verified by Supabase Auth. A bad token is refused, never
-      // saved as an anonymous lead.
-      const auth = await authenticateRequest(req)
-      if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-      user = auth.user
-    } else {
-      const cookieStore = cookies()
-      const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-          cookies: {
-            getAll() {
-              return cookieStore.getAll()
-            },
-            setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
-              cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
-            },
-          },
-        },
-      )
-      const {
-        data: { user: cookieUser },
-      } = await supabase.auth.getUser()
-      user = cookieUser
-    }
+    // Signed-in user, if any: cookie session (website) or verified bearer token (mobile app, T8.3).
+    // Anonymous leads stay allowed; a bad bearer token is refused, never saved as anonymous.
+    const auth = await authenticateRequest(req, { cookieClient: cookieSupabase })
+    if (auth.kind === 'invalid') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const user = auth.kind === 'user' ? auth.user : null
 
     const { data, error } = await createAdminClient()
       .from('renovation_requests')
@@ -138,30 +129,14 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   // Admin: list all requests
-  const cookieStore = cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cs: { name: string; value: string; options?: Record<string, unknown> }[]) {
-          cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
-        },
-      },
-    },
-  )
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest(req, { cookieClient: cookieSupabase })
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
-  if (!(await isMfaAdmin(supabase, profile?.role))) {
+  if (!(await isMfaAdminRequest(auth, profile?.role))) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

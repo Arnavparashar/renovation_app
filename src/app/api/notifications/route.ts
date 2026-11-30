@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 // GET /api/notifications — in-app notification log for current user
 export async function GET() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const adminSupabase = createAdminClient()
@@ -29,10 +27,8 @@ export async function GET() {
 // notification_logs is admin-write only under RLS, so this uses the service role
 // and is strictly scoped to the authenticated user's own rows.
 export async function POST() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { error } = await createAdminClient()

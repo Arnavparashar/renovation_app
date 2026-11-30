@@ -1,19 +1,16 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { createRazorpayOrder } from '@/lib/razorpay'
 import { bookingSchema } from '@/lib/validations'
 import { sendNotification } from '@/lib/notifications'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import type { BookingType } from '@/types'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const auth = await authenticateRequest()
+    const user = auth.kind === 'user' ? auth.user : null
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await req.json()
@@ -177,10 +174,8 @@ export async function POST(req: Request) {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function GET(_req: Request) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const auth = await authenticateRequest()
+    const user = auth.kind === 'user' ? auth.user : null
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const adminSupabase = createAdminClient()
@@ -204,7 +199,7 @@ export async function GET(_req: Request) {
       query = query.eq('homeowner_id', user.id)
     } else if (profile?.role === 'contractor') {
       query = query.eq('contractor_id', user.id)
-    } else if (!(await isMfaAdmin(supabase, profile?.role))) {
+    } else if (!(await isMfaAdminRequest(auth, profile?.role))) {
       // Only an MFA-verified admin sees every booking.
       return NextResponse.json(
         { error: 'MFA verification required. Please complete two-factor authentication.' },

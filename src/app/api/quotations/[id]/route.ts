@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
-import { isMfaAdmin } from '@/lib/auth/mfa'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { ADMIN_QUOTATION_TRANSITIONS, CUSTOMER_QUOTATION_TRANSITIONS, allowedFrom } from '@/lib/status-transitions'
 
 const patchSchema = z.object({
@@ -26,11 +26,10 @@ async function getSupabase() {
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await getSupabase()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest(req, { cookieClient: getSupabase })
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   const { data, error } = await supabase.from('quotations').select('*').eq('id', id).single()
 
@@ -39,7 +38,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // Defence-in-depth alongside RLS: a non-admin may only read a quotation tied to their own
   // lead. RLS already enforces this at the DB layer, but the route shouldn't rely on that alone.
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = await isMfaAdmin(supabase, profile?.role)
+  const isAdmin = await isMfaAdminRequest(auth, profile?.role)
   if (!isAdmin) {
     const { data: lead } = await supabase
       .from('renovation_requests')
@@ -63,11 +62,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await getSupabase()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest(req, { cookieClient: getSupabase })
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   const raw = await req.json().catch(() => null)
   // Accepting creates the project and its milestones, so it has its own endpoint.
@@ -80,7 +78,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = parsed.data
 
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = await isMfaAdmin(supabase, profile?.role)
+  const isAdmin = await isMfaAdminRequest(auth, profile?.role)
 
   // Which current statuses this change is allowed from, for this caller.
   const from = allowedFrom(isAdmin ? ADMIN_QUOTATION_TRANSITIONS : CUSTOMER_QUOTATION_TRANSITIONS, body.status)

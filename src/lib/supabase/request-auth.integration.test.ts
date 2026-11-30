@@ -170,6 +170,77 @@ describe.skipIf(!enabled)('bearer tokens against the local Supabase (T8.3)', () 
       expect(await requireAdminApi()).toMatchObject({ ok: true, role: 'admin', isAdmin: true })
     })
   })
+
+  // T8.3b: real routes, real tokens, real database. homeowner2 targets homeowner's records (seed).
+  describe("ownership: a token user cannot act on another user's records (T8.3b)", () => {
+    const H1_BOOKING = '40000000-0000-4000-8000-000000000001'
+    const H1_QUOTE = '30000000-0000-4000-8000-000000000001'
+    const H1_TICKET = '70000000-0000-4000-8000-000000000001'
+    let other: { c: SupabaseClient; token: string }
+    let service: SupabaseClient
+    const count = async (table: string, column: string, value: string) =>
+      (await service.from(table).select('id', { count: 'exact', head: true }).eq(column, value)).count
+
+    beforeAll(async () => {
+      other = await signIn('homeowner2@example.test')
+      service = createClient(IT.url, IT.service, { auth: { persistSession: false } })
+    })
+
+    it('booking: not readable', async () => {
+      headerState.authorization = `Bearer ${other.token}`
+      const { GET } = await import('@/app/api/bookings/[id]/route')
+      const res = await GET(new Request(`${IT.url}/x`) as never, { params: Promise.resolve({ id: H1_BOOKING }) })
+      expect(res.status).toBe(404)
+    })
+
+    it('payment: no order and no payment row for their milestone', async () => {
+      headerState.authorization = `Bearer ${other.token}`
+      const before = await count('payments', 'booking_id', H1_BOOKING)
+      const { POST } = await import('@/app/api/payments/milestone/route')
+      const res = await POST(
+        new Request(`${IT.url}/x`, {
+          method: 'POST',
+          body: JSON.stringify({ booking_id: H1_BOOKING, milestone_number: 2 }),
+        }) as never,
+      )
+      expect(res.status).toBe(404)
+      expect(await count('payments', 'booking_id', H1_BOOKING)).toBe(before)
+    })
+
+    it('quote: cannot accept (RLS on the token client hides it)', async () => {
+      headerState.authorization = `Bearer ${other.token}`
+      const { POST } = await import('@/app/api/quotations/[id]/accept/route')
+      const res = await POST(new Request(`${IT.url}/x`, { method: 'POST' }) as never, {
+        params: Promise.resolve({ id: H1_QUOTE }),
+      })
+      expect(res.status).toBe(404)
+    })
+
+    it('ticket: cannot post a message', async () => {
+      headerState.authorization = `Bearer ${other.token}`
+      const before = await count('support_ticket_messages', 'ticket_id', H1_TICKET)
+      const { POST } = await import('@/app/api/support/tickets/[id]/messages/route')
+      const res = await POST(new Request(`${IT.url}/x`, { method: 'POST', body: JSON.stringify({ body: 'hi' }) }), {
+        params: { id: H1_TICKET },
+      })
+      expect(res.status).toBe(404)
+      expect(await count('support_ticket_messages', 'ticket_id', H1_TICKET)).toBe(before)
+    })
+
+    it('maintenance admin gate: homeowner token → 403', async () => {
+      headerState.authorization = `Bearer ${other.token}`
+      const { requireAdmin } = await import('@/lib/maintenance/auth')
+      const res = await requireAdmin()
+      expect(!res.ok && res.res.status).toBe(403)
+    })
+
+    it('the owner, with their own token, can read their booking', async () => {
+      headerState.authorization = `Bearer ${homeowner.token}`
+      const { GET } = await import('@/app/api/bookings/[id]/route')
+      const res = await GET(new Request(`${IT.url}/x`) as never, { params: Promise.resolve({ id: H1_BOOKING }) })
+      expect(res.status).toBe(200)
+    })
+  })
 })
 
 describe.runIf(!enabled)('bearer integration tests', () => {

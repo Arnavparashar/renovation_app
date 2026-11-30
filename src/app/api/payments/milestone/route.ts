@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createRazorpayOrder } from '@/lib/razorpay'
 import { milestonePaymentSchema, parseBody } from '@/lib/validations/api'
@@ -7,10 +7,8 @@ import { milestonePaymentSchema, parseBody } from '@/lib/validations/api'
 // POST /api/payments/milestone
 // Homeowner initiates payment for a specific milestone
 export async function POST(request: NextRequest) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const parsed = await parseBody(request, milestonePaymentSchema)

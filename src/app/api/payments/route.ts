@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { verifyRazorpaySignature } from '@/lib/razorpay'
 import { settlePayment, notifyHomeowner } from '@/lib/payments/settle'
 import { parseBody, razorpayConfirmSchema } from '@/lib/validations/api'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 /**
  * POST /api/payments  (client-side confirmation after the Razorpay modal succeeds)
@@ -16,10 +15,8 @@ import { isMfaAdmin } from '@/lib/auth/mfa'
  */
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const auth = await authenticateRequest()
+    const user = auth.kind === 'user' ? auth.user : null
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const parsed = await parseBody(req, razorpayConfirmSchema)
@@ -42,7 +39,7 @@ export async function POST(req: Request) {
     const owner = (payment.booking as unknown as { homeowner_id: string } | null)?.homeowner_id
     if (owner !== user.id) {
       const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-      if (!(await isMfaAdmin(supabase, profile?.role))) {
+      if (!(await isMfaAdminRequest(auth, profile?.role))) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       }
     }

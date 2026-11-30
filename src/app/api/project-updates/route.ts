@@ -1,25 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { isUuid, parseBody, projectUpdateSchema } from '@/lib/validations/api'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 // GET /api/project-updates?booking_id=xxx — admin or homeowner
 export async function GET(req: NextRequest) {
   const bookingId = req.nextUrl.searchParams.get('booking_id')
   if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = createAdminClient()
 
   // Check role
   const { data: profile } = await admin.from('user_profiles').select('role').eq('user_id', user.id).single()
-  const isAdmin = await isMfaAdmin(supabase, profile?.role)
+  const isAdmin = await isMfaAdminRequest(auth, profile?.role)
 
   let query = admin
     .from('project_updates')

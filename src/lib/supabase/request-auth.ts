@@ -118,9 +118,14 @@ export async function verifyBearer(authorization: string, config: BearerConfig):
   return { kind: 'user', via: 'bearer', user, supabase, isAal2: async () => aal2 }
 }
 
+/** A route's own cookie-session client factory (some routes build theirs with `cookies()` directly). */
+export type CookieClientFactory = () => Promise<SupabaseClient> | SupabaseClient
+
 /** Cookie session, exactly as the routes did it before T8.3. */
-async function cookieAuth(): Promise<RequestAuth> {
-  const supabase = await createCookieClient()
+async function cookieAuth(
+  factory: CookieClientFactory = createCookieClient as CookieClientFactory,
+): Promise<RequestAuth> {
+  const supabase = await factory()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -146,10 +151,14 @@ async function authorizationFromContext(): Promise<string | null> {
 }
 
 /**
- * Authenticate the current request. Pass `req` (or its Authorization header) when you have it;
- * otherwise the header is read from the Next.js request context.
+ * Authenticate the current request. Pass `req` when you have it; otherwise the header is read
+ * from the Next.js request context. `cookieClient` lets a route keep its own cookie-session client
+ * for the cookie path (unchanged behaviour); it is never used when a bearer header is present.
  */
-export async function authenticateRequest(req?: { headers: Headers } | null): Promise<RequestAuth> {
+export async function authenticateRequest(
+  req?: { headers: Headers } | null,
+  opts: { cookieClient?: CookieClientFactory } = {},
+): Promise<RequestAuth> {
   const authorization = req ? req.headers.get('authorization') : await authorizationFromContext()
   if (authorization !== null && authorization !== undefined) {
     return verifyBearer(authorization, {
@@ -157,5 +166,13 @@ export async function authenticateRequest(req?: { headers: Headers } | null): Pr
       anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     })
   }
-  return cookieAuth()
+  return cookieAuth(opts.cookieClient)
+}
+
+/**
+ * Admin access for this request: role 'admin' AND MFA (aal2), for cookie and bearer callers alike.
+ * Cookie: the same session check as `isMfaAdmin(supabase, role)`. Bearer: the verified token's aal.
+ */
+export async function isMfaAdminRequest(auth: RequestAuth, role: string | null | undefined): Promise<boolean> {
+  return role === 'admin' && auth.kind === 'user' && (await auth.isAal2())
 }

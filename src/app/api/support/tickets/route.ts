@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createTicketSchema } from '@/lib/support/schemas'
 import { hasServiceHistory } from '@/lib/support/eligibility'
@@ -18,10 +18,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Validation failed', issues: parsed.error.issues }, { status: 400 })
   if (parsed.data.honeypot) return NextResponse.json({ ok: true, ticket_number: 'TCK-00000000-0000' }) // silently pretend to succeed
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   const admin = createAdminClient()
 
   const { name, email, phone, subject, category, message, source } = parsed.data

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { reviewSchema } from '@/lib/maintenance/schemas'
 
@@ -10,10 +10,8 @@ import { reviewSchema } from '@/lib/maintenance/schemas'
  */
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const auth = await authenticateRequest()
+    const user = auth.kind === 'user' ? auth.user : null
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const parsed = reviewSchema.safeParse(await request.json().catch(() => null))

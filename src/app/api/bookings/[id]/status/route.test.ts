@@ -1,9 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeSupabase, type Call } from '@/test/fake-supabase'
+import { bearerCaller } from '@/test/token-auth'
 
 const state = vi.hoisted(() => ({ server: null as any, admin: null as any }))
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => state.server.client }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
+const token = vi.hoisted(() => ({ auth: null as unknown }))
+vi.mock('@/lib/supabase/request-auth', async (importActual) =>
+  (await import('@/test/token-auth')).tokenAuthMock(token, await importActual()),
+)
 
 import { PATCH } from './route'
 
@@ -71,5 +76,25 @@ describe('PATCH /api/bookings/[id]/status (contractor, T2.9)', () => {
   it('only the assigned contractor may change it', async () => {
     setup({ status: 'assigned', contractor_id: 'other' })
     expect((await patch('in_progress')).status).toBe(403)
+  })
+})
+
+describe('PATCH /api/bookings/[id]/status: mobile token callers (T8.3b)', () => {
+  afterEach(() => {
+    token.auth = null
+  })
+
+  it("a token user cannot change another contractor's booking, and nothing is written", async () => {
+    setup({ status: 'assigned' }) // assigned to c1
+    token.auth = bearerCaller('token-intruder', state.server.client)
+    expect((await patch('in_progress')).status).toBe(403)
+    expect(state.admin.where('bookings', 'update')).toHaveLength(0)
+  })
+
+  it('the assigned contractor using a token can start the job', async () => {
+    setup({ status: 'assigned' })
+    token.auth = bearerCaller('c1', state.server.client)
+    expect((await patch('in_progress')).status).toBe(200)
+    expect(state.admin.where('bookings', 'update')).toHaveLength(1)
   })
 })

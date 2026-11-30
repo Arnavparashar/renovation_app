@@ -1,12 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { fakeSupabase, type Call } from '@/test/fake-supabase'
+import { bearerCaller } from '@/test/token-auth'
 
 const state = vi.hoisted(() => ({ server: null as any, admin: null as any }))
 const razorpay = vi.hoisted(() => ({ createRazorpayOrder: vi.fn() }))
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => state.server.client }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.admin.client }))
 vi.mock('@/lib/razorpay', () => razorpay)
+const token = vi.hoisted(() => ({ auth: null as unknown }))
+vi.mock('@/lib/supabase/request-auth', async (importActual) =>
+  (await import('@/test/token-auth')).tokenAuthMock(token, await importActual()),
+)
 
 import { POST } from './route'
 
@@ -84,5 +89,46 @@ describe('POST /api/payments/milestone (T2.10)', () => {
     const { status, body } = await pay()
     expect(status).toBe(500)
     expect(body).not.toHaveProperty('razorpay')
+  })
+})
+
+describe('POST /api/payments/milestone: mobile token callers (T8.3b)', () => {
+  afterEach(() => {
+    token.auth = null
+  })
+
+  /** Like setup(), but the booking only comes back when the query is scoped to its real owner h1. */
+  const setupOwnedBy = (owner: string) => {
+    setup()
+    const base = state.admin
+    state.admin = fakeSupabase((c: Call) => {
+      if (c.table === 'bookings') {
+        const scopedTo = c.filters.find(([k, col]) => k === 'eq' && col === 'homeowner_id')?.[2]
+        return scopedTo === owner
+          ? { data: { id: BOOKING, homeowner_id: owner, booking_type: 'project', status: 'in_progress' } }
+          : { data: null }
+      }
+      if (c.table === 'milestones') return { data: { id: 'm1', status: 'completed', amount: 30000 } }
+      if (c.table === 'payments' && c.op === 'select') return { data: null }
+      return {}
+    })
+    return base
+  }
+
+  it("a token user cannot pay (or open an order on) another user's booking", async () => {
+    setupOwnedBy('h1')
+    token.auth = bearerCaller('token-intruder', state.server.client)
+    const { status } = await pay()
+    expect(status).toBe(404)
+    expect(state.admin.filterValue(state.admin.where('bookings')[0], 'eq', 'homeowner_id')).toBe('token-intruder')
+    expect(razorpay.createRazorpayOrder).not.toHaveBeenCalled()
+    expect(state.admin.where('payments', 'upsert')).toHaveLength(0)
+  })
+
+  it('the owner using a token gets an order for the stored amount', async () => {
+    setupOwnedBy('h1')
+    token.auth = bearerCaller('h1', state.server.client)
+    expect((await pay()).status).toBe(200)
+    expect(razorpay.createRazorpayOrder).toHaveBeenCalledTimes(1)
   })
 })

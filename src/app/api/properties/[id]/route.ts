@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest } from '@/lib/supabase/request-auth'
 import { propertySchema } from '@/lib/maintenance/schemas'
 
 /** PATCH /api/properties/:id — edit one of your homes. RLS limits this to the owner. */
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest()
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   const body = await req.json().catch(() => null)
   const parsed = propertySchema.partial().safeParse(body)
@@ -36,11 +35,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
  * membership are kept (the history depends on them) and the customer is told why.
  */
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await authenticateRequest()
+  if (auth.kind !== 'user') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  // User-scoped client (cookie session or verified bearer token): RLS applies.
+  const { user, supabase } = auth
 
   const { data: own } = await supabase
     .from('customer_properties')

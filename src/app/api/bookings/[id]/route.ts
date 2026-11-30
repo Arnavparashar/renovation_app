@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authenticateRequest, isMfaAdminRequest } from '@/lib/supabase/request-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isMfaAdmin } from '@/lib/auth/mfa'
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -10,10 +9,8 @@ interface RouteContext {
 export async function GET(_request: NextRequest, { params }: RouteContext) {
   const { id } = await params
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const auth = await authenticateRequest()
+  const user = auth.kind === 'user' ? auth.user : null
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const adminSupabase = createAdminClient()
@@ -42,7 +39,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     query = query.eq('homeowner_id', user.id)
   } else if (profile.role === 'contractor') {
     query = query.eq('contractor_id', user.id)
-  } else if (!(await isMfaAdmin(supabase, profile.role))) {
+  } else if (!(await isMfaAdminRequest(auth, profile.role))) {
     // Only an MFA-verified admin sees any booking.
     return NextResponse.json(
       { error: 'MFA verification required. Please complete two-factor authentication.' },
