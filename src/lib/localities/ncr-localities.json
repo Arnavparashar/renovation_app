@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-02",
+  "sources": [
+    {
+      "id": "wikipedia-dwarka",
+      "title": "Dwarka, Delhi (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Dwarka,_Delhi",
+      "licence": "CC BY-SA 4.0 (facts only: sector numbers; no text copied)",
+      "retrieved": "2026-12-02",
+      "used": "Dwarka Sub-City sectors 1 to 29; Sector 16-C named"
+    },
+    {
+      "id": "wikipedia-faridabad",
+      "title": "Faridabad (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Faridabad",
+      "licence": "CC BY-SA 4.0 (facts only: sector numbers; no text copied)",
+      "retrieved": "2026-12-02",
+      "used": "Greater Faridabad sectors 66 to 89 (66–74 industrial, 75–89 residential)"
+    }
+  ],
+  "notIncluded": [
+    "Noida sectors: Wikipedia gives a count (168 residential sectors, 2021), not the list of numbers",
+    "Greater Noida numbered and Greek-letter sectors: named (Alpha, Beta, Gamma, Delta, Mu, Omicron, Xi, Tau) but not enumerated",
+    "Greater Noida West sectors: only 1, 2, 3, 4, 10, 12, 16B, 16C mentioned in passing; no full list",
+    "Gurugram sectors: Wikipedia gives a count (115), not the numbers; sector 13 is reported as a later addition",
+    "DLF City Phases 1–5 (Gurugram): no source page available",
+    "Faridabad sectors below 66: not stated",
+    "Rohini sectors (Delhi): no range stated",
+    "Vaishali and Vasundhara sectors (Ghaziabad): no source page available",
+    "Named localities: the India Post pincode directory CSV was not supplied to this build"
+  ],
+  "localities": [
+    {
+      "name": "Dwarka Sector 1",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 2",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 3",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 4",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 5",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 6",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 7",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 8",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 9",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 10",
+      "city": "Delhi",
+      "kind": "sector",
+      "popular": true
+    },
+    {
+      "name": "Dwarka Sector 11",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 12",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 13",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 14",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 15",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 16",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 16C",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 17",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 18",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 19",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 20",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 21",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 22",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 23",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 24",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 25",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 26",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 27",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 28",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Dwarka Sector 29",
+      "city": "Delhi",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 66",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 67",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 68",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 69",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 70",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 71",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 72",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 73",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 74",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 75",
+      "city": "Faridabad",
+      "kind": "sector",
+      "popular": true
+    },
+    {
+      "name": "Sector 76",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 77",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 78",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 79",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 80",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 81",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 82",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 83",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 84",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 85",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 86",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 87",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 88",
+      "city": "Faridabad",
+      "kind": "sector"
+    },
+    {
+      "name": "Sector 89",
+      "city": "Faridabad",
+      "kind": "sector"
+    }
+  ]
+}
