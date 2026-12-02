@@ -66,6 +66,23 @@ describe('India Post directory', () => {
   })
 })
 
+describe('unverified entries', () => {
+  it('are flagged, and verified entries win on duplicates', () => {
+    const d = buildDataset({ generatedAt: '2026-12-02' })
+    const dwarka10 = d.localities.find((l) => l.name === 'Dwarka Sector 10')
+    expect(dwarka10?.unverified).toBeUndefined()
+    const noida62 = d.localities.find((l) => l.name === 'Sector 62' && l.city === 'Noida')
+    expect(noida62?.unverified).toBe(true)
+    expect(d.sources.map((s) => s.id)).toContain('unverified-general-knowledge')
+  })
+
+  it('cover every NCR city', () => {
+    const d = buildDataset({ generatedAt: '2026-12-02' })
+    const cities = new Set(d.localities.map((l) => l.city))
+    expect(Array.from(cities).sort()).toEqual(['Delhi', 'Faridabad', 'Ghaziabad', 'Greater Noida', 'Gurugram', 'Noida'])
+  })
+})
+
 describe('committed dataset', () => {
   it('has version 1, sources, and only the six NCR cities', () => {
     expect(dataset.version).toBe(1)

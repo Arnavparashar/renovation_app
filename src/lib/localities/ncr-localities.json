@@ -17,9 +17,18 @@
       "licence": "CC BY-SA 4.0 (facts only: sector numbers; no text copied)",
       "retrieved": "2026-12-02",
       "used": "Greater Faridabad sectors 66 to 89 (66–74 industrial, 75–89 residential)"
+    },
+    {
+      "id": "unverified-general-knowledge",
+      "title": "Written from general knowledge (unverified, review later)",
+      "url": "",
+      "licence": "n/a (no source text used)",
+      "retrieved": "2026-12-02",
+      "used": "Sector ranges and well-known localities not yet confirmed by a source; every entry has `unverified: true`"
     }
   ],
   "notIncluded": [
+    "Unverified entries (unverified: true) fill the gaps below until a source confirms them:",
     "Noida sectors: Wikipedia gives a count (168 residential sectors, 2021), not the list of numbers",
     "Greater Noida numbered and Greek-letter sectors: named (Alpha, Beta, Gamma, Delta, Mu, Omicron, Xi, Tau) but not enumerated",
     "Greater Noida West sectors: only 1, 2, 3, 4, 10, 12, 16B, 16C mentioned in passing; no full list",
@@ -28,9 +37,87 @@
     "Faridabad sectors below 66: not stated",
     "Rohini sectors (Delhi): no range stated",
     "Vaishali and Vasundhara sectors (Ghaziabad): no source page available",
-    "Named localities: the India Post pincode directory CSV was not supplied to this build"
+    "Named localities from the India Post pincode directory: CSV not supplied to this build"
   ],
   "localities": [
+    {
+      "name": "Anand Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Ashok Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Badarpur",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Burari",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Chanakyapuri",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Chhattarpur",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Chittaranjan Park",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Civil Lines",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Connaught Place",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Daryaganj",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Defence Colony",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Dilshad Garden",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Dwarka",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
     {
       "name": "Dwarka Sector 1",
       "city": "Delhi",
@@ -183,6 +270,1083 @@
       "kind": "sector"
     },
     {
+      "name": "East of Kailash",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Friends Colony",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Golf Links",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Govindpuri",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Greater Kailash",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Greater Kailash 1",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Kailash 2",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Green Park",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Hauz Khas",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Janakpuri",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Jangpura",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Jasola",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Jor Bagh",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kailash Colony",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kalkaji",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kamla Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Karkardooma",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Karol Bagh",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kirti Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Krishna Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Lajpat Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Laxmi Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Lodhi Colony",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mahipalpur",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Malviya Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mayur Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mayur Vihar Phase 1",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Mayur Vihar Phase 2",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Mayur Vihar Phase 3",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Mehrauli",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Model Town",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mukherjee Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Munirka",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Najafgarh",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Narela",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nehru Place",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "New Friends Colony",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nizamuddin",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Okhla",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Paharganj",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Palam",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Panchsheel Park",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Paschim Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Patel Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Patparganj",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Pitampura",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Preet Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Punjabi Bagh",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Rajendra Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Rajouri Garden",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "RK Puram",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Rohini",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 1",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 2",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 3",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 4",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 5",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 6",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 7",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Rohini Sector 8",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 9",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 10",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 11",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 12",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 13",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 14",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 15",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 16",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 17",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 18",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 19",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 20",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 21",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 22",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 23",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 24",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 25",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 26",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 27",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 28",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 29",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 30",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 31",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 32",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 33",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 34",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 35",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 36",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 37",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Rohini Sector 38",
+      "city": "Delhi",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Safdarjung Enclave",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Saket",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Sangam Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sarita Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shahdara",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shakti Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shalimar Bagh",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sheikh Sarai",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "South Extension",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sukhdev Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sunder Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Tilak Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Tughlakabad",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Uttam Nagar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vasant Kunj",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vasant Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vikaspuri",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vivek Vihar",
+      "city": "Delhi",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Ballabgarh",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Greater Faridabad",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "NIT Faridabad",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Old Faridabad",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sainik Colony",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sector 1",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 2",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 3",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 4",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 5",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 6",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 7",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 8",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 9",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 10",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 11",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 12",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 13",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 14",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 15",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 15A",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 16",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 17",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 18",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 19",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 20",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 21",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 22",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 23",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 24",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 25",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 26",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 27",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 28",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 29",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 30",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 31",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 32",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 33",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 34",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 35",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 36",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 37",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 38",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 39",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 40",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 41",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 42",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 43",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 44",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 45",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 46",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 47",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 48",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 49",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 50",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 51",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 52",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 53",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 54",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 55",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 56",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 57",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 58",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 59",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 60",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 61",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 62",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 63",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 64",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 65",
+      "city": "Faridabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
       "name": "Sector 66",
       "city": "Faridabad",
       "kind": "sector"
@@ -302,6 +1466,2729 @@
       "name": "Sector 89",
       "city": "Faridabad",
       "kind": "sector"
+    },
+    {
+      "name": "Surajkund",
+      "city": "Faridabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Abhay Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Abhay Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Abhay Khand 3",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Ahinsa Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Ahinsa Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Crossings Republik",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Govindpuram",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Gyan Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Gyan Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Gyan Khand 3",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Gyan Khand 4",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Indirapuram",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Kaushambi",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kavi Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Lal Kuan",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Loni",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Modinagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mohan Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Muradnagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nehru Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Niti Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Niti Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Niti Khand 3",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nyay Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nyay Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nyay Khand 3",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Pratap Vihar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Raj Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Raj Nagar Extension",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Rajendra Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sahibabad",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shakti Khand 1",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shakti Khand 2",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shakti Khand 3",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shakti Khand 4",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shalimar Garden",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Shastri Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Siddharth Vihar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Vaishali Sector 1",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali Sector 2",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali Sector 3",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali Sector 4",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali Sector 5",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vaishali Sector 6",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 1",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 2",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 3",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 4",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 5",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 6",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 7",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 8",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 9",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 10",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 11",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 12",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 13",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 14",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 15",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 16",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 17",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 18",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vasundhara Sector 19",
+      "city": "Ghaziabad",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Vijay Nagar",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Wave City",
+      "city": "Ghaziabad",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Alpha 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Alpha 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Beta 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Beta 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Chi 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Chi 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Chi 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Chi 4",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Chi 5",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Delta 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Delta 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Delta 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Eta 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Eta 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Gamma 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Gamma 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Gaur City 1",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Gaur City 2",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Greater Noida West Sector 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 4",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 10",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 12",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 16",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 16B",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Greater Noida West Sector 16C",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Jaypee Greens",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Kasna",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Knowledge Park 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Knowledge Park 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Knowledge Park 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Knowledge Park 4",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Knowledge Park 5",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Mu 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Mu 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Noida Extension",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Omega 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omega 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omega 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omicron 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omicron 1A",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omicron 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Omicron 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Pari Chowk",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Phi 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Phi 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Phi 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Phi 4",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Pi 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Pi 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sigma 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sigma 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sigma 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sigma 4",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Surajpur",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Swarn Nagri",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Techzone 4",
+      "city": "Greater Noida",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Xu 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Xu 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Xu 3",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Zeta 1",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Zeta 2",
+      "city": "Greater Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Ardee City",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Cyber City",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "DLF Phase 1",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "DLF Phase 2",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "DLF Phase 3",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "DLF Phase 4",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "DLF Phase 5",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Dwarka Expressway",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Golf Course Extension Road",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Golf Course Road",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Malibu Towne",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Manesar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Mayfield Garden",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "MG Road",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "New Palam Vihar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Nirvana Country",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Old Gurugram",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Palam Vihar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Rajiv Nagar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sector 1",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 2",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 3",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 4",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 5",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 6",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 7",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 8",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 9",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 10",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 10A",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 11",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 12",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 13",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 14",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 15",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 16",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 17",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 18",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 19",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 20",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 21",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 22",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 23",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 24",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 25",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 26",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 27",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 28",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 29",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 30",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 31",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 32",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 33",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 34",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 35",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 36",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 37",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 37C",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 37D",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 38",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 39",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 40",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 41",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 42",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 43",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 44",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 45",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 46",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 47",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 48",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 49",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 50",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 51",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 52",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 53",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 54",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 55",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 56",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 57",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 58",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 59",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 60",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 61",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 62",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 63",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 64",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 65",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 66",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 67",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 68",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 69",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 70",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 71",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 72",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 73",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 74",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 75",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 76",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 77",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 78",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 79",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 80",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 81",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 82",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 83",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 84",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 85",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 86",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 87",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 88",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 89",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 90",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 91",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 92",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 93",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 94",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 95",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 96",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 97",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 98",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 99",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 100",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 101",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 102",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 103",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 104",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 105",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 106",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 107",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 108",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 109",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 110",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 111",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 112",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 113",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 114",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 115",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Shivaji Nagar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sohna",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sohna Road",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "South City 1",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "South City 2",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sun City",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sushant Lok 1",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sushant Lok 2",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sushant Lok 3",
+      "city": "Gurugram",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Udyog Vihar",
+      "city": "Gurugram",
+      "kind": "locality",
+      "unverified": true
+    },
+    {
+      "name": "Sector 1",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 2",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 3",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 4",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 5",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 6",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 7",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 8",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 9",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 10",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 11",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 12",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 13",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 14",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 15",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 15A",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 16",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 16A",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 16B",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 17",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 18",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 19",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 20",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 21",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 21A",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 22",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 23",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 24",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 25",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 26",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 27",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 28",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 29",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 30",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 31",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 32",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 33",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 34",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 35",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 36",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 37",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 38",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 38A",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 39",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 40",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 41",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 42",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 43",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 44",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 45",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 46",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 47",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 48",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 49",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 50",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Sector 51",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 52",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 53",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 54",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 55",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 56",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 57",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 58",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 59",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 60",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 61",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 62",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true,
+      "popular": true
+    },
+    {
+      "name": "Sector 63",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 64",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 65",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 66",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 67",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 68",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 69",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 70",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 71",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 72",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 73",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 74",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 75",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 76",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 77",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 78",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 79",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 80",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 81",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 82",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 83",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 84",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 85",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 86",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 87",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 88",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 89",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 90",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 91",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 92",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 93",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 94",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 95",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 96",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 97",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 98",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 99",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 100",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 101",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 102",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 103",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 104",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 105",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 106",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 107",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 108",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 109",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 110",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 111",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 112",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 113",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 114",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 115",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 116",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 117",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 118",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 119",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 120",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 121",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 122",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 123",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 124",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 125",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 126",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 127",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 128",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 129",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 130",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 131",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 132",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 133",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 134",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 135",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 136",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 137",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 138",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 139",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 140",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 141",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 142",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 143",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 144",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 145",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 146",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 147",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 148",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 149",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 150",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 151",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 152",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 153",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 154",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 155",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 156",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 157",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 158",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 159",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 160",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 161",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 162",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 163",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 164",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 165",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 166",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 167",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
+    },
+    {
+      "name": "Sector 168",
+      "city": "Noida",
+      "kind": "sector",
+      "unverified": true
     }
   ]
 }

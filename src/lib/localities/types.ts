@@ -13,6 +13,8 @@ export interface Locality {
   kind: 'sector' | 'locality'
   /** Shown first when the field is empty. */
   popular?: boolean
+  /** Written from general knowledge, not from a checked source: review later (docs/POLISH.md). */
+  unverified?: true
 }
 
 export interface LocalitySource {

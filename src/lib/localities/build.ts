@@ -72,6 +72,9 @@ export const POPULAR: { name: string; city: NcrCity }[] = [
   { name: 'Sohna Road', city: 'Gurugram' },
   { name: 'DLF Phase 1', city: 'Gurugram' },
   { name: 'Sector 62', city: 'Noida' },
+  { name: 'Sector 50', city: 'Noida' },
+  { name: 'Golf Course Road', city: 'Gurugram' },
+  { name: 'Alpha 1', city: 'Greater Noida' },
   { name: 'Greater Noida West', city: 'Greater Noida' },
   { name: 'Sector 75', city: 'Faridabad' },
 ]
@@ -83,6 +86,242 @@ export function sectorLocalities(ranges: SectorRange[] = VERIFIED_SECTORS): Loca
     for (const x of r.extra ?? []) out.push({ name: `${r.prefix} ${x}`, city: r.city, kind: 'sector' })
   }
   return out
+}
+
+// ── Unverified (owner decision 2026-12-02) ───────────────────────────────────────────────────────
+// Written from general knowledge so every NCR city has suggestions now. NOT checked against a
+// source: some numbers may not exist and some places may be missing. Free text is always allowed,
+// so a wrong or missing entry never blocks anyone. Review later (app docs/POLISH.md › item 3).
+
+export const UNVERIFIED_SOURCE: LocalitySource = {
+  id: 'unverified-general-knowledge',
+  title: 'Written from general knowledge (unverified, review later)',
+  url: '',
+  licence: 'n/a (no source text used)',
+  retrieved: '2026-12-02',
+  used: 'Sector ranges and well-known localities not yet confirmed by a source; every entry has `unverified: true`',
+}
+
+const range = (prefix: string, city: NcrCity, from: number, to: number, extra: string[] = []): SectorRange => ({
+  prefix,
+  city,
+  from,
+  to,
+  extra,
+  source: UNVERIFIED_SOURCE.id,
+})
+
+export const UNVERIFIED_SECTORS: SectorRange[] = [
+  range('Sector', 'Noida', 1, 168, ['15A', '16A', '16B', '21A', '38A']),
+  range('Sector', 'Gurugram', 1, 115, ['10A', '37C', '37D']),
+  range('Sector', 'Faridabad', 1, 65, ['15A']),
+  range('Rohini Sector', 'Delhi', 1, 38),
+  range('Vaishali Sector', 'Ghaziabad', 1, 6),
+  range('Vasundhara Sector', 'Ghaziabad', 1, 19),
+  range('Greater Noida West Sector', 'Greater Noida', 1, 4, ['10', '12', '16', '16B', '16C']),
+  range('Knowledge Park', 'Greater Noida', 1, 5),
+  range('DLF Phase', 'Gurugram', 1, 5),
+  range('Sushant Lok', 'Gurugram', 1, 3),
+  range('South City', 'Gurugram', 1, 2),
+  range('Mayur Vihar Phase', 'Delhi', 1, 3),
+  range('Greater Kailash', 'Delhi', 1, 2),
+]
+
+/** Greater Noida's Greek-letter sectors with their numbered parts. */
+const GREEK: [string, string[]][] = [
+  ['Alpha', ['1', '2']],
+  ['Beta', ['1', '2']],
+  ['Gamma', ['1', '2']],
+  ['Delta', ['1', '2', '3']],
+  ['Mu', ['1', '2']],
+  ['Pi', ['1', '2']],
+  ['Chi', ['1', '2', '3', '4', '5']],
+  ['Phi', ['1', '2', '3', '4']],
+  ['Omega', ['1', '2', '3']],
+  ['Omicron', ['1', '1A', '2', '3']],
+  ['Zeta', ['1', '2']],
+  ['Eta', ['1', '2']],
+  ['Sigma', ['1', '2', '3', '4']],
+  ['Xu', ['1', '2', '3']],
+]
+
+const named = (city: NcrCity, names: string[]) => names.map((name) => ({ name, city }))
+
+export const UNVERIFIED_NAMED: { name: string; city: NcrCity }[] = [
+  ...named('Delhi', [
+    'Saket',
+    'Lajpat Nagar',
+    'Hauz Khas',
+    'Green Park',
+    'Defence Colony',
+    'South Extension',
+    'Kailash Colony',
+    'East of Kailash',
+    'Chittaranjan Park',
+    'Greater Kailash',
+    'Malviya Nagar',
+    'Sheikh Sarai',
+    'Panchsheel Park',
+    'Vasant Kunj',
+    'Vasant Vihar',
+    'Munirka',
+    'RK Puram',
+    'Safdarjung Enclave',
+    'Chhattarpur',
+    'Mehrauli',
+    'Kalkaji',
+    'Nehru Place',
+    'Govindpuri',
+    'Okhla',
+    'Jasola',
+    'Sarita Vihar',
+    'Sukhdev Vihar',
+    'Friends Colony',
+    'New Friends Colony',
+    'Jangpura',
+    'Nizamuddin',
+    'Lodhi Colony',
+    'Jor Bagh',
+    'Golf Links',
+    'Sunder Nagar',
+    'Chanakyapuri',
+    'Connaught Place',
+    'Karol Bagh',
+    'Rajendra Nagar',
+    'Patel Nagar',
+    'Kirti Nagar',
+    'Rajouri Garden',
+    'Tilak Nagar',
+    'Janakpuri',
+    'Vikaspuri',
+    'Uttam Nagar',
+    'Punjabi Bagh',
+    'Paschim Vihar',
+    'Pitampura',
+    'Shalimar Bagh',
+    'Ashok Vihar',
+    'Model Town',
+    'Mukherjee Nagar',
+    'Kamla Nagar',
+    'Civil Lines',
+    'Shakti Nagar',
+    'Burari',
+    'Narela',
+    'Rohini',
+    'Dwarka',
+    'Palam',
+    'Mahipalpur',
+    'Najafgarh',
+    'Laxmi Nagar',
+    'Preet Vihar',
+    'Patparganj',
+    'Mayur Vihar',
+    'Karkardooma',
+    'Anand Vihar',
+    'Vivek Vihar',
+    'Krishna Nagar',
+    'Shahdara',
+    'Dilshad Garden',
+    'Daryaganj',
+    'Paharganj',
+    'Sangam Vihar',
+    'Tughlakabad',
+    'Badarpur',
+  ]),
+  ...named('Ghaziabad', [
+    'Indirapuram',
+    'Raj Nagar Extension',
+    'Raj Nagar',
+    'Crossings Republik',
+    'Vaishali',
+    'Vasundhara',
+    'Kaushambi',
+    'Vijay Nagar',
+    'Kavi Nagar',
+    'Shastri Nagar',
+    'Nehru Nagar',
+    'Govindpuram',
+    'Sahibabad',
+    'Mohan Nagar',
+    'Pratap Vihar',
+    'Siddharth Vihar',
+    'Shalimar Garden',
+    'Rajendra Nagar',
+    'Ahinsa Khand 1',
+    'Ahinsa Khand 2',
+    'Niti Khand 1',
+    'Niti Khand 2',
+    'Niti Khand 3',
+    'Shakti Khand 1',
+    'Shakti Khand 2',
+    'Shakti Khand 3',
+    'Shakti Khand 4',
+    'Nyay Khand 1',
+    'Nyay Khand 2',
+    'Nyay Khand 3',
+    'Gyan Khand 1',
+    'Gyan Khand 2',
+    'Gyan Khand 3',
+    'Gyan Khand 4',
+    'Abhay Khand 1',
+    'Abhay Khand 2',
+    'Abhay Khand 3',
+    'Lal Kuan',
+    'Loni',
+    'Modinagar',
+    'Muradnagar',
+    'Wave City',
+  ]),
+  ...named('Gurugram', [
+    'Sohna Road',
+    'Golf Course Road',
+    'Golf Course Extension Road',
+    'MG Road',
+    'Cyber City',
+    'Udyog Vihar',
+    'Palam Vihar',
+    'New Palam Vihar',
+    'Nirvana Country',
+    'Sun City',
+    'Malibu Towne',
+    'Ardee City',
+    'Mayfield Garden',
+    'Rajiv Nagar',
+    'Shivaji Nagar',
+    'Old Gurugram',
+    'Dwarka Expressway',
+    'Manesar',
+    'Sohna',
+  ]),
+  ...named('Greater Noida', [
+    'Greater Noida West',
+    'Noida Extension',
+    'Pari Chowk',
+    'Gaur City 1',
+    'Gaur City 2',
+    'Techzone 4',
+    'Jaypee Greens',
+    'Swarn Nagri',
+    'Surajpur',
+    'Kasna',
+  ]),
+  ...named('Faridabad', [
+    'Greater Faridabad',
+    'NIT Faridabad',
+    'Old Faridabad',
+    'Ballabgarh',
+    'Surajkund',
+    'Sainik Colony',
+  ]),
+]
+
+export function unverifiedLocalities(): Locality[] {
+  const sectors = sectorLocalities(UNVERIFIED_SECTORS)
+  const greek = GREEK.flatMap(([name, parts]) =>
+    parts.map((n) => ({ name: `${name} ${n}`, city: 'Greater Noida' as NcrCity, kind: 'sector' as const })),
+  )
+  const places = UNVERIFIED_NAMED.map((p) => ({ ...p, kind: 'locality' as const }))
+  return [...sectors, ...greek, ...places].map((l) => ({ ...l, unverified: true as const }))
 }
 
 // ── India Post pincode directory ─────────────────────────────────────────────────────────────────
@@ -219,7 +458,11 @@ export function buildDataset({
   indiaPostSource?: LocalitySource
 }): LocalityDataset {
   const seen = new Map<string, Locality>()
-  for (const l of [...sectorLocalities(), ...(indiaPost ? indiaPostLocalities(indiaPost) : [])]) {
+  for (const l of [
+    ...sectorLocalities(),
+    ...(indiaPost ? indiaPostLocalities(indiaPost) : []),
+    ...unverifiedLocalities(),
+  ]) {
     const key = `${l.city}|${l.name.toLowerCase()}`
     if (!seen.has(key)) seen.set(key, l)
   }
@@ -230,13 +473,15 @@ export function buildDataset({
   const localities = Array.from(seen.values()).sort(
     (a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name, 'en', { numeric: true }),
   )
-  const notIncluded = indiaPost
-    ? NOT_INCLUDED
-    : [...NOT_INCLUDED, 'Named localities: the India Post pincode directory CSV was not supplied to this build']
+  const notIncluded = [
+    'Unverified entries (unverified: true) fill the gaps below until a source confirms them:',
+    ...NOT_INCLUDED,
+    ...(indiaPost ? [] : ['Named localities from the India Post pincode directory: CSV not supplied to this build']),
+  ]
   return {
     version: 1,
     generatedAt,
-    sources: indiaPostSource ? [...SECTOR_SOURCES, indiaPostSource] : SECTOR_SOURCES,
+    sources: [...SECTOR_SOURCES, ...(indiaPostSource ? [indiaPostSource] : []), UNVERIFIED_SOURCE],
     notIncluded,
     localities,
   }
