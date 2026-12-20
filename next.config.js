@@ -1,3 +1,9 @@
+// next.config.js is CommonJS, so require() is the only option here.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { resolveAppUrl, devOrigins } = require('./app-url.config')
+
+const APP_URL = resolveAppUrl(process.env)
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Provide placeholder values so Next.js static analysis
@@ -7,7 +13,8 @@ const nextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key',
     NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_placeholder',
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    // Resolved in app-url.config.js: a Vercel production build fails if this is missing or localhost.
+    NEXT_PUBLIC_APP_URL: APP_URL,
   },
 
   // Disable source maps in production builds — prevents exposing server-side
@@ -20,10 +27,7 @@ const nextConfig = {
     // NEXT_PUBLIC_APP_URL (e.g. https://homeserveai.com).  We strip the protocol
     // so Next.js receives the bare host[:port] string it expects.
     serverActions: {
-      allowedOrigins: [
-        'localhost:3000',
-        ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL.replace(/^https?:\/\//, '')] : []),
-      ],
+      allowedOrigins: [...new Set([...devOrigins(process.env), APP_URL.replace(/^https?:\/\//, '')])],
     },
   },
 

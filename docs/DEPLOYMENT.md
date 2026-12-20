@@ -64,20 +64,20 @@ On first visit to `/admin`, an admin is sent to `/admin/mfa/setup` to enrol TOTP
 
 Set these in Vercel → Project Settings → Environment Variables. Locally, copy `.env.example` to `.env.local`.
 
-| Variable                                                                                   | Scope             | Used for                                                                                              |
-| ------------------------------------------------------------------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | Public            | Supabase connection                                                                                   |
-| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **Server secret** | Server-side admin client, `scripts/set-role.mjs`                                                      |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | Public            | Razorpay Checkout                                                                                     |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | Server secret     | Orders and refunds                                                                                    |
-| `RAZORPAY_WEBHOOK_SECRET`                                                                  | Server secret     | Webhook signature check                                                                               |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | Server            | Email                                                                                                 |
-| `LEADS_NOTIFY_EMAIL`                                                                       | Server            | Inbox that receives an email for every new lead; empty = none sent                                    |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | Server            | SMS and WhatsApp                                                                                      |
-| `NEXT_PUBLIC_APP_URL`                                                                      | Public            | Absolute URLs, SEO, server-action allowed origin                                                      |
-| `NEXT_PUBLIC_ANALYTICS_ENABLED`                                                            | Public            | `true` turns on Vercel Web Analytics; leave unset until the DPDP consent question (PRD Q3) is settled |
-| `CRON_SECRET`                                                                              | Server secret     | Bearer token Vercel Cron sends to `/api/cron/memberships`                                             |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | Server secret     | Optional. Distributed rate limiting; without them each instance uses its own in-memory limiter        |
+| Variable                                                                                   | Scope             | Used for                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | Public            | Supabase connection                                                                                                      |
+| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **Server secret** | Server-side admin client, `scripts/set-role.mjs`                                                                         |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | Public            | Razorpay Checkout                                                                                                        |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | Server secret     | Orders and refunds                                                                                                       |
+| `RAZORPAY_WEBHOOK_SECRET`                                                                  | Server secret     | Webhook signature check                                                                                                  |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | Server            | Email                                                                                                                    |
+| `LEADS_NOTIFY_EMAIL`                                                                       | Server            | Inbox that receives an email for every new lead; empty = none sent                                                       |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | Server            | SMS and WhatsApp                                                                                                         |
+| `NEXT_PUBLIC_APP_URL`                                                                      | Public            | Absolute URLs, SEO, server-action allowed origin. A Vercel production build fails if it is unset, localhost or not https |
+| `NEXT_PUBLIC_ANALYTICS_ENABLED`                                                            | Public            | `true` turns on Vercel Web Analytics; leave unset until the DPDP consent question (PRD Q3) is settled                    |
+| `CRON_SECRET`                                                                              | Server secret     | Bearer token Vercel Cron sends to `/api/cron/memberships`                                                                |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | Server secret     | Optional. Distributed rate limiting; without them each instance uses its own in-memory limiter                           |
 
 Full details: [AGENTS.md › Env variables](../AGENTS.md#env-variables-names-only).
 

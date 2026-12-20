@@ -370,6 +370,25 @@ Agents never hold production credentials. The owner runs every command that need
    - Put the production URL and keys in `.env.local` and in Vercel (the service-role key only server-side).
 8. **Agent:** `npx supabase gen types typescript --linked > src/types/database.ts` once linked (or `--local`; the schemas are identical after the push).
 
+### 11.1 Backups and restore
+
+Status (audit row 28): the tooling and the drill below exist; **none of it has been run against production yet, and the dashboard settings in step A are not confirmed.** Production holds almost no data today (§11 step 3), so now is the cheapest time to prove the restore path.
+
+**A. Backups Supabase manages (owner, dashboard).** Open Dashboard → Database → Backups. Check which plan the project is on and what it offers: daily backups and point-in-time recovery (PITR) depend on the plan, and PITR is a paid add-on. Before launch, turn on PITR, or at least daily backups, and write the retention window in the Change log. Our proposed targets, for the owner to accept or change: lose at most 24 hours of data with daily backups, or minutes with PITR; be restored within a working day.
+
+**B. Our own logical backup (owner, own terminal).** `bash scripts/db-backup.sh` (after `npx supabase login` and `link`) writes `roles.sql`, `schema.sql`, `data.sql` and `SHA256SUMS` to `../../supabase-backups/<date-time>/`, outside the repo (Q-DB4). It refuses to write inside the repo. `--dry-run` shows what it would do. Run it before every `supabase db push` and weekly until step A is confirmed; keep a second copy off the machine. Dumps hold customer data: never commit, email or paste them.
+
+**C. Storage objects are not in a database dump.** Photos and media in the buckets (§7) are only referenced by rows. Back them up separately (Dashboard → Storage, or the Storage API with the service-role key from the owner's terminal), or accept that a database restore leaves them as they are.
+
+**D. Restore drill (do it once, then after any big schema change).** Always into a **local** database, never over production:
+
+1. `npx supabase start` (Docker running), then `npx supabase db reset` for an empty local stack.
+2. Load the newest backup: `psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" --single-transaction -v ON_ERROR_STOP=1 -f roles.sql -f schema.sql -c "SET session_replication_role = replica" -f data.sql` (roles and schema may report objects that already exist locally; for a clean check, restore into a fresh Postgres 17 container instead).
+3. Compare with production: row counts for the main tables (`user_profiles`, `bookings`, `payments`, `reviews`), the RLS flag on every table, and `npx supabase test db supabase/tests/database`.
+4. Record the date, the backup used, the time taken and any error in the Change log.
+
+Real recovery from a live incident (wrong data, bad migration) is in `docs/INCIDENT_RESPONSE.md`; restoring into the production project itself is a decision for the owner, taken with Supabase support or the dashboard restore, not a script.
+
 ---
 
 ## 12. Open questions
