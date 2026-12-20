@@ -11,6 +11,8 @@ export interface Call {
   table: string
   op: Op
   payload?: any
+  /** Column list passed to the last `select(...)`, when one was given. */
+  columns?: string
   filters: Array<[kind: string, column: string, value: unknown]>
 }
 
@@ -28,7 +30,7 @@ export function fakeSupabase(
     const call: Call = { table, op: 'select', filters: [] }
     const builder: any = {
       // select() after insert/update/delete only shapes the returned columns, so it keeps the op
-      select: () => builder,
+      select: (columns?: string) => ((call.columns = columns), builder),
       insert: (payload: unknown) => ((call.op = 'insert'), (call.payload = payload), builder),
       update: (payload: unknown) => ((call.op = 'update'), (call.payload = payload), builder),
       upsert: (payload: unknown) => ((call.op = 'upsert'), (call.payload = payload), builder),

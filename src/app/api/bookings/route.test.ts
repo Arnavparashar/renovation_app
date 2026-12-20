@@ -21,10 +21,16 @@ const service = {
   price_unit: 'fixed',
 }
 
-const setup = (firstMilestone: object | null) => {
+const setup = (firstMilestone: object | null, opts: { role?: string; serviceActive?: boolean } = {}) => {
+  const { role = 'homeowner', serviceActive = true } = opts
   state.server = fakeSupabase(() => ({}), { id: 'home-1', email: 'h@example.com' })
   const responder: Responder = (c) => {
-    if (c.table === 'services') return { data: service }
+    // Like the database: an inactive (or unknown) service doesn't match the is_active = true filter.
+    if (c.table === 'services') {
+      const wantsActive = state.admin.filterValue(c, 'eq', 'is_active') === true
+      return serviceActive || !wantsActive ? { data: service } : { error: { code: 'PGRST116' } }
+    }
+    if (c.table === 'user_profiles' && c.columns === 'role') return { data: { role } }
     if (c.table === 'bookings' && c.op === 'insert') return { data: { id: 'b1', booking_number: 'HSA-1' } }
     if (c.table === 'milestones' && c.op === 'select') return { data: firstMilestone }
     if (c.table === 'user_profiles') return { data: { full_name: 'Asha', phone: '9999999999' } }
@@ -94,5 +100,38 @@ describe('POST /api/bookings: first payment', () => {
     expect(status).toBe(201)
     expect(razorpay.createRazorpayOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 200000 }))
     expect(state.admin.where('milestones')).toHaveLength(0)
+  })
+})
+
+describe('POST /api/bookings: who can book what', () => {
+  it('rejects an inactive or unknown service with 404 and writes nothing', async () => {
+    setup(null, { serviceActive: false })
+    const { status, body } = await create('instant')
+
+    expect(status).toBe(404)
+    expect(body.error).toBe('Service not found')
+    const [svc] = state.admin.where('services')
+    expect(state.admin.filterValue(svc, 'eq', 'is_active')).toBe(true)
+    expect(state.admin.where('bookings')).toHaveLength(0)
+    expect(razorpay.createRazorpayOrder).not.toHaveBeenCalled()
+  })
+
+  it.each(['contractor', 'admin'])(
+    'rejects a %s account with 403 before touching services or bookings',
+    async (role) => {
+      setup(null, { role })
+      const { status } = await create('instant')
+
+      expect(status).toBe(403)
+      expect(state.admin.where('services')).toHaveLength(0)
+      expect(state.admin.where('bookings')).toHaveLength(0)
+    },
+  )
+
+  it('still rejects a signed-out caller with 401', async () => {
+    setup(null)
+    state.server = fakeSupabase(() => ({}), null)
+    expect((await create('instant')).status).toBe(401)
+    expect(state.admin.calls).toHaveLength(0)
   })
 })
