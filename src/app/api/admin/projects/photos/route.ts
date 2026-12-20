@@ -47,11 +47,14 @@ export async function POST(req: Request) {
   const bookingId = String(form.get('booking_id') ?? '').trim()
   if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
+  const updateId = String(form.get('update_id') ?? '').trim() || null
+  if (updateId && !isUuid(updateId))
+    return NextResponse.json({ error: 'update_id must be a valid id' }, { status: 400 })
+
   // Verify the booking exists
   const { data: booking } = await admin.from('bookings').select('id').eq('id', bookingId).maybeSingle()
   if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
 
-  const updateId = String(form.get('update_id') ?? '').trim() || null
   const kindRaw = String(form.get('kind') ?? 'progress')
   const kind = ['before', 'progress', 'milestone', 'after', 'completion'].includes(kindRaw) ? kindRaw : 'progress'
   const caption = String(form.get('caption') ?? '').slice(0, 200) || null
