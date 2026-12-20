@@ -7,14 +7,14 @@ import { PlanWatermark } from '@/components/arch/PlanWatermark'
 import { BeforeAfterSlider } from '@/components/shared/BeforeAfterSlider'
 
 export const metadata: Metadata = {
-  title: 'Our Projects & Case Studies — Delhi NCR Renovations',
+  title: 'Example Renovation Projects — Delhi NCR | Renozo',
   description:
-    'Interactive before and after renovation case studies across Delhi, Noida, and Gurugram. Transparent scopes, itemised pricing, and turnkey delivery.',
+    'Illustrative before and after renovation examples with stock photos, showing the kind of scopes, budgets and timelines we plan for in Delhi NCR. Not photos of completed Renozo projects.',
   alternates: { canonical: '/projects' },
   openGraph: {
-    title: 'Renozo Projects & Case Studies — Delhi NCR',
+    title: 'Example Renovation Projects — Delhi NCR | Renozo',
     description:
-      'Explore interactive before & after transformations delivered across Delhi NCR apartments and builder floors.',
+      'Illustrative before & after examples of typical Delhi NCR renovation scopes. Stock photos, not completed Renozo projects.',
     url: '/projects',
   },
 }
@@ -23,7 +23,6 @@ const PROJECTS = [
   {
     id: 'full-home-south-delhi',
     title: '3BHK Turnkey Apartment Modernisation',
-    location: 'Greater Kailash II, South Delhi',
     propertyType: '3BHK Builder Floor',
     area: '1,850 sq.ft.',
     scope:
@@ -42,7 +41,6 @@ const PROJECTS = [
   {
     id: 'living-room-noida',
     title: 'Living & Dining Contemporary Revamp',
-    location: 'Sector 50, Noida',
     propertyType: 'High-Rise Apartment',
     area: '480 sq.ft. (Living/Dining Zone)',
     scope:
@@ -57,7 +55,6 @@ const PROJECTS = [
   {
     id: 'modular-kitchen-gurgaon',
     title: 'Ergonomic Parallel Modular Kitchen Rebuild',
-    location: 'DLF Phase 2, Gurugram',
     propertyType: '2BHK Apartment',
     area: '135 sq.ft.',
     scope:
@@ -80,21 +77,30 @@ export default function ProjectsPage() {
         <section className="section bg-blueprint border-b-2 border-ink-900 relative overflow-hidden">
           <PlanWatermark />
           <div className="container-site relative max-w-4xl">
-            <SheetTag code="A-11" title="Real Transformations" />
+            <SheetTag code="A-11" title="Illustrative Examples" />
             <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-ink-900 bg-white text-ink-900 font-mono text-[0.6875rem] uppercase tracking-[0.12em] font-medium mb-5">
-              <MapPin size={12} /> Delhi NCR Verified Case Studies
+              <MapPin size={12} /> Illustrative Examples · Stock Photos
             </div>
             <h1 className="font-display text-4xl lg:text-[3.6rem] font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] animate-fade-up mb-4">
-              Real Homes. Real Results.
+              Example Renovation Scopes.
             </h1>
             <p className="text-lg text-stone-600 leading-relaxed max-w-2xl">
-              Explore interactive split-screen transformations delivered across Delhi NCR apartments and builder floors.
-              Drag the slider to compare existing conditions with our completed turnkey renovations.
+              Representative before and after examples of the renovations we plan for Delhi NCR apartments and builder
+              floors. Drag the slider to compare an existing room with an illustrative finished look.
+            </p>
+            <p
+              role="note"
+              className="mt-5 max-w-2xl border-l-4 border-cobalt-600 bg-white px-4 py-3 text-sm leading-relaxed text-stone-700"
+            >
+              <strong className="font-semibold text-ink-900">These are not photos of completed Renozo projects.</strong>{' '}
+              The images are stock photography, and the scopes, budgets and timelines are illustrative examples of what
+              a similar job could involve. Your actual scope, price and schedule come from a site inspection and a
+              written quotation.
             </p>
           </div>
         </section>
 
-        {/* Interactive Case Studies Grid */}
+        {/* Illustrative examples grid */}
         <section className="section bg-white border-b-2 border-ink-900">
           <div className="container-site">
             <div className="space-y-16">
@@ -108,16 +114,14 @@ export default function ProjectsPage() {
                     <BeforeAfterSlider
                       beforeImage={project.before}
                       afterImage={project.after}
-                      beforeAlt={`${project.title} - existing condition`}
-                      afterAlt={`${project.title} - finished renovation`}
+                      beforeAlt={`${project.title} - example of an existing room (stock photo)`}
+                      afterAlt={`${project.title} - example of a finished look (stock photo)`}
                       aspectRatio="aspect-[16/10]"
-                      beforeLabel="Existing"
-                      afterLabel="Proposed / Completed"
+                      beforeLabel="Before (stock)"
+                      afterLabel="After (stock)"
                     />
                     <div className="flex items-center justify-between text-stone-500 font-mono text-[0.6875rem] uppercase tracking-wider px-1">
-                      <span>
-                        Case Ref #{idx + 1}: {project.location}
-                      </span>
+                      <span>Example #{idx + 1} · Stock photos</span>
                       <span>Drag handle to compare</span>
                     </div>
                   </div>
@@ -138,14 +142,14 @@ export default function ProjectsPage() {
                         {project.title}
                       </h2>
                       <p className="text-xs text-stone-500 font-mono mb-4 flex items-center gap-1.5">
-                        <MapPin size={13} className="text-cobalt-600" /> {project.location} · {project.area}
+                        <MapPin size={13} className="text-cobalt-600" /> Example size: {project.area}
                       </p>
 
                       <p className="text-sm text-stone-700 leading-relaxed mb-6">{project.scope}</p>
 
                       <div className="space-y-2 mb-6 border-t border-b border-stone-200 py-4">
                         <p className="font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-stone-500">
-                          Key Deliverables
+                          Typical inclusions
                         </p>
                         {project.keyHighlights.map((hl, i) => (
                           <div key={i} className="flex items-center gap-2 text-xs text-stone-700">
@@ -159,11 +163,11 @@ export default function ProjectsPage() {
                     <div className="space-y-4 pt-2">
                       <div className="flex items-center justify-between bg-white border border-ink-900/15 p-3">
                         <div>
-                          <p className="font-mono text-[0.65rem] text-stone-400 uppercase">Indicative Budget</p>
+                          <p className="font-mono text-[0.65rem] text-stone-400 uppercase">Illustrative budget</p>
                           <p className="text-base font-bold text-ink-900 font-mono">{project.budgetRange}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-mono text-[0.65rem] text-stone-400 uppercase">Execution Time</p>
+                          <p className="font-mono text-[0.65rem] text-stone-400 uppercase">Illustrative timeline</p>
                           <p className="text-sm font-semibold text-stone-700 font-mono">{project.duration}</p>
                         </div>
                       </div>
@@ -172,7 +176,7 @@ export default function ProjectsPage() {
                         href={`/get-started?source=project-${project.id}`}
                         className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-ink-900 text-white font-mono text-xs font-semibold uppercase tracking-wider hover:bg-cobalt-600 transition-colors"
                       >
-                        Book Site Inspection for Similar Scope <ArrowRight size={14} />
+                        Book a Site Inspection <ArrowRight size={14} />
                       </Link>
                     </div>
                   </div>
