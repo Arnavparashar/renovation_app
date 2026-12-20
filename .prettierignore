@@ -1,3 +1,6 @@
 # Prettier also skips everything in .gitignore (.next, node_modules, env files, …)
 package-lock.json
 supabase/migrations/
+
+# Local Supabase CLI state (already ignored by supabase/.gitignore; prettier only reads the root .gitignore)
+supabase/.temp/
