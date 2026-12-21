@@ -34,7 +34,8 @@ const KINDS: { key: Kind; label: string }[] = [
 ]
 const human = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
-export default async function HistoryPage({ searchParams }: { searchParams: { type?: string } }) {
+export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const sp = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -195,7 +196,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: { ty
       href: '/homeowner/reviews',
     })
 
-  const filter = KINDS.find((k) => k.key === searchParams.type)?.key
+  const filter = KINDS.find((k) => k.key === sp.type)?.key
   const shown = items.filter((i) => !filter || i.kind === filter).sort((a, b) => +new Date(b.at) - +new Date(a.at))
   const count = (k: Kind) => items.filter((i) => i.kind === k).length
 

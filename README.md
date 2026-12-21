@@ -4,7 +4,7 @@
 
 One Next.js app runs the whole business: the public site that brings in leads, and three signed-in portals (admin, homeowner, contractor) that carry each lead through site visit, quotation, project and milestone payments, then warranty and maintenance.
 
-![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)
+![Next.js 15](https://img.shields.io/badge/Next.js-15.5-black?logo=next.js)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white)
 ![Node 22](https://img.shields.io/badge/Node-22.x-339933?logo=node.js&logoColor=white)
@@ -55,7 +55,7 @@ Lead form ─► Lead ─► Site visit ─► Quotation ─► Accepted ─► 
 
 | Layer               | Choice                                                                              |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| Framework           | Next.js 14.2 (App Router), React 18, TypeScript 5 (`strict`)                        |
+| Framework           | Next.js 15.5 (App Router), React 19, TypeScript 5 (`strict`)                        |
 | Styling             | Tailwind CSS 3.4, `@tailwindcss/typography`, framer-motion, lucide-react            |
 | Data / auth / files | Supabase: Postgres with RLS on every table, Auth (email, Google, TOTP MFA), Storage |
 | Payments            | Razorpay                                                                            |

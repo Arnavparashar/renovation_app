@@ -26,8 +26,9 @@ const asNcrCity = (c?: string | null) => {
 export default async function NewMaintenanceRequestPage({
   searchParams,
 }: {
-  searchParams: Record<string, string | undefined>
+  searchParams: Promise<Record<string, string | undefined>>
 }) {
+  const sp = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -74,8 +75,7 @@ export default async function NewMaintenanceRequestPage({
   })
 
   const initial =
-    formServices.find((s) => s.slug === searchParams.service) ??
-    formServices.find((s) => s.category === searchParams.category)
+    formServices.find((s) => s.slug === sp.service) ?? formServices.find((s) => s.category === sp.category)
 
   return (
     <div className="mx-auto max-w-3xl p-5 sm:p-8">
@@ -100,7 +100,7 @@ export default async function NewMaintenanceRequestPage({
           properties={(props ?? []) as Property[]}
           members={members}
           suggestions={suggestions}
-          projectId={(projects ?? []).some((b) => b.id === searchParams.project) ? searchParams.project : undefined}
+          projectId={(projects ?? []).some((b) => b.id === sp.project) ? sp.project : undefined}
         />
       )}
     </div>

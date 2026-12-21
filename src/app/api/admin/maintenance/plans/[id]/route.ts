@@ -8,7 +8,7 @@ import { logAdmin } from '@/lib/maintenance/audit'
  * Existing members are unaffected: their terms are a frozen snapshot taken at purchase.
  * A plan cannot be switched on without an annual price, so nothing is ever sold unpriced.
  */
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
 
@@ -30,7 +30,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const { data: before } = await a.admin
     .from('maintenance_plans')
     .select('name, annual_price, is_active, discount_percent, included_visits, service_credit_amount')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   const { data, error } = await a.admin
     .from('maintenance_plans')
@@ -44,7 +44,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       emergency_notes: v.emergency_notes ?? null,
       eligibility_notes: v.eligibility_notes ?? null,
     })
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .select('id')
     .maybeSingle()
   if (error) {
@@ -55,7 +55,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   await logAdmin(a.admin, a.user.id, {
     action: 'plan.update',
     entity_type: 'maintenance_plan',
-    entity_id: params.id,
+    entity_id: (await params).id,
     summary: `Edited plan ${v.name}${before && before.annual_price !== (v.annual_price ?? null) ? ` (price ${before.annual_price ?? 'unset'} → ${v.annual_price ?? 'unset'})` : ''}${before && before.is_active !== v.is_active ? (v.is_active ? ' — activated' : ' — deactivated') : ''}`,
     details: {
       before,

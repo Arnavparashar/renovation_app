@@ -10,12 +10,12 @@ import { isUuid, reviewModerationSchema } from '@/lib/validations/api'
  * GET /api/reviews) only after an admin publishes it here. Unpublishing hides it again.
  * Admin with MFA (aal2) only; every change is written to admin_audit_log.
  */
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminApi()
   if (!auth.ok) return auth.response
   const { userId: adminId, admin } = auth
 
-  if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
+  if (!isUuid((await params).id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
   const parsed = reviewModerationSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ error: 'Send { "published": true | false }' }, { status: 400 })
@@ -25,7 +25,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const { data: review } = await admin
     .from('reviews')
     .select('id, published, rating, subject_type')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!review) return NextResponse.json({ error: 'Review not found' }, { status: 404 })
   if (review.published === published) return NextResponse.json({ ok: true, published, changed: false })

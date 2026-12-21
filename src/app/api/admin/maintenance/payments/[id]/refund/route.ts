@@ -11,12 +11,16 @@ import { rupees } from '@/lib/maintenance/format'
  *   offline  → the ledger is updated; returning the money is done by Renozo outside the system
  * Refunding a membership cancels it; refunding a request charge re-opens the amount due.
  */
-export async function POST(_req: Request, { params }: { params: { id: string } }) {
+export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
   const { admin, user } = a
 
-  const { data: p } = await admin.from('maintenance_payments').select('*').eq('id', params.id).maybeSingle()
+  const { data: p } = await admin
+    .from('maintenance_payments')
+    .select('*')
+    .eq('id', (await params).id)
+    .maybeSingle()
   if (!p) return NextResponse.json({ error: 'Payment not found' }, { status: 404 })
   if (p.status !== 'captured')
     return NextResponse.json(

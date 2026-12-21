@@ -10,7 +10,7 @@ import { fmtDate, warrantyStatus } from '@/lib/maintenance/format'
  * renovation project. Nothing is defaulted: until admin enters a period, customers are told
  * the warranty terms are in their project agreement.
  */
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
   const { admin } = a
@@ -26,7 +26,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const { data: before } = await admin
     .from('bookings')
     .select('id, homeowner_id, project_title, booking_number, booking_type, handover_date, warranty_months')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!before || before.booking_type !== 'project')
     return NextResponse.json({ error: 'Project not found' }, { status: 404 })
@@ -36,7 +36,10 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     warranty_months: v.warranty_months ?? null,
     warranty_terms: v.warranty_terms ?? null,
   }
-  const { error } = await admin.from('bookings').update(facts).eq('id', params.id)
+  const { error } = await admin
+    .from('bookings')
+    .update(facts)
+    .eq('id', (await params).id)
   if (error) {
     console.error('[admin/warranty]', error.code, error.hint)
     return NextResponse.json({ error: 'Could not save the warranty details' }, { status: 500 })
@@ -45,7 +48,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   await logAdmin(admin, a.user.id, {
     action: 'warranty.update',
     entity_type: 'project',
-    entity_id: params.id,
+    entity_id: (await params).id,
     summary: `Set handover ${facts.handover_date ?? 'none'}, warranty ${facts.warranty_months ?? 'terms in agreement'}`,
     details: { before: { handover_date: before.handover_date, warranty_months: before.warranty_months }, after: facts },
   })

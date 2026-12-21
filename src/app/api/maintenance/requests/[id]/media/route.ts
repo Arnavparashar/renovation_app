@@ -22,16 +22,16 @@ function looksLikeImage(buf: Buffer, type: string) {
  * Customers attach photos of the problem to their own request. Admin may add
  * before / after / completion photos to any request.
  */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireUser()
   if (!a.ok) return a.res
   const { admin, user, isAdmin } = a
-  if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
+  if (!isUuid((await params).id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
 
   const { data: r } = await admin
     .from('maintenance_requests')
     .select('id, user_id, status')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!r || (!isAdmin && r.user_id !== user.id))
     return NextResponse.json({ error: 'Request not found' }, { status: 404 })

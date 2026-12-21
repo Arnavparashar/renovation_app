@@ -22,7 +22,7 @@ const setup = (review: object | null) => {
 const patch = async (body: unknown, id = ID) => {
   const res = await PATCH(
     new NextRequest(`http://test/api/admin/reviews/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
-    { params: { id } },
+    { params: Promise.resolve({ id }) },
   )
   return { status: res.status, body: await res.json() }
 }

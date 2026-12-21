@@ -10,25 +10,25 @@ import { indicativePrice } from '@/lib/maintenance/format'
 import { CATEGORY_META, INDICATIVE_PRICE_NOTE, WARRANTY_VS_MAINTENANCE } from '@/lib/maintenance/config'
 import { JsonLd, breadcrumbJsonLd, serviceJsonLd } from '@/lib/seo'
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const s = await getServiceBySlug(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const s = await getServiceBySlug((await params).slug)
   return s
     ? {
         title: `${s.name} in Delhi NCR`,
         description: s.summary,
-        alternates: { canonical: `/maintenance/${params.slug}` },
+        alternates: { canonical: `/maintenance/${(await params).slug}` },
         openGraph: {
           title: `${s.name} — home maintenance in Delhi NCR`,
           description: s.summary,
-          url: `/maintenance/${params.slug}`,
+          url: `/maintenance/${(await params).slug}`,
         },
       }
     : { title: 'Home maintenance' }
 }
 
-export default async function MaintenanceServicePage({ params }: { params: { slug: string } }) {
+export default async function MaintenanceServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const [service, all, plans] = await Promise.all([
-    getServiceBySlug(params.slug),
+    getServiceBySlug((await params).slug),
     getActiveServices(),
     getActivePlans(),
   ])

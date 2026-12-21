@@ -25,7 +25,7 @@ import { notifyApplicantRejected } from '@/lib/contractor-applications/notify'
  * action=reject: marks the application rejected with a reason, notifies the applicant, touches
  * no account.
  */
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminApi()
   if (!auth.ok) return auth.response
   const { userId: adminId, admin } = auth
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { data: application } = await admin
     .from('contractor_applications')
     .select('*')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!application) return NextResponse.json({ error: 'Application not found' }, { status: 404 })
   if (application.status !== 'pending') {
