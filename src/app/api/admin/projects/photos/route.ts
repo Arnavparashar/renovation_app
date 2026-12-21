@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { randomUUID } from 'crypto'
 import { requireAdminApi } from '@/lib/api-auth'
 import { isUuid } from '@/lib/validations/api'
@@ -147,7 +148,8 @@ export async function GET(req: Request) {
     .from('project_photos')
     .select('id, storage_path, kind, caption, visible_to_customer, uploaded_by, created_at, update_id')
     .eq('booking_id', bookingId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
+    .range(...listRange(searchParams))
 
   const updateId = searchParams.get('update_id')
   if (updateId) query = query.eq('update_id', updateId)
@@ -163,7 +165,7 @@ export async function GET(req: Request) {
   const signedMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 
   return NextResponse.json({
-    photos: photos.map((p) => ({
+    photos: [...photos].reverse().map((p) => ({
       ...p,
       signed_url: signedMap.get(p.storage_path) ?? null,
     })),

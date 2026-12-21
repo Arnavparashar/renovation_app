@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { createRazorpayOrder } from '@/lib/razorpay'
@@ -186,7 +187,7 @@ export async function POST(req: Request) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function GET(_req: Request) {
+export async function GET(req: Request) {
   try {
     const supabase = await createClient()
     const {
@@ -209,6 +210,7 @@ export async function GET(_req: Request) {
       `,
       )
       .order('created_at', { ascending: false })
+      .range(...listRange(new URL(req.url).searchParams))
 
     // Scope by role
     if (profile?.role === 'homeowner') {

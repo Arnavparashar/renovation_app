@@ -2,7 +2,7 @@
   "buildCommand": "next build",
   "framework": "nextjs",
   "outputDirectory": ".next",
-  "installCommand": "npm install",
+  "installCommand": "npm ci",
   "devCommand": "next dev",
   "crons": [
     {

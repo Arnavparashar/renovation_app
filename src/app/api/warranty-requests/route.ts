@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { parseBody, warrantyRequestSchema } from '@/lib/validations/api'
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const supabase = await createClient()
     const {
@@ -68,7 +69,11 @@ export async function GET() {
 
     const { data: profile } = await supabase.from('user_profiles').select('role').eq('user_id', user.id).single()
 
-    let query = supabase.from('warranty_requests').select('*').order('created_at', { ascending: false })
+    let query = supabase
+      .from('warranty_requests')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .range(...listRange(new URL(req.url).searchParams))
 
     // Non-admin users only see their own requests
     if (!(await isMfaAdmin(supabase, profile?.role))) {

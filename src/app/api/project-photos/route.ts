@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isMfaAdmin } from '@/lib/auth/mfa'
@@ -45,7 +46,8 @@ export async function GET(req: NextRequest) {
     .select('id, storage_path, kind, caption, created_at')
     .eq('booking_id', bookingId)
     .eq('visible_to_customer', true)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
+    .range(...listRange(searchParams))
 
   if (error) return NextResponse.json({ error: 'Could not load photos' }, { status: 500 })
   if (!photos?.length) return NextResponse.json({ photos: [] })
@@ -56,7 +58,7 @@ export async function GET(req: NextRequest) {
   const signedMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 
   return NextResponse.json({
-    photos: photos.map((p) => ({
+    photos: [...photos].reverse().map((p) => ({
       ...p,
       signed_url: signedMap.get(p.storage_path) ?? null,
     })),

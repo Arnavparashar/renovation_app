@@ -241,7 +241,7 @@ export default function SignupPage() {
         <GoogleSignInButton disabled={!privacyAccepted} />
         {!privacyAccepted && (
           <p className="-mt-3 text-center text-xs text-stone-500">
-            Accept the privacy notice above to continue with Google.
+            Accept the privacy notice above to create your account or continue with Google.
           </p>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid, parseBody, projectMessageSchema } from '@/lib/validations/api'
@@ -35,7 +36,9 @@ export async function GET(req: NextRequest) {
     .from('project_messages')
     .select('*')
     .eq('booking_id', bookingId)
-    .order('created_at', { ascending: true })
+    // Newest page first so a long thread never hides recent messages; reversed below for display.
+    .order('created_at', { ascending: false })
+    .range(...listRange(req.nextUrl.searchParams))
 
   if (error) {
     console.error('[project-messages/list]', error.code, error.hint)
@@ -61,7 +64,7 @@ export async function GET(req: NextRequest) {
       .eq('is_read', false)
   }
 
-  return NextResponse.json(data)
+  return NextResponse.json([...(data ?? [])].reverse())
 }
 
 // POST /api/project-messages

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { z } from 'zod'
@@ -91,7 +92,7 @@ export async function POST(req: NextRequest) {
  *
  * Returns the authenticated user's erasure requests.
  */
-export async function GET(): Promise<NextResponse> {
+export async function GET(req: Request): Promise<NextResponse> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -104,6 +105,7 @@ export async function GET(): Promise<NextResponse> {
     .select('id, request_number, status, created_at, completed_at, rejection_reason')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
+    .range(...listRange(new URL(req.url).searchParams))
 
   if (error) return NextResponse.json({ error: 'Could not load requests' }, { status: 500 })
   return NextResponse.json({ requests: data ?? [] })

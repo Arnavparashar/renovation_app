@@ -210,7 +210,8 @@ async function sendEmail(payload: EmailPayload) {
  */
 export async function sendRawEmail(to: string | string[], subject: string, html: string): Promise<void> {
   if (!channelConfigured('email')) {
-    console.info('[notifications] email skipped (not configured):', subject)
+    // The subject is not logged: it can carry text the customer typed (support tickets).
+    console.info('[notifications] email skipped (not configured)')
     return
   }
   const { error } = await getResend().emails.send({

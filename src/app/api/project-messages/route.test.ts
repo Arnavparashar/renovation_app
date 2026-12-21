@@ -61,3 +61,15 @@ describe('/api/project-messages admin access', () => {
     expect(state.admin.where('project_messages', 'insert')[0].payload).toMatchObject({ sender: 'homeowner' })
   })
 })
+
+describe('/api/project-messages paging', () => {
+  it('asks for the newest page but returns it oldest first', async () => {
+    setup('admin', 'aal2')
+    state.admin = fakeSupabase((c) => {
+      if (c.table === 'user_profiles') return { data: { role: 'admin' } }
+      if (c.table === 'project_messages' && c.op === 'select') return { data: [{ id: 'newest' }, { id: 'older' }] }
+      return {}
+    })
+    expect(await (await get()).json()).toEqual([{ id: 'older' }, { id: 'newest' }])
+  })
+})

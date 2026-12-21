@@ -45,12 +45,13 @@ export function ContractorApplicationForm() {
     )
   }
 
-  const canSubmit =
-    form.fullName.trim().length >= 2 &&
-    /^[6-9]\d{9}$/.test(form.phone) &&
-    form.specializations.length > 0 &&
-    privacyAccepted &&
-    !submitting
+  const missing = [
+    form.fullName.trim().length < 2 && 'your full name',
+    !/^[6-9]\d{9}$/.test(form.phone) && 'a 10-digit mobile number',
+    form.specializations.length === 0 && 'at least one specialisation',
+    !privacyAccepted && 'acceptance of the privacy notice',
+  ].filter(Boolean)
+  const canSubmit = missing.length === 0 && !submitting
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -195,6 +196,7 @@ export function ContractorApplicationForm() {
       <Button type="submit" size="lg" fullWidth loading={submitting} disabled={!canSubmit}>
         Submit application
       </Button>
+      {missing.length > 0 && <p className="text-center text-xs text-stone-600">Still needed: {missing.join(', ')}.</p>}
     </form>
   )
 }

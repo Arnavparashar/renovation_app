@@ -31,9 +31,13 @@ function LoginForm() {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
-    setLoading(true)
     setError(null)
     setUnconfirmed(false)
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.')
+      return
+    }
+    setLoading(true)
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
       if (authError) {

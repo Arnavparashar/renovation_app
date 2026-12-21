@@ -135,3 +135,11 @@ npm ci && npm run build && npx tsc --noEmit && npm run lint && npm test
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`…).
 
 For the folder layout, see [README › Project structure](../README.md#project-structure) and [AGENTS.md › Repo structure](../AGENTS.md#repo-structure).
+
+## 12. Rolling back a release
+
+1. **App:** in Vercel → Deployments, open the last good deployment and choose **Promote to Production** (instant rollback). It takes effect without a rebuild and does not change git.
+2. **Git:** revert the bad commit on `main` (`git revert <hash>`) so the next deploy does not bring it back. Do not force-push.
+3. **Environment variables:** a promoted deployment keeps the values it was built with. If the problem was a variable, fix it and redeploy.
+4. **Database:** migrations are not undone by rolling back the app. Write a new forward migration that reverses the change; restore from a backup only for lost or corrupted data ([DATABASE.md](DATABASE.md) §11.1).
+5. **Check:** `/api/health` returns `{"status":"ok"}`, then sign in and open one booking.

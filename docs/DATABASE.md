@@ -380,12 +380,14 @@ Status (audit row 28): the tooling and the drill below exist; **none of it has b
 
 **C. Storage objects are not in a database dump.** Photos and media in the buckets (§7) are only referenced by rows. Back them up separately (Dashboard → Storage, or the Storage API with the service-role key from the owner's terminal), or accept that a database restore leaves them as they are.
 
-**D. Restore drill (do it once, then after any big schema change).** Always into a **local** database, never over production:
+**D. Restore drill (do it once, then after any big schema change).** Always into the **local** database, never over production:
 
-1. `npx supabase start` (Docker running), then `npx supabase db reset` for an empty local stack.
-2. Load the newest backup: `psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" --single-transaction -v ON_ERROR_STOP=1 -f roles.sql -f schema.sql -c "SET session_replication_role = replica" -f data.sql` (roles and schema may report objects that already exist locally; for a clean check, restore into a fresh Postgres 17 container instead).
-3. Compare with production: row counts for the main tables (`user_profiles`, `bookings`, `payments`, `reviews`), the RLS flag on every table, and `npx supabase test db supabase/tests/database`.
+1. `npx supabase start` (Docker running).
+2. `bash scripts/db-restore-drill.sh ../../supabase-backups/<date-time>`. It erases the local database, rebuilds it from the migrations, empties the tables the backup is about to fill (migrations already insert services and storage buckets, which would otherwise collide), loads `data.sql` in one transaction and prints the row counts.
+3. Compare the counts with production for the main tables (`user_profiles`, `bookings`, `payments`, `reviews`).
 4. Record the date, the backup used, the time taken and any error in the Change log.
+
+The drill passed on 2026-12-21 with a dump of seeded local data (26 tables, identical row counts); it has not been run on a production backup. It restores data on top of the migrations, so rebuild a lost project the same way: `supabase db push`, then load `data.sql`. `roles.sql` and `schema.sql` are the record of what production actually had, for when it differs from the migrations.
 
 Real recovery from a live incident (wrong data, bad migration) is in `docs/INCIDENT_RESPONSE.md`; restoring into the production project itself is a decision for the owner, taken with Supabase support or the dashboard restore, not a script.
 
