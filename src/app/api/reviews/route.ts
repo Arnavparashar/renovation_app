@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { reviewSchema } from '@/lib/maintenance/schemas'
 
 /**
- * Reviews are about HomeServe's work: either a completed renovation project or a completed
+ * Reviews are about Renozo's work: either a completed renovation project or a completed
  * maintenance service. One review per customer per project / request. Only genuine customers
  * of a completed job can review it — nothing is seeded or generated.
  */
@@ -44,6 +44,8 @@ export async function POST(request: NextRequest) {
             contractor_id: booking.contractor_id ?? null,
             rating,
             comment,
+            // New or edited: hidden until an admin (re)approves it (Q14).
+            published: false,
           },
           { onConflict: 'booking_id,homeowner_id' },
         )
@@ -80,7 +82,14 @@ export async function POST(request: NextRequest) {
     const { data: review, error } = await admin
       .from('reviews')
       .upsert(
-        { subject_type: 'maintenance', maintenance_request_id, homeowner_id: user.id, rating, comment },
+        {
+          subject_type: 'maintenance',
+          maintenance_request_id,
+          homeowner_id: user.id,
+          rating,
+          comment,
+          published: false, // new or edited: hidden until an admin (re)approves it (Q14)
+        },
         { onConflict: 'maintenance_request_id,homeowner_id' },
       )
       .select()

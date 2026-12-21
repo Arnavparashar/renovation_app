@@ -150,8 +150,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = CITY_DATA[city]
   if (!data) return { title: 'Location Not Found' }
   return {
-    title: `Home Renovation in ${data.fullName} — HomeServe`,
-    description: `HomeServe provides home renovation services in ${data.fullName}. We handle full home renovation, kitchen, bathroom, painting and all renovation work. Call for a free consultation.`,
+    title: `Home Renovation in ${data.fullName} — Renozo`,
+    description: `Renozo provides home renovation services in ${data.fullName}. We handle full home renovation, kitchen, bathroom, painting and all renovation work. Call for a free consultation.`,
     keywords: [
       `home renovation ${data.name}`,
       `${data.name} home renovation company`,
@@ -193,7 +193,7 @@ export default async function LocationPage({ params }: Props) {
           <div className="container-site max-w-3xl relative">
             <SheetTag code="A-15" title="Location" />
             <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-ink-900 bg-white text-ink-900 font-mono text-[0.6875rem] uppercase tracking-[0.12em] font-medium mb-5">
-              <MapPin size={12} /> HomeServe · {data.fullName}
+              <MapPin size={12} /> Renozo · {data.fullName}
             </div>
             <h1 className="font-display text-4xl lg:text-[3.6rem] font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] animate-fade-up mb-5">
               Home Renovation Services in {data.fullName}

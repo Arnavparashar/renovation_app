@@ -57,7 +57,8 @@ export function TicketForm({
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(data.error ?? 'Could not send your message. Please try again.')
+        // Validation failures name the field to fix; show that instead of the generic label.
+        setError(data.issues?.[0]?.message ?? data.error ?? 'Could not send your message. Please try again.')
         return
       }
       if (onSuccess) onSuccess({ ticketNumber: data.ticket_number, id: data.id })
@@ -168,6 +169,9 @@ export function TicketForm({
       <Button type="submit" size="lg" fullWidth loading={loading} disabled={!privacyAccepted}>
         Send message
       </Button>
+      {!privacyAccepted && (
+        <p className="text-center text-xs text-stone-600">Accept the privacy notice above to send your message.</p>
+      )}
     </form>
   )
 }

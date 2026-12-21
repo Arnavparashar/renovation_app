@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid, parseBody, projectUpdateSchema } from '@/lib/validations/api'
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
     .select('*')
     .eq('booking_id', bookingId)
     .order('created_at', { ascending: false })
+    .range(...listRange(req.nextUrl.searchParams))
 
   if (!isAdmin) {
     // Homeowner: verify booking ownership and only show public updates

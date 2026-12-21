@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = getServiceData(slug)
   if (!service) return { title: 'Service Not Found' }
   return {
-    title: `${service.title} in Delhi NCR — HomeServe`,
+    title: `${service.title} in Delhi NCR — Renozo`,
     description: service.metaDescription,
     keywords: [
       `${service.title.toLowerCase()} Delhi NCR`,

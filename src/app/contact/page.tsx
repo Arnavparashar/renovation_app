@@ -8,10 +8,10 @@ import { TicketForm } from '@/components/support/TicketForm'
 export const metadata: Metadata = {
   title: 'Contact Us',
   description:
-    'Get in touch with HomeServe for home renovation queries in Delhi NCR. We offer free consultations and site visits.',
+    'Get in touch with Renozo for home renovation queries in Delhi NCR. We offer free consultations and site visits.',
   alternates: { canonical: '/contact' },
   openGraph: {
-    title: 'Contact HomeServe',
+    title: 'Contact Renozo',
     description: 'Get in touch for a free consultation and site visit in Delhi NCR.',
     url: '/contact',
   },

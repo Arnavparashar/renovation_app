@@ -76,7 +76,7 @@ export function resetMemoryRateLimit() {
 // ── Upstash (distributed) ───────────────────────────────────────────────────
 
 const UPSTASH_TIMEOUT_MS = 1000
-const PREFIX = 'homeserve:ratelimit'
+const PREFIX = 'renozo:ratelimit'
 
 let redis: Redis | null | undefined
 const limiters = new Map<string, Ratelimit>()

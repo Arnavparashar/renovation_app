@@ -16,7 +16,7 @@ const schema = z.object({
  * (UPI to the office, cash, cheque). It goes through the same settlement function as an online
  * payment, so the request, the ledger and the customer's history all agree.
  */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
   const { admin, user } = a
@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const { data: r } = await admin
     .from('maintenance_requests')
     .select('id, user_id, request_number, status, amount_due, payment_status')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!r) return NextResponse.json({ error: 'Request not found' }, { status: 404 })
   if (r.status === 'cancelled')

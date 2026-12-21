@@ -7,7 +7,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'full-home-renovation',
     title: 'Full Home Renovation',
     metaDescription:
-      'Full home renovation services in Delhi NCR. HomeServe manages everything from planning and design to execution and handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
+      'Full home renovation services in Delhi NCR. Renozo manages everything from planning and design to execution and handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
     hero: {
       headline: 'Full Home Renovation in Delhi NCR',
       subheadline:
@@ -15,7 +15,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1745301558339-44eb3217d5da?w=1400&q=85',
     },
     about:
-      'A full home renovation with HomeServe covers every aspect of your project — civil work, flooring, tiling, painting, false ceiling, electrical, plumbing, carpentry and modular work. You deal with one team throughout, backed by transparent quotation, milestone payments and quality supervision.',
+      'A full home renovation with Renozo covers every aspect of your project — civil work, flooring, tiling, painting, false ceiling, electrical, plumbing, carpentry and modular work. You deal with one team throughout, backed by transparent quotation, milestone payments and quality supervision.',
     includes: [
       'Site visit and measurements',
       'Detailed BOQ and quotation',
@@ -81,7 +81,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'kitchen-renovation',
     title: 'Kitchen Renovation',
     metaDescription:
-      'Kitchen renovation services in Delhi NCR. HomeServe handles complete kitchen renovation including civil work, tiling, plumbing, electrical and modular kitchen across Delhi, Noida and Gurugram.',
+      'Kitchen renovation services in Delhi NCR. Renozo handles complete kitchen renovation including civil work, tiling, plumbing, electrical and modular kitchen across Delhi, Noida and Gurugram.',
     hero: {
       headline: 'Kitchen Renovation in Delhi NCR',
       subheadline:
@@ -89,7 +89,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1755771984341-546c2a04f236?w=1400&q=85',
     },
     about:
-      'HomeServe handles your kitchen renovation end-to-end — civil demolition, waterproofing, tiling, plumbing, electrical, modular kitchen installation and finishing. We coordinate all trades so you get a seamless, quality result.',
+      'Renozo handles your kitchen renovation end-to-end — civil demolition, waterproofing, tiling, plumbing, electrical, modular kitchen installation and finishing. We coordinate all trades so you get a seamless, quality result.',
     includes: [
       'Demolition and debris removal',
       'Waterproofing if needed',
@@ -143,7 +143,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'bathroom-renovation',
     title: 'Bathroom Renovation',
     metaDescription:
-      'Bathroom renovation in Delhi NCR. Complete bathroom remodelling including demolition, waterproofing, tiling, plumbing, sanitaryware and fixtures by HomeServe.',
+      'Bathroom renovation in Delhi NCR. Complete bathroom remodelling including demolition, waterproofing, tiling, plumbing, sanitaryware and fixtures by Renozo.',
     hero: {
       headline: 'Bathroom Renovation in Delhi NCR',
       subheadline:
@@ -151,7 +151,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1789121274502-84fe89234993?w=1400&q=85',
     },
     about:
-      'HomeServe manages your bathroom renovation from demolition to handover. We handle waterproofing (critical in older properties), floor and wall tiling, plumbing, sanitaryware installation, vanity, lighting and all electrical points.',
+      'Renozo manages your bathroom renovation from demolition to handover. We handle waterproofing (critical in older properties), floor and wall tiling, plumbing, sanitaryware installation, vanity, lighting and all electrical points.',
     includes: [
       'Demolition and debris removal',
       'Waterproofing (critical layer)',
@@ -205,14 +205,14 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'painting',
     title: 'Painting',
     metaDescription:
-      'Interior and exterior painting services in Delhi NCR. HomeServe provides professional painting for homes in Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
+      'Interior and exterior painting services in Delhi NCR. Renozo provides professional painting for homes in Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
     hero: {
       headline: 'Home Painting Services in Delhi NCR',
       subheadline: 'Professional interior and exterior painting — putty, primer, quality paints and clean execution.',
       image: 'https://images.unsplash.com/photo-1787383274118-19be2f542e2b?w=1400&q=85',
     },
     about:
-      'HomeServe provides professional painting services for homes across Delhi NCR. Our process includes wall preparation (putty, scraping), priming and 2–3 coats of quality paint. We use Asian Paints, Berger and Dulux products.',
+      'Renozo provides professional painting services for homes across Delhi NCR. Our process includes wall preparation (putty, scraping), priming and 2–3 coats of quality paint. We use Asian Paints, Berger and Dulux products.',
     includes: [
       'Wall preparation and putty',
       'Primer coat',
@@ -262,7 +262,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'flooring',
     title: 'Flooring',
     metaDescription:
-      'Flooring services in Delhi NCR. HomeServe installs vitrified tiles, marble, wooden and engineered wood flooring for homes across Delhi, Noida and Gurugram.',
+      'Flooring services in Delhi NCR. Renozo installs vitrified tiles, marble, wooden and engineered wood flooring for homes across Delhi, Noida and Gurugram.',
     hero: {
       headline: 'Flooring Installation in Delhi NCR',
       subheadline:
@@ -270,7 +270,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1787390629829-abb32b3025c5?w=1400&q=85',
     },
     about:
-      'HomeServe installs all major flooring types — vitrified tiles, natural marble, granite, engineered wood, laminate and vinyl. We handle demolition of existing flooring, base preparation, material supply and installation.',
+      'Renozo installs all major flooring types — vitrified tiles, natural marble, granite, engineered wood, laminate and vinyl. We handle demolition of existing flooring, base preparation, material supply and installation.',
     includes: [
       'Demolition of existing flooring (if required)',
       'Floor levelling and base preparation',
@@ -314,14 +314,14 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'false-ceiling',
     title: 'False Ceiling',
     metaDescription:
-      'False ceiling installation in Delhi NCR. HomeServe installs gypsum board, POP and wood false ceilings for homes across Delhi, Noida and Gurugram.',
+      'False ceiling installation in Delhi NCR. Renozo installs gypsum board, POP and wood false ceilings for homes across Delhi, Noida and Gurugram.',
     hero: {
       headline: 'False Ceiling in Delhi NCR',
       subheadline: 'Gypsum board, POP and wooden false ceilings — design, supply and installation.',
       image: 'https://images.unsplash.com/photo-1785232273548-4beae5334903?w=1400&q=85',
     },
     about:
-      'HomeServe installs false ceilings using gypsum board, POP or wood. We handle the design, frame installation, boarding, finishing and lighting integration. False ceilings improve aesthetics, acoustics and can conceal electrical work.',
+      'Renozo installs false ceilings using gypsum board, POP or wood. We handle the design, frame installation, boarding, finishing and lighting integration. False ceilings improve aesthetics, acoustics and can conceal electrical work.',
     includes: [
       'False ceiling design',
       'MS/GI frame installation',
@@ -361,7 +361,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'electrical',
     title: 'Electrical Work',
     metaDescription:
-      'Electrical work for home renovation in Delhi NCR. HomeServe handles complete electrical rewiring, DB box, switches and fixtures across Delhi, Noida and Gurugram.',
+      'Electrical work for home renovation in Delhi NCR. Renozo handles complete electrical rewiring, DB box, switches and fixtures across Delhi, Noida and Gurugram.',
     hero: {
       headline: 'Electrical Work in Delhi NCR',
       subheadline:
@@ -369,7 +369,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1633604712918-6ab1173d0ecd?w=1400&q=85',
     },
     about:
-      'HomeServe handles all electrical work as part of home renovation — complete rewiring, MCB panel upgrade, switch and socket installation, ceiling fan and light points, AC points and earthing. All work follows standard safety norms.',
+      'Renozo handles all electrical work as part of home renovation — complete rewiring, MCB panel upgrade, switch and socket installation, ceiling fan and light points, AC points and earthing. All work follows standard safety norms.',
     includes: [
       'Electrical plan and load calculation',
       'Complete concealed wiring',
@@ -411,7 +411,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'plumbing',
     title: 'Plumbing',
     metaDescription:
-      'Plumbing services for home renovation in Delhi NCR. HomeServe handles complete plumbing including CPVC piping, sanitaryware installation and fixtures.',
+      'Plumbing services for home renovation in Delhi NCR. Renozo handles complete plumbing including CPVC piping, sanitaryware installation and fixtures.',
     hero: {
       headline: 'Plumbing Services in Delhi NCR',
       subheadline:
@@ -419,7 +419,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1789121274502-84fe89234993?w=1400&q=85',
     },
     about:
-      'HomeServe handles all plumbing work as part of renovation — new CPVC concealed piping, drainage, sanitaryware installation and CP fittings. We ensure proper slopes, pressure testing and watertight connections.',
+      'Renozo handles all plumbing work as part of renovation — new CPVC concealed piping, drainage, sanitaryware installation and CP fittings. We ensure proper slopes, pressure testing and watertight connections.',
     includes: [
       'Concealed CPVC piping (hot and cold)',
       'UPVC drainage and waste pipes',
@@ -461,7 +461,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'carpentry',
     title: 'Carpentry & Wardrobes',
     metaDescription:
-      'Custom carpentry and wardrobe services in Delhi NCR. HomeServe provides custom wardrobes, TV units, storage furniture and woodwork across Delhi, Noida and Gurugram.',
+      'Custom carpentry and wardrobe services in Delhi NCR. Renozo provides custom wardrobes, TV units, storage furniture and woodwork across Delhi, Noida and Gurugram.',
     hero: {
       headline: 'Custom Carpentry & Wardrobes in Delhi NCR',
       subheadline:
@@ -469,7 +469,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1753185234794-e3b41b94a352?w=1400&q=85',
     },
     about:
-      'HomeServe designs and installs custom carpentry for your home — floor-to-ceiling wardrobes, TV and entertainment units, crockery and display units, study tables and custom storage. All work is executed in our fabrication workshop and installed at site.',
+      'Renozo designs and installs custom carpentry for your home — floor-to-ceiling wardrobes, TV and entertainment units, crockery and display units, study tables and custom storage. All work is executed in our fabrication workshop and installed at site.',
     includes: [
       'Wardrobe design and layout',
       'Material selection (HDF, plywood, MDF)',
@@ -511,7 +511,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'modular-kitchen',
     title: 'Modular Kitchen',
     metaDescription:
-      'Modular kitchen design and installation in Delhi NCR. HomeServe provides complete modular kitchen solutions including civil work, cabinets and countertops.',
+      'Modular kitchen design and installation in Delhi NCR. Renozo provides complete modular kitchen solutions including civil work, cabinets and countertops.',
     hero: {
       headline: 'Modular Kitchen in Delhi NCR',
       subheadline:
@@ -519,7 +519,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1745429523635-ad375f836bf2?w=1400&q=85',
     },
     about:
-      'HomeServe provides complete modular kitchen solutions — L-shaped, U-shaped, parallel and island kitchens. We design the layout, source quality cabinets, install countertops and coordinate all allied civil, electrical and plumbing work.',
+      'Renozo provides complete modular kitchen solutions — L-shaped, U-shaped, parallel and island kitchens. We design the layout, source quality cabinets, install countertops and coordinate all allied civil, electrical and plumbing work.',
     includes: [
       'Kitchen layout design',
       'Base and wall cabinet fabrication',
@@ -562,14 +562,14 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'living-room',
     title: 'Living Room Renovation',
     metaDescription:
-      'Living room renovation in Delhi NCR. HomeServe transforms living rooms with flooring, painting, false ceiling, TV unit and carpentry work.',
+      'Living room renovation in Delhi NCR. Renozo transforms living rooms with flooring, painting, false ceiling, TV unit and carpentry work.',
     hero: {
       headline: 'Living Room Renovation in Delhi NCR',
       subheadline: 'A complete living room transformation — flooring, false ceiling, painting, TV wall and furniture.',
       image: 'https://images.unsplash.com/photo-1745429523637-60f5986cc1db?w=1400&q=85',
     },
     about:
-      'HomeServe renovates living rooms comprehensively — new flooring, false ceiling, painting, TV wall unit, accent walls and electrical work. We coordinate all trades so the transformation is seamless and disruption is minimal.',
+      'Renozo renovates living rooms comprehensively — new flooring, false ceiling, painting, TV wall unit, accent walls and electrical work. We coordinate all trades so the transformation is seamless and disruption is minimal.',
     includes: [
       'Flooring replacement',
       'False ceiling design and installation',
@@ -589,7 +589,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       },
       { step: '02', title: 'Design and quotation', desc: 'Concept and line-item quotation.' },
       { step: '03', title: 'Material selection', desc: 'Flooring, paint colours, false ceiling design.' },
-      { step: '04', title: 'Execution', desc: 'All trades coordinated by HomeServe.' },
+      { step: '04', title: 'Execution', desc: 'All trades coordinated by Renozo.' },
       { step: '05', title: 'Handover', desc: 'Clean, complete and handed over.' },
     ],
     pricing: {
@@ -611,14 +611,14 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'bedroom',
     title: 'Bedroom Renovation',
     metaDescription:
-      'Bedroom renovation in Delhi NCR. HomeServe transforms bedrooms with new flooring, painting, wardrobes and lighting work.',
+      'Bedroom renovation in Delhi NCR. Renozo transforms bedrooms with new flooring, painting, wardrobes and lighting work.',
     hero: {
       headline: 'Bedroom Renovation in Delhi NCR',
       subheadline: 'New flooring, fresh painting, custom wardrobes and lighting — a complete bedroom transformation.',
       image: 'https://images.unsplash.com/photo-1750420556288-d0e32a6f517b?w=1400&q=85',
     },
     about:
-      'A bedroom renovation typically includes new flooring, fresh painting, custom wardrobe, false ceiling with lighting and electrical work. HomeServe handles all of these coordinated trades for a clean, seamless result.',
+      'A bedroom renovation typically includes new flooring, fresh painting, custom wardrobe, false ceiling with lighting and electrical work. Renozo handles all of these coordinated trades for a clean, seamless result.',
     includes: [
       'Flooring (tiles, laminate or wood)',
       'Wall painting and putty',
@@ -656,7 +656,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
     slug: 'civil-work',
     title: 'Civil & Masonry Work',
     metaDescription:
-      'Civil and masonry work for home renovation in Delhi NCR. HomeServe handles demolition, brick and block work, plastering, waterproofing and structural work.',
+      'Civil and masonry work for home renovation in Delhi NCR. Renozo handles demolition, brick and block work, plastering, waterproofing and structural work.',
     hero: {
       headline: 'Civil & Masonry Work in Delhi NCR',
       subheadline:
@@ -664,7 +664,7 @@ export const SERVICES_DATA: Record<string, ServiceData> = {
       image: 'https://images.unsplash.com/photo-1577199001468-44c049e7603f?w=1400&q=85',
     },
     about:
-      'Civil and masonry work is the backbone of home renovation. HomeServe handles demolition, new partition walls, door frame adjustments, plastering, waterproofing and all structural-level work before the finishing trades begin.',
+      'Civil and masonry work is the backbone of home renovation. Renozo handles demolition, new partition walls, door frame adjustments, plastering, waterproofing and all structural-level work before the finishing trades begin.',
     includes: [
       'Demolition and debris removal',
       'New brick or block partitions',

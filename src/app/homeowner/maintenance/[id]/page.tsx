@@ -19,17 +19,19 @@ export default async function MaintenanceRequestPage({
   params,
   searchParams,
 }: {
-  params: { id: string }
-  searchParams: Record<string, string | undefined>
+  params: Promise<{ id: string }>
+  searchParams: Promise<Record<string, string | undefined>>
 }) {
+  const { id } = await params
+  const sp = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) redirect(`/login?redirect=/homeowner/maintenance/${params.id}`)
+  if (!user) redirect(`/login?redirect=/homeowner/maintenance/${id}`)
 
   // RLS returns the row only if it is this customer's.
-  const { data: reqRow } = await supabase.from('maintenance_requests').select('*').eq('id', params.id).maybeSingle()
+  const { data: reqRow } = await supabase.from('maintenance_requests').select('*').eq('id', id).maybeSingle()
   if (!reqRow) notFound()
   const r = reqRow as MaintenanceRequest
   const status = r.status as RequestStatus
@@ -94,13 +96,13 @@ export default async function MaintenanceRequestPage({
         <ArrowLeft size={14} /> Home maintenance
       </Link>
 
-      {searchParams.created && (
+      {sp.created && (
         <div className="border-2 border-ink-900 bg-white p-4 text-sm">
           <p className="font-semibold text-ink-900">We have your request.</p>
           <p className="mt-1 text-stone-600">
             Our team will review it and confirm shortly. You can follow every step here.
           </p>
-          {searchParams.photos === 'failed' && (
+          {sp.photos === 'failed' && (
             <p className="mt-2 flex gap-2 text-amber-800">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" />
               Your request was saved but the photos could not be uploaded. You can add them below.
@@ -225,7 +227,7 @@ export default async function MaintenanceRequestPage({
                   <li key={e.id} className="relative text-sm">
                     <span className="absolute -left-[1.6rem] top-1.5 h-2 w-2 bg-ink-900" />
                     <p className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-stone-400">
-                      {e.actor_role === 'customer' ? 'You' : e.actor_role === 'homeserve' ? 'HomeServe' : 'System'} ·{' '}
+                      {e.actor_role === 'customer' ? 'You' : e.actor_role === 'homeserve' ? 'Renozo' : 'System'} ·{' '}
                       {new Date(e.created_at).toLocaleString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -291,7 +293,7 @@ export default async function MaintenanceRequestPage({
                     ? `${fmtDate(r.preferred_date)} · ${slotLabel(r.preferred_slot)}`
                     : slotLabel(r.preferred_slot),
                 )}
-              {r.team_label && row('HomeServe team', r.team_label)}
+              {r.team_label && row('Renozo team', r.team_label)}
             </dl>
             <p className="mt-3 border-t border-ink-900/10 pt-3 text-sm leading-snug text-stone-600">{r.description}</p>
           </div>
@@ -335,7 +337,7 @@ export default async function MaintenanceRequestPage({
                   {r.payment_status === 'paid'
                     ? `Paid on ${fmtDate(r.paid_at)}.`
                     : r.payment_status === 'waived'
-                      ? 'HomeServe has waived this amount.'
+                      ? 'Renozo has waived this amount.'
                       : r.payment_status === 'not_required'
                         ? 'Nothing to pay.'
                         : payable

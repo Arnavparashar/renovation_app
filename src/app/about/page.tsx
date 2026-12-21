@@ -6,12 +6,12 @@ import { PlanWatermark } from '@/components/arch/PlanWatermark'
 import { ArrowRight, CheckCircle, MapPin, Users, ShieldCheck, Wrench } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'About HomeServe — Home Renovation Company in Delhi NCR',
+  title: 'About Renozo — Home Renovation Company in Delhi NCR',
   description:
-    'HomeServe is a trusted home renovation company in Delhi NCR. We manage your entire renovation — from consultation and design to execution and handover.',
+    'Renozo is a trusted home renovation company in Delhi NCR. We manage your entire renovation — from consultation and design to execution and handover.',
   alternates: { canonical: '/about' },
   openGraph: {
-    title: 'About HomeServe',
+    title: 'About Renozo',
     description: 'A single accountable team managing your renovation from consultation to handover across Delhi NCR.',
     url: '/about',
   },
@@ -52,16 +52,16 @@ export default function AboutPage() {
           <PlanWatermark />
           <div className="container-site relative max-w-3xl">
             <SheetTag code="A-09" title="About" />
-            <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-3">About HomeServe</p>
+            <p className="text-xs font-semibold text-cobalt-600 uppercase tracking-wider mb-3">About Renozo</p>
             <h1 className="font-display text-4xl lg:text-[3.6rem] font-bold text-ink-900 tracking-[-0.03em] leading-[1.05] animate-fade-up mb-5">
               A trusted home renovation
               <br />
               partner for Delhi NCR
             </h1>
             <p className="text-lg text-stone-500 leading-relaxed">
-              HomeServe is a turnkey home renovation company. We manage your entire renovation — from initial
-              consultation and design inspiration to project execution, final handover and after-sales support. One
-              team, one point of contact, one accountability.
+              Renozo is a turnkey home renovation company. We manage your entire renovation — from initial consultation
+              and design inspiration to project execution, final handover and after-sales support. One team, one point
+              of contact, one accountability.
             </p>
           </div>
         </section>
@@ -76,8 +76,8 @@ export default function AboutPage() {
                   Full-service renovation management
                 </h2>
                 <p className="text-stone-600 leading-relaxed mb-4">
-                  We are not a marketplace or a contractor directory. There is no comparison shopping or bidding.
-                  HomeServe is the company that does the work.
+                  We are not a marketplace or a contractor directory. There is no comparison shopping or bidding. Renozo
+                  is the company that does the work.
                 </p>
                 <p className="text-stone-600 leading-relaxed mb-4">
                   Our team visits your home, understands your requirements, prepares a transparent quotation, procures

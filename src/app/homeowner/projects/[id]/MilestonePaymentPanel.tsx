@@ -39,7 +39,7 @@ export default function MilestonePaymentPanel({ bookingId, milestones, payments,
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
         amount: data.razorpay.amount,
         currency: data.razorpay.currency,
-        name: 'HomeServe',
+        name: 'Renozo',
         description: `${m.title ?? `Milestone ${m.milestone_number}`} — ${projectTitle}`,
         order_id: data.razorpay.order_id,
         handler: async (response: Record<string, string>) => {

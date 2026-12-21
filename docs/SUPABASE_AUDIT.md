@@ -1,4 +1,4 @@
-# HomeServe — Supabase Configuration Audit
+# Renozo — Supabase Configuration Audit
 
 **Status:** The previous audit could not verify Supabase configuration because the connected account pointed to a different project. This document lists every setting that MUST be verified manually in the Supabase dashboard.
 
@@ -218,7 +218,7 @@ The following require direct Supabase dashboard access and **cannot be confirmed
 
 ## Manual Checklist for Owner
 
-**Complete these before HomeServe processes customer data in production:**
+**Complete these before Renozo processes customer data in production:**
 
 - [ ] Enable TOTP MFA in Supabase Authentication settings
 - [ ] For each admin account: Authentication → Users → Enable "Require MFA"

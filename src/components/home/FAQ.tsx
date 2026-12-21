@@ -19,7 +19,7 @@ const ITEMS = [
   },
   {
     q: 'Do I need to find separate contractors?',
-    a: 'No. HomeServe provides the entire team — project manager, skilled labour, material procurement and site supervision. You deal with one company throughout.',
+    a: 'No. Renozo provides the entire team — project manager, skilled labour, material procurement and site supervision. You deal with one company throughout.',
   },
   {
     q: 'How accurate is the online cost estimate?',

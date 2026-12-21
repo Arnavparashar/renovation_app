@@ -25,7 +25,7 @@ export default async function AdminProfilePage() {
       <PageHeader
         eyebrow="Administrator"
         title="My profile"
-        description="Your own account details, as HomeServe sees them."
+        description="Your own account details, as Renozo sees them."
       />
 
       <AdminProfileForm

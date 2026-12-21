@@ -31,9 +31,13 @@ function LoginForm() {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
-    setLoading(true)
     setError(null)
     setUnconfirmed(false)
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.')
+      return
+    }
+    setLoading(true)
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
       if (authError) {
@@ -77,7 +81,7 @@ function LoginForm() {
       subtitle="Sign in to follow your project, service requests and payments."
       footer={
         <>
-          New to HomeServe?{' '}
+          New to Renozo?{' '}
           <Link href="/signup" className="font-semibold text-cobalt-600 underline-offset-4 hover:underline">
             Create an account
           </Link>

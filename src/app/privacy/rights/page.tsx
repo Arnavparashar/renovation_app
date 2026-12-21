@@ -5,10 +5,10 @@ import { LegalPage } from '@/components/legal/LegalPage'
 export const metadata: Metadata = {
   title: 'Your Privacy Rights',
   description:
-    'How to exercise your data privacy rights under the Digital Personal Data Protection Act, 2023 with HomeServe.',
+    'How to exercise your data privacy rights under the Digital Personal Data Protection Act, 2023 with Renozo.',
   alternates: { canonical: '/privacy/rights' },
   openGraph: {
-    title: 'Your Privacy Rights — HomeServe',
+    title: 'Your Privacy Rights — Renozo',
     description: 'How to exercise your data privacy rights under the DPDP Act, 2023.',
     url: '/privacy/rights',
   },
@@ -20,10 +20,10 @@ export default function PrivacyRightsPage() {
       code="L-04"
       title="Your Privacy Rights"
       updated="22 September 2026"
-      intro="The Digital Personal Data Protection Act, 2023 gives you rights over your personal data. This page explains what those rights are and how you can exercise them with HomeServe."
+      intro="The Digital Personal Data Protection Act, 2023 gives you rights over your personal data. This page explains what those rights are and how you can exercise them with Renozo."
     >
       <p>
-        HomeServe is the Data Fiduciary for the personal data you share when using our website and services. You are the
+        Renozo is the Data Fiduciary for the personal data you share when using our website and services. You are the
         Data Principal — the person whose data is being processed. The rights below apply to personal data we hold about
         you in connection with your account, renovation projects, maintenance bookings, and communications.
       </p>

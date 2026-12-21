@@ -17,6 +17,7 @@ import {
   HardHat,
   User,
   UserPlus,
+  Star,
 } from 'lucide-react'
 import { AppSidebar, AppTopBar } from '@/components/shared/Navigation'
 import { PageEnter } from '@/components/motion/PageEnter'
@@ -74,6 +75,7 @@ const NAV = [
   { label: 'Applications', href: '/admin/contractor-applications', icon: <UserPlus size={17} /> },
   { label: 'Services', href: '/admin/services', icon: <Flag size={17} /> },
   { label: 'Tickets', href: '/admin/tickets', icon: <LifeBuoy size={17} /> },
+  { label: 'Reviews', href: '/admin/reviews', icon: <Star size={17} /> },
   { label: 'My Profile', href: '/admin/profile', icon: <User size={17} /> },
 ]
 

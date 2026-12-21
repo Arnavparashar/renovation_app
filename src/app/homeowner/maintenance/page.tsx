@@ -96,7 +96,7 @@ export default async function HomeownerMaintenancePage() {
           tone="warm"
           icon={<Wrench size={22} />}
           title="No maintenance requests yet"
-          description="Need a repair, a service or a check-up? Tell us what your home needs and HomeServe will take it from there."
+          description="Need a repair, a service or a check-up? Tell us what your home needs and Renozo will take it from there."
           action={
             <Link href="/homeowner/maintenance/new">
               <Button icon={<Plus size={14} />}>Request a service</Button>

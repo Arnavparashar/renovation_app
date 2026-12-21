@@ -5,7 +5,7 @@ import { ImageResponse } from 'next/og'
 export const runtime = 'edge'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const alt = 'HomeServe — Home renovation & maintenance, Delhi NCR'
+export const alt = 'Renozo — Home renovation & maintenance, Delhi NCR'
 
 /** Default share-card image for every page that doesn't define its own. Built from brand tokens, not a
  * supplied photo, so there's nothing here that could misrepresent a project or a claim. */
@@ -49,7 +49,7 @@ export default function OpengraphImage() {
           </svg>
         </div>
         <div style={{ display: 'flex', fontSize: 34, fontWeight: 800, color: '#131210', letterSpacing: '-0.03em' }}>
-          HomeServe
+          Renozo
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

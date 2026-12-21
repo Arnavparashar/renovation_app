@@ -5,11 +5,11 @@ import { LegalPage } from '@/components/legal/LegalPage'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How HomeServe collects, uses and protects your personal information under the Digital Personal Data Protection Act, 2023.',
+    'How Renozo collects, uses and protects your personal information under the Digital Personal Data Protection Act, 2023.',
   alternates: { canonical: '/privacy' },
   openGraph: {
-    title: 'Privacy Policy — HomeServe',
-    description: 'How HomeServe collects, uses and protects your personal information.',
+    title: 'Privacy Policy — Renozo',
+    description: 'How Renozo collects, uses and protects your personal information.',
     url: '/privacy',
   },
 }
@@ -20,13 +20,12 @@ export default function PrivacyPolicyPage() {
       code="L-01"
       title="Privacy Policy"
       updated="22 September 2026"
-      intro="This explains what information HomeServe collects when you use our website or services, what we do with it, and the choices you have."
+      intro="This explains what information Renozo collects when you use our website or services, what we do with it, and the choices you have."
     >
       <p>
-        HomeServe (&ldquo;HomeServe&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) provides home renovation and home
-        maintenance services in Delhi NCR. This policy applies to homeserve.in (or wherever this site is hosted), our
-        web app, and the services booked through it. It does not apply to any third-party site you reach through a link
-        on ours.
+        Renozo (&ldquo;Renozo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) provides home renovation and home maintenance
+        services in Delhi NCR. This policy applies to homeserve.in (or wherever this site is hosted), our web app, and
+        the services booked through it. It does not apply to any third-party site you reach through a link on ours.
       </p>
 
       <h2>1. Information we collect</h2>
@@ -112,7 +111,7 @@ export default function PrivacyPolicyPage() {
       </ul>
       <p>
         We do not run a marketplace or contractor directory, so your details are never shared with a third-party
-        contractor outside HomeServe.
+        contractor outside Renozo.
       </p>
 
       <h2>4. Cookies</h2>

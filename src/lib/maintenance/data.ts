@@ -23,7 +23,7 @@ export async function getServiceBySlug(slug: string): Promise<MaintenanceService
   return (data as MaintenanceService | null) ?? null
 }
 
-/** Plans HomeServe has switched on. Empty until real pricing is entered and a plan is activated. */
+/** Plans Renozo has switched on. Empty until real pricing is entered and a plan is activated. */
 export async function getActivePlans(): Promise<MaintenancePlan[]> {
   const supabase = await createClient()
   const { data } = await supabase.from('maintenance_plans').select('*').eq('is_active', true).order('sort_order')

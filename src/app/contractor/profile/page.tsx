@@ -29,7 +29,7 @@ export default async function ContractorProfilePage() {
       <PageHeader
         eyebrow="Site team"
         title="My profile"
-        description="Your contact details and availability, as HomeServe sees them."
+        description="Your contact details and availability, as Renozo sees them."
       />
 
       <div className="panel flex items-center gap-4 p-5">
@@ -38,7 +38,7 @@ export default async function ContractorProfilePage() {
           <p className="truncate font-display text-lg font-bold tracking-[-0.02em] text-ink-900">{profile.full_name}</p>
           <p className="truncate text-sm text-stone-600">{user.email}</p>
           <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-wider text-stone-600">
-            HomeServe site team · since{' '}
+            Renozo site team · since{' '}
             {new Date(profile.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short' })}
           </p>
         </div>

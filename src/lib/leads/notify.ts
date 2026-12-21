@@ -3,7 +3,7 @@ import { baseEmailLayout } from '@/lib/notifications/email-layout'
 import { escapeHtml } from '@/lib/notifications/escape'
 
 /**
- * New-lead email to HomeServe (T4.1, PRD F-11 / Q10 / Q11).
+ * New-lead email to Renozo (T4.1, PRD F-11 / Q10 / Q11).
  * Recipient: the single inbox in env `LEADS_NOTIFY_EMAIL`. If it is not set, nothing is sent and a
  * warning is logged. Best-effort: this never throws, so a mail problem can't fail the visitor's
  * submission.

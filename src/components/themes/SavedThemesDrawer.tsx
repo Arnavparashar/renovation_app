@@ -215,7 +215,7 @@ export function SavedThemesDrawer() {
           <div className="border-t-2 border-ink-900 bg-stone-50 p-5 space-y-3">
             <div className="flex items-start gap-2 text-xs text-stone-600">
               <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-              <span>Your saved themes will be pre-attached to your HomeServe renovation consultation.</span>
+              <span>Your saved themes will be pre-attached to your Renozo renovation consultation.</span>
             </div>
 
             <Link

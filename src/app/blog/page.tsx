@@ -5,14 +5,14 @@ import { JsonLd, breadcrumbJsonLd, siteUrl } from '@/lib/seo'
 import { BLOG_CATEGORIES, getAllBlogPosts } from '@/lib/blog/data'
 
 export const metadata: Metadata = {
-  title: 'Home Renovation Guides & Interior Cost Insights Delhi NCR | HomeServe Blog',
+  title: 'Home Renovation Guides & Interior Cost Insights Delhi NCR | Renozo Blog',
   description:
     'Expert guides on home renovation costs, interior design ideas, modular kitchen budgeting, and apartment renovation checklists across Delhi, Noida & Gurgaon.',
   alternates: {
     canonical: `${siteUrl()}/blog`,
   },
   openGraph: {
-    title: 'Home Renovation & Interior Guides for Delhi NCR | HomeServe',
+    title: 'Home Renovation & Interior Guides for Delhi NCR | Renozo',
     description:
       'Explore real cost breakdowns, design inspirations, and renovation checklists for Delhi NCR homeowners.',
     url: `${siteUrl()}/blog`,
@@ -26,7 +26,7 @@ export default function BlogIndexPage() {
   const blogListJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'HomeServe Home Renovation & Design Guides',
+    name: 'Renozo Home Renovation & Design Guides',
     description: 'Comprehensive guides, cost breakdowns, and inspiration for home renovation in Delhi NCR.',
     url: `${siteUrl()}/blog`,
     hasPart: posts.map((post) => ({

@@ -1,10 +1,10 @@
-# HomeServe
+# Renozo
 
-**Website and operations platform for HomeServe, a home-renovation business in Delhi NCR.**
+**Website and operations platform for Renozo, a home-renovation business in Delhi NCR.**
 
 One Next.js app runs the whole business: the public site that brings in leads, and three signed-in portals (admin, homeowner, contractor) that carry each lead through site visit, quotation, project and milestone payments, then warranty and maintenance.
 
-![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)
+![Next.js 15](https://img.shields.io/badge/Next.js-15.5-black?logo=next.js)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white)
 ![Node 22](https://img.shields.io/badge/Node-22.x-339933?logo=node.js&logoColor=white)
@@ -30,12 +30,12 @@ One Next.js app runs the whole business: the public site that brings in leads, a
 
 ## What's inside
 
-| Area                  | Who uses it                 | Highlights                                                                                                                                                                                |
-| --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Public site**       | Visitors                    | Services, themes, projects, blog, locations, FAQs, cost estimate, legal pages, and the lead form at `/get-started`. SEO: sitemap, robots, Open Graph images                               |
-| **Admin portal**      | HomeServe staff             | Leads, site visits, quotation builder, projects and bookings, milestone payments, customers, maintenance, support tickets, contractor applications, team and users. **TOTP MFA required** |
-| **Homeowner portal**  | Customers                   | Requests, quotations (view and accept), Razorpay payments, project progress, warranty claims, reviews, maintenance membership, support, notifications                                     |
-| **Contractor portal** | HomeServe's site contractor | Assigned jobs and site visits, notifications, profile                                                                                                                                     |
+| Area                  | Who uses it              | Highlights                                                                                                                                                                                |
+| --------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Public site**       | Visitors                 | Services, themes, projects, blog, locations, FAQs, cost estimate, legal pages, and the lead form at `/get-started`. SEO: sitemap, robots, Open Graph images                               |
+| **Admin portal**      | Renozo staff             | Leads, site visits, quotation builder, projects and bookings, milestone payments, customers, maintenance, support tickets, contractor applications, team and users. **TOTP MFA required** |
+| **Homeowner portal**  | Customers                | Requests, quotations (view and accept), Razorpay payments, project progress, warranty claims, reviews, maintenance membership, support, notifications                                     |
+| **Contractor portal** | Renozo's site contractor | Assigned jobs and site visits, notifications, profile                                                                                                                                     |
 
 Public signup only ever creates **homeowner** accounts. Admin and contractor accounts are created with a local script (see [step 4](#4-create-an-admin-account)).
 
@@ -55,7 +55,7 @@ Lead form ─► Lead ─► Site visit ─► Quotation ─► Accepted ─► 
 
 | Layer               | Choice                                                                              |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| Framework           | Next.js 14.2 (App Router), React 18, TypeScript 5 (`strict`)                        |
+| Framework           | Next.js 15.5 (App Router), React 19, TypeScript 5 (`strict`)                        |
 | Styling             | Tailwind CSS 3.4, `@tailwindcss/typography`, framer-motion, lucide-react            |
 | Data / auth / files | Supabase: Postgres with RLS on every table, Auth (email, Google, TOTP MFA), Storage |
 | Payments            | Razorpay                                                                            |
@@ -83,7 +83,7 @@ cp .env.example .env.local   # then fill in the values
 
 ### 2. Set up the database
 
-In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 032)**. Migration 006 also loads the service catalogue, so there is no separate seed step. Full setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+In the Supabase **SQL Editor**, run every file in `supabase/migrations/` **in numeric order (001 → 039)**. Migration 006 also loads the service catalogue, so there is no separate seed step. Full setup: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 > **Known issue:** on a fresh database, migration **026** fails because it re-creates a policy that 016 already created. The fix is tracked as [BUILD-PLAN T2.6](docs/BUILD-PLAN.md).
 
@@ -172,7 +172,7 @@ src/
   test/                test helpers
   types/
 supabase/
-  migrations/          001–032, applied in order
+  migrations/          001–039, applied in order
   seeds/               source rows for the service catalogue (loaded by migration 006)
   tests/               static checks for migrations
 scripts/               set-role.mjs

@@ -2,7 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 /**
  * The dashboard's "raise a ticket" is reserved for people who actually have a relationship with
- * HomeServe — a renovation booking, a maintenance request, or a membership, in any status (active,
+ * Renozo — a renovation booking, a maintenance request, or a membership, in any status (active,
  * completed or even cancelled all count as "taking or having taken a service"). It has no bearing on
  * the public /contact form, which stays open to anyone, including prospective customers who have never
  * booked anything yet — that's its whole purpose.

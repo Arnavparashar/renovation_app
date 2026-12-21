@@ -30,7 +30,7 @@ export function HomeCare() {
                 Your home, looked after <Hl>beyond</Hl> renovation.
               </>
             }
-            body="Repairs, servicing and check-ups for homes across Delhi NCR, booked directly with HomeServe. Book one service at a time, whether or not we renovated your home."
+            body="Repairs, servicing and check-ups for homes across Delhi NCR, booked directly with Renozo. Book one service at a time, whether or not we renovated your home."
           />
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

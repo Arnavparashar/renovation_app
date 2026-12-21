@@ -32,7 +32,7 @@ export default async function NewTicketPage() {
           <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-soft-sm bg-cobalt-50 text-cobalt-600">
             <LifeBuoy size={18} />
           </span>
-          <p className="font-display text-lg font-bold text-ink-900">This is for existing HomeServe customers.</p>
+          <p className="font-display text-lg font-bold text-ink-900">This is for existing Renozo customers.</p>
           <p className="mt-2 text-sm text-stone-600">
             You&apos;ll be able to raise a ticket here once you have an active or past renovation, maintenance request
             or membership with us.

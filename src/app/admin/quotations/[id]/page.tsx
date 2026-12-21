@@ -41,7 +41,7 @@ const STATUS_CONFIG: Record<
 export default async function QuotationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -101,7 +101,7 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
         {/* Header */}
         <div className="flex items-start justify-between pb-6 border-b border-stone-100">
           <div>
-            <p className="text-2xl font-bold text-stone-900 tracking-tight">HomeServe</p>
+            <p className="text-2xl font-bold text-stone-900 tracking-tight">Renozo</p>
             <p className="text-sm text-cobalt-600 font-medium">Home Renovation Services · Delhi NCR</p>
           </div>
           <div className="text-right">

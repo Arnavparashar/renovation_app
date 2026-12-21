@@ -83,7 +83,7 @@ export default async function TicketDetailPage({
         {messages.map((m) => (
           <div key={m.id} className={`p-4 ${m.sender_role === 'homeserve' ? 'bg-cobalt-50/40' : ''}`}>
             <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-wider text-stone-600">
-              {m.sender_role === 'homeserve' ? 'HomeServe' : 'You'} ·{' '}
+              {m.sender_role === 'homeserve' ? 'Renozo' : 'You'} ·{' '}
               {new Date(m.created_at).toLocaleString('en-IN', {
                 day: 'numeric',
                 month: 'short',

@@ -42,13 +42,13 @@ describe('/api/project-messages admin access', () => {
     expect(state.admin.where('project_messages')).toHaveLength(0)
   })
 
-  it('an aal1 admin cannot post as HomeServe', async () => {
+  it('an aal1 admin cannot post as Renozo', async () => {
     setup('admin', 'aal1')
     expect((await post({ booking_id: BOOKING, body: 'hi' })).status).toBe(403)
     expect(state.admin.where('project_messages', 'insert')).toHaveLength(0)
   })
 
-  it('an MFA-verified admin posts as HomeServe', async () => {
+  it('an MFA-verified admin posts as Renozo', async () => {
     setup('admin', 'aal2')
     expect((await post({ booking_id: BOOKING, body: 'hi' })).status).toBe(201)
     expect(state.admin.where('project_messages', 'insert')[0].payload).toMatchObject({ sender: 'homeserve' })
@@ -59,5 +59,17 @@ describe('/api/project-messages admin access', () => {
     expect((await get()).status).toBe(200)
     expect((await post({ booking_id: BOOKING, body: 'hi' })).status).toBe(201)
     expect(state.admin.where('project_messages', 'insert')[0].payload).toMatchObject({ sender: 'homeowner' })
+  })
+})
+
+describe('/api/project-messages paging', () => {
+  it('asks for the newest page but returns it oldest first', async () => {
+    setup('admin', 'aal2')
+    state.admin = fakeSupabase((c) => {
+      if (c.table === 'user_profiles') return { data: { role: 'admin' } }
+      if (c.table === 'project_messages' && c.op === 'select') return { data: [{ id: 'newest' }, { id: 'older' }] }
+      return {}
+    })
+    expect(await (await get()).json()).toEqual([{ id: 'older' }, { id: 'newest' }])
   })
 })

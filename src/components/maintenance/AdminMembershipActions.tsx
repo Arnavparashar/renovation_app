@@ -55,7 +55,7 @@ export function AdminMembershipActions({
           loading={busy === 'cancel'}
           onClick={() => {
             if (window.confirm('Cancel this membership now? Refunds are handled separately.'))
-              void act({ action: 'cancel', reason: 'Cancelled by HomeServe' }, 'cancel')
+              void act({ action: 'cancel', reason: 'Cancelled by Renozo' }, 'cancel')
           }}
         >
           Cancel

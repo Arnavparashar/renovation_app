@@ -20,16 +20,16 @@ import type { Property } from '@/lib/maintenance/types'
 
 export const metadata: Metadata = { title: 'Start a Membership' }
 
-export default async function JoinPage({ searchParams }: { searchParams: { plan?: string } }) {
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const sp = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user)
-    redirect(`/login?redirect=${encodeURIComponent(`/homeowner/membership/join?plan=${searchParams.plan ?? ''}`)}`)
+  if (!user) redirect(`/login?redirect=${encodeURIComponent(`/homeowner/membership/join?plan=${sp.plan ?? ''}`)}`)
 
   const plans = await getActivePlans()
-  const plan = plans.find((p) => p.code === searchParams.plan)
+  const plan = plans.find((p) => p.code === sp.plan)
 
   const [{ data: props }, { data: live }, { data: projects }] = await Promise.all([
     supabase.from('customer_properties').select('*').order('created_at'),
@@ -44,7 +44,7 @@ export default async function JoinPage({ searchParams }: { searchParams: { plan?
       .eq('booking_type', 'project'),
   ])
   const taken: Record<string, string> = {}
-  for (const s of live ?? []) taken[s.property_id] = (s.plan_snapshot as { name?: string }).name ?? 'HomeServe'
+  for (const s of live ?? []) taken[s.property_id] = (s.plan_snapshot as { name?: string }).name ?? 'Renozo'
   const suggestions: AddressSuggestion[] = (projects ?? []).flatMap((b) => {
     const city =
       NCR_CITY_LIST.find((c) => c.toLowerCase() === (b.city ?? '').trim().toLowerCase()) ??
@@ -78,9 +78,7 @@ export default async function JoinPage({ searchParams }: { searchParams: { plan?
       ) : (
         <div className="space-y-8">
           <div>
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-600">
-              HomeServe membership
-            </p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-600">Renozo membership</p>
             <h1 className="mt-1 page-title">{plan.name}</h1>
             <p className="mt-1 text-stone-500">{plan.tagline}</p>
           </div>

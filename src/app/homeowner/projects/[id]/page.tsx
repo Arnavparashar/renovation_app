@@ -309,7 +309,7 @@ export default async function CustomerProjectPage({ params }: Props) {
           {/* Need help */}
           <div className="p-4 border border-ink-900/15 bg-white">
             <p className="panel-title mb-2">Need help?</p>
-            <p className="text-xs text-stone-500 mb-3">Contact your HomeServe project manager for any queries.</p>
+            <p className="text-xs text-stone-500 mb-3">Contact your Renozo project manager for any queries.</p>
             <Link
               href="/homeowner/warranty/new"
               className="coarse:min-h-11 block text-center text-xs font-semibold py-2 px-3 border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white transition-colors"

@@ -9,7 +9,7 @@ const ITEMS = [
   'Post-completion warranty',
 ]
 
-/** Facts taken from how HomeServe actually works — no invented statistics. */
+/** Facts taken from how Renozo actually works — no invented statistics. */
 export function Ticker() {
   return (
     <div className="border-y-2 border-ink-900 bg-ink-900 py-4">

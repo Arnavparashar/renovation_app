@@ -1,6 +1,6 @@
-# HomeServe: Deployment Guide
+# Renozo: Deployment Guide
 
-How to stand up a HomeServe environment (development, staging or production) from this repository. Environment variable **names** are listed here; never commit their values.
+How to stand up a Renozo environment (development, staging or production) from this repository. Environment variable **names** are listed here; never commit their values.
 
 ## Prerequisites
 
@@ -64,20 +64,20 @@ On first visit to `/admin`, an admin is sent to `/admin/mfa/setup` to enrol TOTP
 
 Set these in Vercel → Project Settings → Environment Variables. Locally, copy `.env.example` to `.env.local`.
 
-| Variable                                                                                   | Scope             | Used for                                                                                              |
-| ------------------------------------------------------------------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | Public            | Supabase connection                                                                                   |
-| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **Server secret** | Server-side admin client, `scripts/set-role.mjs`                                                      |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | Public            | Razorpay Checkout                                                                                     |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | Server secret     | Orders and refunds                                                                                    |
-| `RAZORPAY_WEBHOOK_SECRET`                                                                  | Server secret     | Webhook signature check                                                                               |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | Server            | Email                                                                                                 |
-| `LEADS_NOTIFY_EMAIL`                                                                       | Server            | Inbox that receives an email for every new lead; empty = none sent                                    |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | Server            | SMS and WhatsApp                                                                                      |
-| `NEXT_PUBLIC_APP_URL`                                                                      | Public            | Absolute URLs, SEO, server-action allowed origin                                                      |
-| `NEXT_PUBLIC_ANALYTICS_ENABLED`                                                            | Public            | `true` turns on Vercel Web Analytics; leave unset until the DPDP consent question (PRD Q3) is settled |
-| `CRON_SECRET`                                                                              | Server secret     | Bearer token Vercel Cron sends to `/api/cron/memberships`                                             |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | Server secret     | Optional. Distributed rate limiting; without them each instance uses its own in-memory limiter        |
+| Variable                                                                                   | Scope             | Used for                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                | Public            | Supabase connection                                                                                                      |
+| `SUPABASE_SERVICE_ROLE_KEY`                                                                | **Server secret** | Server-side admin client, `scripts/set-role.mjs`                                                                         |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`                                                              | Public            | Razorpay Checkout                                                                                                        |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`                                                   | Server secret     | Orders and refunds                                                                                                       |
+| `RAZORPAY_WEBHOOK_SECRET`                                                                  | Server secret     | Webhook signature check                                                                                                  |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`                                  | Server            | Email                                                                                                                    |
+| `LEADS_NOTIFY_EMAIL`                                                                       | Server            | Inbox that receives an email for every new lead; empty = none sent                                                       |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `TWILIO_WHATSAPP_NUMBER` | Server            | SMS and WhatsApp                                                                                                         |
+| `NEXT_PUBLIC_APP_URL`                                                                      | Public            | Absolute URLs, SEO, server-action allowed origin. A Vercel production build fails if it is unset, localhost or not https |
+| `NEXT_PUBLIC_ANALYTICS_ENABLED`                                                            | Public            | `true` turns on Vercel Web Analytics; leave unset until the DPDP consent question (PRD Q3) is settled                    |
+| `CRON_SECRET`                                                                              | Server secret     | Bearer token Vercel Cron sends to `/api/cron/memberships`                                                                |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                       | Server secret     | Optional. Distributed rate limiting; without them each instance uses its own in-memory limiter                           |
 
 Full details: [AGENTS.md › Env variables](../AGENTS.md#env-variables-names-only).
 
@@ -110,7 +110,7 @@ Migrations 011–016 add the maintenance catalogue, requests, memberships and pa
 2. **Plans** (`/admin/maintenance/plans`): the Essential, Plus and Complete plans are inactive drafts with no price. A plan can't be activated without an annual price ([BUILD-PLAN T5.1](BUILD-PLAN.md)).
 3. **Payments:** memberships and request charges use the same Razorpay keys and webhook as renovation payments. Memberships are one-time annual orders; monthly auto-debit would need Razorpay Subscriptions and is not enabled.
 4. **Warranty:** on each project (`/admin/projects/[id]`), record the handover date and warranty period from the project agreement.
-5. **Offline payments:** `/admin/maintenance/[id]` records money received outside Razorpay (UPI, cash, cheque) with a reference. `/admin/maintenance/memberships` can sell or grant a membership directly. Online payments are refunded through Razorpay; offline refunds are recorded here, and HomeServe returns the money itself.
+5. **Offline payments:** `/admin/maintenance/[id]` records money received outside Razorpay (UPI, cash, cheque) with a reference. `/admin/maintenance/memberships` can sell or grant a membership directly. Online payments are refunded through Razorpay; offline refunds are recorded here, and Renozo returns the money itself.
 6. **Audit log:** `/admin/maintenance/audit` lists who changed prices, plans, warranty, payments and refunds. Entries are append-only.
 
 ## 10. Local development
@@ -135,3 +135,11 @@ npm ci && npm run build && npx tsc --noEmit && npm run lint && npm test
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`…).
 
 For the folder layout, see [README › Project structure](../README.md#project-structure) and [AGENTS.md › Repo structure](../AGENTS.md#repo-structure).
+
+## 12. Rolling back a release
+
+1. **App:** in Vercel → Deployments, open the last good deployment and choose **Promote to Production** (instant rollback). It takes effect without a rebuild and does not change git.
+2. **Git:** revert the bad commit on `main` (`git revert <hash>`) so the next deploy does not bring it back. Do not force-push.
+3. **Environment variables:** a promoted deployment keeps the values it was built with. If the problem was a variable, fix it and redeploy.
+4. **Database:** migrations are not undone by rolling back the app. Write a new forward migration that reverses the change; restore from a backup only for lost or corrupted data ([DATABASE.md](DATABASE.md) §11.1).
+5. **Check:** `/api/health` returns `{"status":"ok"}`, then sign in and open one booking.

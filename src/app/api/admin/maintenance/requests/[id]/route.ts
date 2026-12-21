@@ -11,7 +11,7 @@ import { rupees, fmtDate } from '@/lib/maintenance/format'
  * charges (with the membership benefit engine), notes and customer messages.
  * The admin check is server-side; this route is safe even if the UI is bypassed.
  */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
   const { admin, user } = a
@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const { data: r } = await admin
     .from('maintenance_requests')
     .select('*, service:maintenance_services(name)')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   if (!r) return NextResponse.json({ error: 'Request not found' }, { status: 404 })
   const serviceName = (Array.isArray(r.service) ? r.service[0] : r.service)?.name ?? 'your service'
@@ -130,7 +130,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
           .eq('user_id', act.assigned_to)
           .maybeSingle()
         if (p?.role !== 'admin')
-          return NextResponse.json({ error: 'Only HomeServe staff accounts can be assigned.' }, { status: 400 })
+          return NextResponse.json({ error: 'Only Renozo staff accounts can be assigned.' }, { status: 400 })
       }
       await admin
         .from('maintenance_requests')

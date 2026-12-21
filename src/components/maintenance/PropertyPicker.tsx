@@ -34,8 +34,7 @@ export function PropertyPicker({
   const [error, setError] = useState('')
   const [f, setF] = useState({ label: 'My home', address_line: '', locality: '', city: 'Delhi', pincode: '' })
 
-  async function add(e: React.FormEvent | null, body: Record<string, unknown> = f) {
-    e?.preventDefault()
+  async function add(body: Record<string, unknown>) {
     setBusy(true)
     setError('')
     try {
@@ -55,6 +54,15 @@ export function PropertyPicker({
     } finally {
       setBusy(false)
     }
+  }
+
+  function saveNew() {
+    if (busy) return
+    if (!f.label.trim() || !f.address_line.trim()) {
+      setError('Enter a name and address for this home.')
+      return
+    }
+    void add(f)
   }
 
   return (
@@ -102,7 +110,7 @@ export function PropertyPicker({
             type="button"
             disabled={busy}
             onClick={() =>
-              void add(null, { label: s.label, address_line: s.address_line, city: s.city, booking_id: s.booking_id })
+              void add({ label: s.label, address_line: s.address_line, city: s.city, booking_id: s.booking_id })
             }
             className="flex w-full items-center gap-2 border border-cobalt-400/50 bg-cobalt-50 p-3 text-left text-sm text-ink-900 hover:border-cobalt-500"
           >
@@ -124,8 +132,15 @@ export function PropertyPicker({
       )}
 
       {adding && (
-        <form
-          onSubmit={(e) => void add(e)}
+        // Not a <form>: this picker sits inside the request form, and HTML forbids nesting forms.
+        <div
+          onKeyDown={(e) => {
+            // Enter in a field saves the home instead of submitting the surrounding form.
+            if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+              e.preventDefault()
+              saveNew()
+            }
+          }}
           className="space-y-3 border-2 border-dashed border-ink-900/25 bg-paper-100 p-4"
         >
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-900/60">New home</p>
@@ -135,7 +150,6 @@ export function PropertyPicker({
               value={f.label}
               onChange={(e) => setF({ ...f, label: e.target.value })}
               placeholder="My home"
-              required
             />
             <div className="flex flex-col gap-1.5">
               <label htmlFor="pp-city" className="text-sm font-medium text-stone-700">
@@ -158,7 +172,6 @@ export function PropertyPicker({
             value={f.address_line}
             onChange={(e) => setF({ ...f, address_line: e.target.value })}
             placeholder="Flat / house no., building, street"
-            required
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
@@ -180,7 +193,7 @@ export function PropertyPicker({
             </p>
           )}
           <div className="flex gap-2">
-            <Button type="submit" size="sm" loading={busy}>
+            <Button type="button" size="sm" loading={busy} onClick={saveNew}>
               Save home
             </Button>
             {properties.length > 0 && (
@@ -189,7 +202,7 @@ export function PropertyPicker({
               </Button>
             )}
           </div>
-        </form>
+        </div>
       )}
     </div>
   )

@@ -23,7 +23,7 @@ const schema = z
   })
 
 /**
- * POST /api/admin/maintenance/memberships — HomeServe sells or grants a membership directly:
+ * POST /api/admin/maintenance/memberships — Renozo sells or grants a membership directly:
  *   offline        → money received outside Razorpay; recorded in the ledger and settled normally
  *   complimentary  → no payment; the membership is granted (and audited)
  * The plan is frozen into the membership like any online purchase.
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     .update({
       status: 'cancelled',
       cancelled_at: new Date().toISOString(),
-      cancellation_reason: 'Superseded by HomeServe',
+      cancellation_reason: 'Superseded by Renozo',
     })
     .eq('property_id', v.property_id)
     .eq('status', 'pending_payment')

@@ -12,7 +12,7 @@ export const metadata = {
   description: 'Tell us about your home for a free site visit and itemised quotation in Delhi NCR.',
   alternates: { canonical: '/get-started' },
   openGraph: {
-    title: 'Start your renovation with HomeServe',
+    title: 'Start your renovation with Renozo',
     description: 'Tell us about your home for a free site visit and itemised quotation in Delhi NCR.',
     url: '/get-started',
   },

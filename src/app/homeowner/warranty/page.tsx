@@ -67,7 +67,7 @@ export default async function WarrantyPage() {
         <div>
           <p className="text-sm font-semibold text-cobalt-900 mb-1">Warranty Coverage</p>
           <p className="text-sm text-cobalt-700 leading-relaxed">
-            Your completed HomeServe project is covered under our warranty terms. If you notice any issue with the work
+            Your completed Renozo project is covered under our warranty terms. If you notice any issue with the work
             done, raise a service request and our team will review and resolve it.
           </p>
           <p className="text-xs text-cobalt-500 mt-2">
@@ -76,7 +76,7 @@ export default async function WarrantyPage() {
         </div>
       </div>
 
-      {/* Per-project warranty facts (entered by HomeServe at handover) */}
+      {/* Per-project warranty facts (entered by Renozo at handover) */}
       {(projects ?? []).length > 0 && (
         <div className="space-y-3">
           <p className="panel-title">Your projects</p>
@@ -145,7 +145,7 @@ export default async function WarrantyPage() {
           tone="warm"
           icon={<ShieldCheck size={24} />}
           title="No service requests"
-          description="Completed a HomeServe project and have an issue to report? Raise a warranty or support request and our team will respond promptly."
+          description="Completed a Renozo project and have an issue to report? Raise a warranty or support request and our team will respond promptly."
           action={
             <Link href="/homeowner/warranty/new">
               <Button icon={<Plus size={14} />}>Raise a Request</Button>

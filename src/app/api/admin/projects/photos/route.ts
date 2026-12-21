@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { randomUUID } from 'crypto'
 import { requireAdminApi } from '@/lib/api-auth'
 import { isUuid } from '@/lib/validations/api'
@@ -47,11 +48,14 @@ export async function POST(req: Request) {
   const bookingId = String(form.get('booking_id') ?? '').trim()
   if (!isUuid(bookingId)) return NextResponse.json({ error: 'A valid booking_id is required' }, { status: 400 })
 
+  const updateId = String(form.get('update_id') ?? '').trim() || null
+  if (updateId && !isUuid(updateId))
+    return NextResponse.json({ error: 'update_id must be a valid id' }, { status: 400 })
+
   // Verify the booking exists
   const { data: booking } = await admin.from('bookings').select('id').eq('id', bookingId).maybeSingle()
   if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
 
-  const updateId = String(form.get('update_id') ?? '').trim() || null
   const kindRaw = String(form.get('kind') ?? 'progress')
   const kind = ['before', 'progress', 'milestone', 'after', 'completion'].includes(kindRaw) ? kindRaw : 'progress'
   const caption = String(form.get('caption') ?? '').slice(0, 200) || null
@@ -144,7 +148,8 @@ export async function GET(req: Request) {
     .from('project_photos')
     .select('id, storage_path, kind, caption, visible_to_customer, uploaded_by, created_at, update_id')
     .eq('booking_id', bookingId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
+    .range(...listRange(searchParams))
 
   const updateId = searchParams.get('update_id')
   if (updateId) query = query.eq('update_id', updateId)
@@ -160,7 +165,7 @@ export async function GET(req: Request) {
   const signedMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 
   return NextResponse.json({
-    photos: photos.map((p) => ({
+    photos: [...photos].reverse().map((p) => ({
       ...p,
       signed_url: signedMap.get(p.storage_path) ?? null,
     })),

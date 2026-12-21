@@ -131,7 +131,7 @@ export default async function HomeownerDashboard() {
       .from('quotations')
       .select('id, quotation_number, project_title, total_amount, status')
       .in('status', ['sent', 'viewed']),
-    // Maintenance requests HomeServe says are done, waiting on the homeowner to confirm.
+    // Maintenance requests Renozo says are done, waiting on the homeowner to confirm.
     supabase
       .from('maintenance_requests')
       .select('id, request_number, category')

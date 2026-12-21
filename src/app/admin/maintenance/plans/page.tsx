@@ -33,7 +33,7 @@ export default async function AdminPlansPage() {
         <AlertTriangle size={16} className="mt-0.5 shrink-0" />
         <span>
           <strong>Configuration is not final.</strong> The three plans were created as inactive drafts with no prices.
-          The visit and inspection numbers are structural placeholders. Enter HomeServe&apos;s real prices and benefits,
+          The visit and inspection numbers are structural placeholders. Enter Renozo&apos;s real prices and benefits,
           and review every value, before making a plan active.
         </span>
       </p>

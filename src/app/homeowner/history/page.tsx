@@ -34,7 +34,8 @@ const KINDS: { key: Kind; label: string }[] = [
 ]
 const human = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
-export default async function HistoryPage({ searchParams }: { searchParams: { type?: string } }) {
+export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const sp = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -190,12 +191,12 @@ export default async function HistoryPage({ searchParams }: { searchParams: { ty
     items.push({
       at: r.created_at,
       kind: 'review',
-      title: `You rated HomeServe ${r.rating}/5`,
+      title: `You rated Renozo ${r.rating}/5`,
       detail: r.subject_type === 'project' ? 'Renovation project' : 'Maintenance service',
       href: '/homeowner/reviews',
     })
 
-  const filter = KINDS.find((k) => k.key === searchParams.type)?.key
+  const filter = KINDS.find((k) => k.key === sp.type)?.key
   const shown = items.filter((i) => !filter || i.kind === filter).sort((a, b) => +new Date(b.at) - +new Date(a.at))
   const count = (k: Kind) => items.filter((i) => i.kind === k).length
 
@@ -210,7 +211,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: { ty
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-900/60">
-            Your record with HomeServe
+            Your record with Renozo
           </p>
           <h1 className="page-title">Service history</h1>
           <p className="mt-1 text-sm text-stone-500">From your first request to every service since, in one place.</p>

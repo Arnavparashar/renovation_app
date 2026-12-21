@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'New Quotation — Admin' }
 export default async function NewQuotationPage({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
   const { request: requestId } = await searchParams
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

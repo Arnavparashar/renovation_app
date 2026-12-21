@@ -17,7 +17,7 @@ export default function MfaSetupClient() {
       const supabase = createClient()
       const { data, error: err } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
-        friendlyName: 'HomeServe Admin',
+        friendlyName: 'Renozo Admin',
       })
       if (err || !data) {
         setError(err?.message ?? 'Could not start MFA enrollment')

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { z } from 'zod'
 import { SERVICE_CATEGORIES } from '@/types'
@@ -23,7 +24,12 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get('q')
 
   const adminSupabase = createAdminClient()
-  let query = adminSupabase.from('services').select('*').eq('is_active', true).order('base_price', { ascending: true })
+  let query = adminSupabase
+    .from('services')
+    .select('*')
+    .eq('is_active', true)
+    .order('base_price', { ascending: true })
+    .range(...listRange(searchParams))
 
   if (category) query = query.eq('category', category)
   if (search) query = query.ilike('name', `%${search}%`)

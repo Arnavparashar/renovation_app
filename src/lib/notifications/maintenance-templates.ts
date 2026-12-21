@@ -1,5 +1,5 @@
 // Email + SMS copy for the home-maintenance and membership events.
-// Kept apart from the renovation templates so that file stays focused. Uses HomeServe /
+// Kept apart from the renovation templates so that file stays focused. Uses Renozo /
 // "our team" language — no "contractor". Every interpolated value is HTML-escaped.
 
 import { baseEmailLayout } from './email-layout'
@@ -24,7 +24,7 @@ const membershipLink = () => `${app()}/homeowner/membership`
 export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
   maintenance_request_received: (d) => ({
     to: d.email,
-    subject: `We have your service request ${d.request_number} | HomeServe`,
+    subject: `We have your service request ${d.request_number} | Renozo`,
     html: baseEmailLayout(
       h('We have your request') +
         p(
@@ -37,11 +37,11 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   maintenance_request_confirmed: (d) => ({
     to: d.email,
-    subject: `Your service request is confirmed — ${d.request_number} | HomeServe`,
+    subject: `Your service request is confirmed — ${d.request_number} | Renozo`,
     html: baseEmailLayout(
       h('Your request is confirmed') +
         p(
-          `Hi <strong>${esc(d.name)}</strong>, HomeServe has confirmed your request for <strong>${esc(d.service_name)}</strong>. We will schedule a visit and let you know the date.`,
+          `Hi <strong>${esc(d.name)}</strong>, Renozo has confirmed your request for <strong>${esc(d.service_name)}</strong>. We will schedule a visit and let you know the date.`,
         ) +
         btn(requestLink(d), 'View request'),
       'Service request confirmed',
@@ -50,7 +50,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   maintenance_visit_scheduled: (d) => ({
     to: d.email,
-    subject: `Visit scheduled for ${d.scheduled_date} — ${d.request_number} | HomeServe`,
+    subject: `Visit scheduled for ${d.scheduled_date} — ${d.request_number} | Renozo`,
     html: baseEmailLayout(
       h('Your visit is scheduled') +
         p(
@@ -66,7 +66,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   maintenance_completed: (d) => ({
     to: d.email,
-    subject: `Work completed — please confirm ${d.request_number} | HomeServe`,
+    subject: `Work completed — please confirm ${d.request_number} | Renozo`,
     html: baseEmailLayout(
       h('Your service is complete') +
         p(
@@ -80,7 +80,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   maintenance_payment_received: (d) => ({
     to: d.email,
-    subject: `Payment received — ${d.amount} | HomeServe`,
+    subject: `Payment received — ${d.amount} | Renozo`,
     html: baseEmailLayout(
       h('Payment received') +
         p(
@@ -93,7 +93,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   membership_purchased: (d) => ({
     to: d.email,
-    subject: `Welcome to HomeServe ${d.plan_name} | Membership confirmed`,
+    subject: `Welcome to Renozo ${d.plan_name} | Membership confirmed`,
     html: baseEmailLayout(
       h('Your membership is confirmed') +
         p(
@@ -109,7 +109,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   membership_renewal_reminder: (d) => ({
     to: d.email,
-    subject: `Your HomeServe ${d.plan_name} membership ends on ${d.end_date}`,
+    subject: `Your Renozo ${d.plan_name} membership ends on ${d.end_date}`,
     html: baseEmailLayout(
       h('Your membership ends soon') +
         p(
@@ -122,7 +122,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   membership_expiry_notice: (d) => ({
     to: d.email,
-    subject: `Last reminder: your HomeServe membership ends ${d.end_date}`,
+    subject: `Last reminder: your Renozo membership ends ${d.end_date}`,
     html: baseEmailLayout(
       h('Your membership ends this week') +
         p(
@@ -135,7 +135,7 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
   warranty_update: (d) => ({
     to: d.email,
-    subject: `Warranty details updated for ${d.project} | HomeServe`,
+    subject: `Warranty details updated for ${d.project} | Renozo`,
     html: baseEmailLayout(
       h('Your project warranty details') +
         p(
@@ -153,5 +153,5 @@ export const MAINTENANCE_EMAIL: Record<string, (d: Data) => Email> = {
 
 export const MAINTENANCE_SMS: Record<string, (d: Data) => string> = {
   maintenance_visit_scheduled: (d) =>
-    `HomeServe: visit for ${d.service_name} scheduled ${d.scheduled_date} (${d.time_window}). Details: ${app()}/homeowner/maintenance/${d.request_id}`,
+    `Renozo: visit for ${d.service_name} scheduled ${d.scheduled_date} (${d.time_window}). Details: ${app()}/homeowner/maintenance/${d.request_id}`,
 }

@@ -1,6 +1,6 @@
 // ── Delhi NCR Pricing Configuration (centralised — update here to change rates) ──
 // All rates in ₹. These are indicative market-benchmark bands for Delhi NCR (2025–26).
-// Do NOT present these as final HomeServe prices before a site visit.
+// Do NOT present these as final Renozo prices before a site visit.
 
 export const DELHI_NCR_PRICING = {
   // per sqft rates

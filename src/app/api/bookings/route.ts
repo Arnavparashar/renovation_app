@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { listRange } from '@/lib/list-range'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { createRazorpayOrder } from '@/lib/razorpay'
@@ -16,6 +17,17 @@ export async function POST(req: Request) {
     } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+    // Bookings are created by homeowners for themselves (homeowner_id = caller); staff and contractors don't book.
+    const adminSupabase = createAdminClient()
+    const { data: callerProfile } = await adminSupabase
+      .from('user_profiles')
+      .select('role')
+      .eq('user_id', user.id)
+      .single()
+    if ((callerProfile?.role ?? 'homeowner') !== 'homeowner') {
+      return NextResponse.json({ error: 'Only homeowners can create bookings' }, { status: 403 })
+    }
+
     const body = await req.json()
     const parsed = bookingSchema.safeParse(body)
     if (!parsed.success) {
@@ -25,12 +37,12 @@ export async function POST(req: Request) {
     const { service_id, booking_type, description, address, city, scheduled_date, scheduled_time, area_sqft } =
       parsed.data
 
-    // Fetch service to get base price and category
-    const adminSupabase = createAdminClient()
+    // Fetch service to get base price and category; inactive services can't be booked
     const { data: service, error: svcError } = await adminSupabase
       .from('services')
       .select('*')
       .eq('id', service_id)
+      .eq('is_active', true)
       .single()
 
     if (svcError || !service) {
@@ -175,7 +187,7 @@ export async function POST(req: Request) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function GET(_req: Request) {
+export async function GET(req: Request) {
   try {
     const supabase = await createClient()
     const {
@@ -198,6 +210,7 @@ export async function GET(_req: Request) {
       `,
       )
       .order('created_at', { ascending: false })
+      .range(...listRange(new URL(req.url).searchParams))
 
     // Scope by role
     if (profile?.role === 'homeowner') {

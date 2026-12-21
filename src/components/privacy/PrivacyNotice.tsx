@@ -22,13 +22,13 @@ type NoticeContext = 'signup' | 'lead_form' | 'contact_form' | 'contractor_appli
 
 const CONTEXT_COPY: Record<NoticeContext, string> = {
   signup:
-    'By creating an account, HomeServe will collect and use your name, email address, and optionally your mobile number to manage your account, deliver renovation and maintenance services, and send you updates about your projects and bookings.',
+    'By creating an account, Renozo will collect and use your name, email address, and optionally your mobile number to manage your account, deliver renovation and maintenance services, and send you updates about your projects and bookings.',
   lead_form:
-    'HomeServe will use the name, mobile number, and property details you provide to contact you about your renovation request, schedule a consultation, and prepare a quotation. Email, if provided, is used for follow-up.',
+    'Renozo will use the name, mobile number, and property details you provide to contact you about your renovation request, schedule a consultation, and prepare a quotation. Email, if provided, is used for follow-up.',
   contact_form:
-    'HomeServe will use your name, email address, and message to respond to your enquiry and keep a record of the conversation.',
+    'Renozo will use your name, email address, and message to respond to your enquiry and keep a record of the conversation.',
   contractor_application:
-    'HomeServe will use your name, contact details, experience, and the message you provide to review your application to join our site team. This is a review process, not a registration — your details are not used for anything else and no account is created unless we follow up with you.',
+    'Renozo will use your name, contact details, experience, and the message you provide to review your application to join our site team. This is a review process, not a registration — your details are not used for anything else and no account is created unless we follow up with you.',
 }
 
 interface PrivacyNoticeProps {
@@ -81,8 +81,8 @@ export function PrivacyNotice({ accepted, onAcceptChange, context }: PrivacyNoti
           aria-describedby="privacy-notice-desc"
         />
         <span id="privacy-notice-desc" className="text-xs text-stone-700">
-          I have read the Privacy Policy and consent to HomeServe collecting and using my personal data as described
-          above. <span className="text-stone-400">(Required)</span>
+          I have read the Privacy Policy and consent to Renozo collecting and using my personal data as described above.{' '}
+          <span className="text-stone-400">(Required)</span>
         </span>
       </label>
     </div>

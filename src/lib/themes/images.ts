@@ -1,6 +1,6 @@
 // Theme photography. Generated from a verified pool of Unsplash photos: every image belongs to exactly one theme,
 // each is tagged with the room it shows, and the two Indian themes use photographs of Indian homes.
-// Replace with HomeServe project photography as it becomes available.
+// Replace with Renozo project photography as it becomes available.
 export interface ThemePhoto {
   id: string
   room: string

@@ -97,7 +97,7 @@ export default async function MembershipPage() {
           tone="warm"
           icon={<BadgeCheck size={22} />}
           title="You do not have a membership"
-          description="A HomeServe membership is optional. You can book any maintenance service on its own at any time."
+          description="A Renozo membership is optional. You can book any maintenance service on its own at any time."
           action={
             <Link
               href="/maintenance/plans"
@@ -141,7 +141,7 @@ export default async function MembershipPage() {
             <header className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-cobalt-600">
-                  HomeServe membership
+                  Renozo membership
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-ink-900">{snap.name}</h2>
                 <p className="mt-0.5 text-sm text-stone-500">

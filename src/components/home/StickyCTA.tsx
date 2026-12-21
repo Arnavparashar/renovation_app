@@ -34,7 +34,7 @@ export function StickyCTA() {
           </Link>
           <a
             href="tel:+911234567890"
-            aria-label="Call HomeServe"
+            aria-label="Call Renozo"
             className="flex h-12 w-12 items-center justify-center bg-cobalt-400 text-white"
           >
             <Phone size={17} />

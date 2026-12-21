@@ -293,7 +293,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
             <div className="lg:col-span-5 space-y-5">
               <div className="border-2 border-ink-900 bg-paper-50 p-6 shadow-sm space-y-6">
                 <div>
-                  <p className="text-xs font-mono uppercase text-stone-500 tracking-wider">HomeServe Specifications</p>
+                  <p className="text-xs font-mono uppercase text-stone-500 tracking-wider">Renozo Specifications</p>
                   <h3 className="text-xl font-display font-bold text-ink-900 mt-0.5">Execution Profile</h3>
                 </div>
 
@@ -443,7 +443,7 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-stone-900">{mat}</p>
-                  <p className="text-xs text-stone-500 mt-0.5">Verified procurement &amp; installation by HomeServe</p>
+                  <p className="text-xs text-stone-500 mt-0.5">Verified procurement &amp; installation by Renozo</p>
                 </div>
               </div>
             ))}
@@ -565,9 +565,8 @@ export default function ThemeDetailClient({ slug }: { slug: string }) {
 
               <div className="mt-6 p-4 bg-paper-100 border border-stone-200 text-xs text-stone-600">
                 <p className="font-semibold text-stone-800 mb-1">Turnkey Execution Note</p>
-                HomeServe custom-fabricates all modular cabinetry, wardrobes, and furniture in state-of-the-art
-                facilities with German hardware (Hettich / Hafele) and handles complete electrical &amp; cove lighting
-                execution.
+                Renozo custom-fabricates all modular cabinetry, wardrobes, and furniture in state-of-the-art facilities
+                with German hardware (Hettich / Hafele) and handles complete electrical &amp; cove lighting execution.
               </div>
             </div>
           </div>

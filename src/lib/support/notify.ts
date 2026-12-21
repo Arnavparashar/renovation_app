@@ -50,15 +50,15 @@ export async function notifyCustomerTicketReceived(ticket: SupportTicket) {
 export async function notifyCustomerOfReply(ticket: SupportTicket, reply: string) {
   await sendRawEmail(
     ticket.email,
-    `HomeServe replied — ${ticket.ticket_number}`,
+    `Renozo replied — ${ticket.ticket_number}`,
     baseEmailLayout(
       `
-    <h2 style="color:#111827;margin:0 0 16px;">HomeServe replied to your ticket</h2>
+    <h2 style="color:#111827;margin:0 0 16px;">Renozo replied to your ticket</h2>
     <p style="color:#374151;margin:0 0 8px;">Hi <strong>${escapeHtml(ticket.name)}</strong>,</p>
     <p style="color:#374151;white-space:pre-line;margin:0 0 20px;">${escapeHtml(reply)}</p>
     ${ticket.user_id ? `<a href="${process.env.NEXT_PUBLIC_APP_URL}/homeowner/support/${ticket.id}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">View ticket</a>` : `<p style="color:#6b7280;font-size:13px;">Reference: ${ticket.ticket_number}</p>`}
   `,
-      'HomeServe replied',
+      'Renozo replied',
     ),
   )
 }

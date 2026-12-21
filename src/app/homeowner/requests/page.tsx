@@ -258,11 +258,11 @@ export default async function MyRequestsPage() {
                   </p>
                 )}
 
-                {/* Notes from HomeServe */}
+                {/* Notes from Renozo */}
                 {req.admin_notes && (
                   <div className="mt-3 p-3 bg-amber-50 border border-amber-100">
                     <p className="text-xs font-semibold text-amber-700 mb-1 flex items-center gap-1">
-                      <Clock size={11} /> Message from HomeServe
+                      <Clock size={11} /> Message from Renozo
                     </p>
                     <p className="text-xs text-amber-800">{req.admin_notes}</p>
                   </div>

@@ -8,7 +8,7 @@ import { logAdmin } from '@/lib/maintenance/audit'
 const schema = createRequestSchema.and(z.object({ user_id: z.string().uuid(), confirm: z.boolean().optional() }))
 
 /**
- * POST /api/admin/maintenance/requests — HomeServe raises a request for a customer
+ * POST /api/admin/maintenance/requests — Renozo raises a request for a customer
  * (phone / WhatsApp bookings). Same validation and ownership rules as the customer route:
  * the property must belong to that customer.
  */
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     actor_role: 'homeserve',
     event_type: 'created',
     to_status: v.confirm ? 'confirmed' : 'requested',
-    body: 'Request created by HomeServe on your behalf',
+    body: 'Request created by Renozo on your behalf',
     metadata: { by_admin: true },
   })
   await logAdmin(admin, user.id, {

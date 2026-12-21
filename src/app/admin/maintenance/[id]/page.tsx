@@ -13,10 +13,14 @@ import type { MaintenanceRequest, RequestEvent, Visit } from '@/lib/maintenance/
 
 export const metadata: Metadata = { title: 'Maintenance Request — Admin' }
 
-export default async function AdminRequestPage({ params }: { params: { id: string } }) {
-  const { supabase } = await adminPage(`/admin/maintenance/${params.id}`)
+export default async function AdminRequestPage({ params }: { params: Promise<{ id: string }> }) {
+  const { supabase } = await adminPage(`/admin/maintenance/${(await params).id}`)
 
-  const { data: row } = await supabase.from('maintenance_requests').select('*').eq('id', params.id).maybeSingle()
+  const { data: row } = await supabase
+    .from('maintenance_requests')
+    .select('*')
+    .eq('id', (await params).id)
+    .maybeSingle()
   if (!row) notFound()
   const r = row as MaintenanceRequest
   const status = r.status as RequestStatus
@@ -295,7 +299,7 @@ export default async function AdminRequestPage({ params }: { params: { id: strin
                 className={`absolute -left-[1.6rem] top-1.5 h-2 w-2 ${e.visible_to_customer ? 'bg-ink-900' : 'bg-amber-500'}`}
               />
               <p className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-stone-400">
-                {e.actor_role} · {e.event_type.replace('_', ' ')} ·{' '}
+                {e.actor_role === 'homeserve' ? 'Renozo' : e.actor_role} · {e.event_type.replace('_', ' ')} ·{' '}
                 {new Date(e.created_at).toLocaleString('en-IN', {
                   day: 'numeric',
                   month: 'short',

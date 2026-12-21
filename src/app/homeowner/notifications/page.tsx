@@ -40,12 +40,12 @@ const EVENTS: Record<string, { title: string; message: string; icon: React.React
   },
   booking_confirmed: {
     title: 'Booking confirmed',
-    message: 'Your booking has been confirmed. A HomeServe team member will be assigned shortly.',
+    message: 'Your booking has been confirmed. A Renozo team member will be assigned shortly.',
     icon: <CheckCircle size={16} />,
   },
   booking_assigned: {
     title: 'Team member assigned',
-    message: 'A HomeServe team member has been assigned to your booking.',
+    message: 'A Renozo team member has been assigned to your booking.',
     icon: <CheckCircle size={16} />,
   },
   booking_started: {
@@ -90,7 +90,7 @@ const EVENTS: Record<string, { title: string; message: string; icon: React.React
   },
   maintenance_request_confirmed: {
     title: 'Service request confirmed',
-    message: 'HomeServe has confirmed your request. A visit will be scheduled.',
+    message: 'Renozo has confirmed your request. A visit will be scheduled.',
     icon: <CheckCircle size={16} />,
   },
   maintenance_visit_scheduled: {
@@ -110,7 +110,7 @@ const EVENTS: Record<string, { title: string; message: string; icon: React.React
   },
   membership_purchased: {
     title: 'Membership confirmed',
-    message: 'Your HomeServe membership is active.',
+    message: 'Your Renozo membership is active.',
     icon: <BadgeCheck size={16} />,
   },
   membership_renewal_reminder: {

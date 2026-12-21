@@ -235,7 +235,7 @@ export default function ThemesGalleryClient({ saveCounts = {} }: { saveCounts?: 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="https://images.unsplash.com/photo-1745301558339-44eb3217d5da?w=1800&q=85"
-            alt="HomeServe Interior Design Inspiration Delhi NCR"
+            alt="Renozo Interior Design Inspiration Delhi NCR"
             className="absolute inset-0 w-full h-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-stone-950/70 via-stone-950/50 to-stone-950/90" />
@@ -252,7 +252,7 @@ export default function ThemesGalleryClient({ saveCounts = {} }: { saveCounts?: 
             </h1>
             <p className="text-base sm:text-lg text-stone-300 max-w-2xl mx-auto leading-relaxed mb-8">
               Explore turnkey interior themes crafted for Delhi NCR homes — complete with colour swatches, indicative
-              budgets, room views, and bespoke execution by HomeServe.
+              budgets, room views, and bespoke execution by Renozo.
             </p>
 
             {/* Search bar */}
@@ -576,7 +576,7 @@ export default function ThemesGalleryClient({ saveCounts = {} }: { saveCounts?: 
           <div className="container-site py-3.5 flex items-center justify-between gap-4">
             <div>
               <p className="text-white text-sm font-semibold hidden md:block">
-                Found a theme you love? Bring it to life with HomeServe.
+                Found a theme you love? Bring it to life with Renozo.
               </p>
               <p className="text-stone-400 text-xs hidden md:block">
                 Fixed-price quotation, verified materials &amp; milestone-based turnkey delivery across Delhi NCR.

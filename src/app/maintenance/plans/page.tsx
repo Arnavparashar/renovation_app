@@ -16,11 +16,11 @@ import { WARRANTY_VS_MAINTENANCE } from '@/lib/maintenance/config'
 export const metadata: Metadata = {
   title: 'Membership plans — Home maintenance in Delhi NCR',
   description:
-    'Optional HomeServe home-care memberships: regular inspections, member benefits and priority support for your home in Delhi NCR.',
+    'Optional Renozo home-care memberships: regular inspections, member benefits and priority support for your home in Delhi NCR.',
   alternates: { canonical: '/maintenance/plans' },
   openGraph: {
     title: 'Home-care membership plans',
-    description: 'Optional HomeServe memberships: regular inspections and member benefits for your home in Delhi NCR.',
+    description: 'Optional Renozo memberships: regular inspections and member benefits for your home in Delhi NCR.',
     url: '/maintenance/plans',
   },
 }
@@ -36,7 +36,7 @@ export default async function PlansPage() {
           <div className="container-site max-w-3xl">
             <SheetTag code="M-03" title="Membership" />
             <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-ink-900 lg:text-[3.4rem]">
-              HomeServe home-care membership
+              Renozo home-care membership
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-stone-500">
               A membership is optional. It gives you regular check-ups and member benefits on eligible services. Every
@@ -53,7 +53,7 @@ export default async function PlansPage() {
                   Membership plans are being finalised
                 </h2>
                 <p className="mt-3 text-stone-600">
-                  We are still setting the terms and pricing for HomeServe memberships. In the meantime you can book any
+                  We are still setting the terms and pricing for Renozo memberships. In the meantime you can book any
                   maintenance service on its own.
                 </p>
                 <Link

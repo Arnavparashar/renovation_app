@@ -12,6 +12,8 @@ import { fmtDate } from '@/lib/maintenance/format'
  * Protected by CRON_SECRET (Vercel sends it as a Bearer token). Idempotent: reminder rows are
  * stamped, so a re-run or a retry sends nothing twice.
  */
+const CRON_BATCH = 200
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET
   if (!secret || !safeEqual(req.headers.get('authorization'), `Bearer ${secret}`)) {
@@ -48,6 +50,9 @@ export async function GET(req: Request) {
       .gt('end_date', today)
       .lte('end_date', horizon)
       .is(col, null)
+      // Bounded per run; handled rows are stamped, so the next run picks up the rest, soonest expiry first.
+      .order('end_date')
+      .limit(CRON_BATCH)
     for (const s of subs ?? []) {
       // Already renewed (a paid, upcoming term exists): nothing to remind about; just mark it handled.
       const { data: renewed } = await admin

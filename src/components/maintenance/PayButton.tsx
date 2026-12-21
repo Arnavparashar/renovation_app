@@ -53,7 +53,7 @@ export function PayButton({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
         amount: data.razorpay.amount,
         currency: data.razorpay.currency,
-        name: 'HomeServe',
+        name: 'Renozo',
         description,
         order_id: data.razorpay.order_id,
         handler: async (response) => {
@@ -66,7 +66,7 @@ export function PayButton({
           if (out.success) router.refresh()
           else
             setError(
-              'We could not confirm the payment yet. If money was deducted it will be reflected shortly; please contact HomeServe if it is not.',
+              'We could not confirm the payment yet. If money was deducted it will be reflected shortly; please contact Renozo if it is not.',
             )
         },
         theme: { color: '#111111' },

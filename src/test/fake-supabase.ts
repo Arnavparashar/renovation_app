@@ -4,12 +4,15 @@
  * so tests can both script results and assert exactly what was written. Never talks to a database.
  */
 
-export type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete'
+/** `rpc` calls are recorded with the function name as `table` and the arguments as `payload`. */
+export type Op = 'select' | 'insert' | 'update' | 'upsert' | 'delete' | 'rpc'
 
 export interface Call {
   table: string
   op: Op
   payload?: any
+  /** Column list passed to the last `select(...)`, when one was given. */
+  columns?: string
   filters: Array<[kind: string, column: string, value: unknown]>
 }
 
@@ -27,7 +30,7 @@ export function fakeSupabase(
     const call: Call = { table, op: 'select', filters: [] }
     const builder: any = {
       // select() after insert/update/delete only shapes the returned columns, so it keeps the op
-      select: () => builder,
+      select: (columns?: string) => ((call.columns = columns), builder),
       insert: (payload: unknown) => ((call.op = 'insert'), (call.payload = payload), builder),
       update: (payload: unknown) => ((call.op = 'update'), (call.payload = payload), builder),
       upsert: (payload: unknown) => ((call.op = 'upsert'), (call.payload = payload), builder),
@@ -50,8 +53,20 @@ export function fakeSupabase(
     return builder
   }
 
+  const rpc = (fn: string, args?: unknown) => {
+    const call: Call = { table: fn, op: 'rpc', payload: args, filters: [] }
+    return {
+      then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+        calls.push(call)
+        const r = responder(call) ?? {}
+        return Promise.resolve({ data: r.data ?? null, error: r.error ?? null }).then(resolve, reject)
+      },
+    }
+  }
+
   const client = {
     from,
+    rpc,
     auth: {
       getUser: async () => ({ data: { user } }),
       admin: { getUserById: async () => ({ data: { user } }) },

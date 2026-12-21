@@ -1,4 +1,4 @@
-# HomeServe — Third-Party Data Processing Agreements (DPA) Investigation
+# Renozo — Third-Party Data Processing Agreements (DPA) Investigation
 
 **Date checked:** June 2025  
 **Status:** Investigation only — no DPAs have been executed or verified as executed.
@@ -7,7 +7,7 @@
 
 ## Overview
 
-HomeServe processes customer personal data using five external vendors. Under the Digital Personal Data Protection Act (DPDP) 2023, HomeServe as Data Fiduciary is responsible for ensuring that Data Processors handle personal data in compliance with the Act and under binding contractual terms.
+Renozo processes customer personal data using five external vendors. Under the Digital Personal Data Protection Act (DPDP) 2023, Renozo as Data Fiduciary is responsible for ensuring that Data Processors handle personal data in compliance with the Act and under binding contractual terms.
 
 This document inventories each vendor's data processing, applicable terms, and the actions required.
 
@@ -67,7 +67,7 @@ This document inventories each vendor's data processing, applicable terms, and t
 - [ ] Accept the Supabase DPA at https://supabase.com/legal/dpa (organisation-level acceptance)
 - [ ] Confirm which AWS region the project uses (Supabase dashboard → Project Settings → Infrastructure)
 - [ ] Review and enable any available data residency options
-- [ ] Add Supabase as a sub-processor in HomeServe's privacy policy (done — listed in privacy policy)
+- [ ] Add Supabase as a sub-processor in Renozo's privacy policy (done — listed in privacy policy)
 
 **Status: REQUIRES BUSINESS/LEGAL ACTION — DPA not yet accepted**
 
@@ -79,8 +79,8 @@ This document inventories each vendor's data processing, applicable terms, and t
 
 - Payment amounts (INR)
 - Razorpay order IDs and payment IDs
-- Customer name/email sent in order notes (optional — check what HomeServe sends)
-- Payment method metadata (Razorpay-side only — HomeServe never sees card/UPI details)
+- Customer name/email sent in order notes (optional — check what Renozo sends)
+- Payment method metadata (Razorpay-side only — Renozo never sees card/UPI details)
 
 **Why processed:** Online payment processing for renovation projects, milestone payments, maintenance memberships
 
@@ -143,7 +143,7 @@ This document inventories each vendor's data processing, applicable terms, and t
 
 - [ ] Request and sign a DPA with Resend (email privacy@resend.com or use their contact form)
 - [ ] Confirm email tracking settings (open/click tracking) and disclose in privacy policy if enabled
-- [ ] Add Resend to HomeServe's privacy policy sub-processor disclosure (done — listed in privacy policy)
+- [ ] Add Resend to Renozo's privacy policy sub-processor disclosure (done — listed in privacy policy)
 
 **Status: REQUIRES BUSINESS/LEGAL ACTION — DPA not yet executed**
 
@@ -179,7 +179,7 @@ This document inventories each vendor's data processing, applicable terms, and t
 
 - [ ] Accept/sign Twilio DPA at https://www.twilio.com/en-us/legal/data-protection-addendum
 - [ ] Confirm data routing/region for the specific Twilio products used (Messaging, WhatsApp Business API)
-- [ ] Add Twilio to HomeServe's privacy policy disclosure (done — listed in privacy policy, "if enabled")
+- [ ] Add Twilio to Renozo's privacy policy disclosure (done — listed in privacy policy, "if enabled")
 
 **Current status:** Twilio integration is configured but may not be actively sending. Confirm whether Twilio is live in production.
 
@@ -246,10 +246,10 @@ This document inventories each vendor's data processing, applicable terms, and t
 
 ## What Is NOT a DPA Issue (Already Technically Handled)
 
-- **Razorpay payment data:** HomeServe never stores card/UPI/net-banking credentials. Only Razorpay order IDs and payment IDs are stored. This is correct.
+- **Razorpay payment data:** Renozo never stores card/UPI/net-banking credentials. Only Razorpay order IDs and payment IDs are stored. This is correct.
 - **Service-role key exposure:** The Supabase service-role key is stored only in Vercel environment variables and is never sent to the browser. This is correct.
 - **Customer data in API responses:** Error responses do not echo back PII (validated in code). This is correct.
 
 ---
 
-_This document must be reviewed by legal counsel before HomeServe processes personal data of customers in production. No DPAs are confirmed as executed as of the date of this document._
+_This document must be reviewed by legal counsel before Renozo processes personal data of customers in production. No DPAs are confirmed as executed as of the date of this document._

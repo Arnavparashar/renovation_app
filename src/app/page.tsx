@@ -16,9 +16,9 @@ import { FinalCTA } from '@/components/home/FinalCTA'
 import { StickyCTA } from '@/components/home/StickyCTA'
 
 export const metadata: Metadata = {
-  title: 'HomeServe — Home Renovation Services in Delhi NCR',
+  title: 'Renozo — Home Renovation Services in Delhi NCR',
   description:
-    'HomeServe manages your home renovation from planning and design to execution and handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
+    'Renozo manages your home renovation from planning and design to execution and handover across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.',
   keywords: [
     'home renovation Delhi NCR',
     'home renovation Delhi',

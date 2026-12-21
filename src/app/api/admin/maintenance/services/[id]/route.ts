@@ -4,7 +4,7 @@ import { serviceEditSchema } from '@/lib/maintenance/schemas'
 import { logAdmin } from '@/lib/maintenance/audit'
 
 /** PUT /api/admin/maintenance/services/:id — edit a catalogue entry (prices, copy, availability). */
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const a = await requireAdmin()
   if (!a.ok) return a.res
 
@@ -19,7 +19,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const { data: before } = await a.admin
     .from('maintenance_services')
     .select('indicative_price_from, indicative_price_to, is_active')
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .maybeSingle()
   const { data, error } = await a.admin
     .from('maintenance_services')
@@ -29,7 +29,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       indicative_price_to: v.indicative_price_to ?? null,
       price_note: v.price_note ?? null,
     })
-    .eq('id', params.id)
+    .eq('id', (await params).id)
     .select('id')
     .maybeSingle()
   if (error) {
@@ -40,7 +40,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   await logAdmin(a.admin, a.user.id, {
     action: 'service.update',
     entity_type: 'maintenance_service',
-    entity_id: params.id,
+    entity_id: (await params).id,
     summary: `Edited service ${v.name}`,
     details: {
       before,

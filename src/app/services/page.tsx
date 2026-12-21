@@ -116,7 +116,7 @@ export default function ServicesPage() {
               Home Renovation Services in Delhi NCR
             </h1>
             <p className="text-lg text-stone-500 leading-relaxed">
-              HomeServe manages your renovation from planning and design to execution and handover. One team, full
+              Renozo manages your renovation from planning and design to execution and handover. One team, full
               accountability, across Delhi, Noida, Gurugram, Ghaziabad, Greater Noida and Faridabad.
             </p>
           </div>

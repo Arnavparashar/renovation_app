@@ -10,7 +10,7 @@ import { SheetStrip } from '@/components/arch/SheetStrip'
 import { dedupeFeed } from '@/lib/notifications/feed'
 
 async function getUser() {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -65,7 +65,7 @@ export default async function ContractorLayout({ children }: { children: React.R
         user={{
           name: profile?.full_name ?? 'Site contractor',
           email: profile?.email,
-          role: 'HomeServe site team',
+          role: 'Renozo site team',
           avatar: profile?.avatar_url,
         }}
       />

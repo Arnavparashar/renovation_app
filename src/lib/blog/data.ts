@@ -40,7 +40,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'home-renovation-cost-noida-2bhk-3bhk-guide',
     title: 'Home Renovation Cost in Noida: 2025 Detailed 2BHK & 3BHK Budget Guide',
-    seoTitle: 'Home Renovation Cost in Noida (2025) - 2BHK & 3BHK Price Guide | HomeServe',
+    seoTitle: 'Home Renovation Cost in Noida (2025) - 2BHK & 3BHK Price Guide | Renozo',
     metaDescription:
       'Complete 2025 guide to home renovation costs in Noida & Greater Noida. Itemised civil, woodwork, modular kitchen, and electrical pricing for high-rise apartments.',
     primaryKeyword: 'home renovation cost in noida',
@@ -99,7 +99,7 @@ Here is the indicative benchmark for turnkey renovations in Noida:
       },
       {
         heading: 'Itemised Cost Breakdown (Civil, Kitchen, Electrical, Woodwork)',
-        content: `To plan your budget accurately, it is critical to look at component-level pricing rather than vague lumpsum quotes. Here are the prevailing itemised rates configured in HomeServe's central Delhi NCR pricing engine:`,
+        content: `To plan your budget accurately, it is critical to look at component-level pricing rather than vague lumpsum quotes. Here are the prevailing itemised rates configured in Renozo's central Delhi NCR pricing engine:`,
         pricingTable: [
           {
             item: 'Modular Kitchen (BWP Ply + Acrylic Finish, 65-80 sqft shadow)',
@@ -137,7 +137,7 @@ Here is the indicative benchmark for turnkey renovations in Noida:
         heading: 'Noida Society Renovation Guidelines & Permits',
         content: `High-rise societies in Noida operate under strict RWA / AOA (Apartment Owners Association) bylaws. Before beginning any renovation work:
 1. **Work Timings:** Most societies permit noisy demolition work strictly between 10:00 AM – 1:00 PM and 3:00 PM – 5:30 PM on weekdays. No work on Sundays or public holidays.
-2. **Debris Disposal:** Debris (malba) cannot be dumped in society municipal bins. HomeServe manages external trolley transport to designated Noida Authority C&D waste plants.
+2. **Debris Disposal:** Debris (malba) cannot be dumped in society municipal bins. Renozo manages external trolley transport to designated Noida Authority C&D waste plants.
 3. **Security Deposit:** RWAs typically require a refundable security deposit of ₹25,000 to ₹50,000 and service elevator protection padding.`,
       },
       {
@@ -145,7 +145,7 @@ Here is the indicative benchmark for turnkey renovations in Noida:
         content: `Renovation costs in Delhi NCR frequently spiral due to ambiguous quotations and unbilled scope creep. Protect your budget by ensuring:
 - **Insist on Line-Item BOQs:** Never sign a lumpsum agreement without explicit material brands (e.g., Greenply/Century Ply for woodwork, Kohler/Jaquar for CP fittings, Asian Paints Royale for surfaces).
 - **Verify Waterproofing Before Tiling:** Always demand a 48-hour ponding test for bathroom floors before tile installation.
-- **Milestone-Linked Payments:** Never pay 50% advance to independent contractors. HomeServe structures milestone payments tied to verified stage sign-offs.`,
+- **Milestone-Linked Payments:** Never pay 50% advance to independent contractors. Renozo structures milestone payments tied to verified stage sign-offs.`,
       },
     ],
     faqs: [
@@ -160,9 +160,9 @@ Here is the indicative benchmark for turnkey renovations in Noida:
           'Yes. Tile overlay using polymer adhesives can be installed directly over existing level flooring without demolition, saving up to ₹40,000 in demolition and debris disposal fees.',
       },
       {
-        question: 'Does HomeServe provide site supervision and society approvals support?',
+        question: 'Does Renozo provide site supervision and society approvals support?',
         answer:
-          'Yes. HomeServe provides a dedicated site engineer who manages society entry passes, daily worker tracking, dust barrier insulation, and milestone sign-offs.',
+          'Yes. Renozo provides a dedicated site engineer who manages society entry passes, daily worker tracking, dust barrier insulation, and milestone sign-offs.',
       },
     ],
     relatedThemeSlugs: ['scandinavian', 'japandi', 'contemporary-indian', 'warm-minimalism'],
@@ -174,7 +174,7 @@ Here is the indicative benchmark for turnkey renovations in Noida:
   {
     slug: '10-modern-living-room-design-ideas-delhi-ncr-apartments',
     title: '10 Modern Living Room Design Ideas for Delhi NCR Apartments',
-    seoTitle: '10 Modern Living Room Design Ideas for Delhi NCR Apartments | HomeServe',
+    seoTitle: '10 Modern Living Room Design Ideas for Delhi NCR Apartments | Renozo',
     metaDescription:
       'Discover 10 space-saving, modern living room design ideas tailored for Delhi, Noida & Gurgaon apartments. Lighting tips, TV units, palettes and furniture layouts.',
     primaryKeyword: 'modern living room design delhi ncr',
@@ -260,7 +260,7 @@ Here is the indicative benchmark for turnkey renovations in Noida:
   {
     slug: 'home-renovation-cost-gurgaon-gurugram-apartments-villas',
     title: 'Home Renovation Cost in Gurgaon: 2025 Apartment & Villa Pricing Guide',
-    seoTitle: 'Home Renovation Cost in Gurgaon (2025) - Luxury & Turnkey Rates | HomeServe',
+    seoTitle: 'Home Renovation Cost in Gurgaon (2025) - Luxury & Turnkey Rates | Renozo',
     metaDescription:
       'Complete 2025 pricing guide for renovating apartments & villas in Gurgaon (Golf Course Rd, Sohna Rd, Dwarka Expressway). Itemised costs, timelines, and material specs.',
     primaryKeyword: 'home renovation cost in gurgaon',
@@ -327,7 +327,7 @@ Turnkey cost benchmarks:
   {
     slug: 'modern-indian-interior-design-style-guide',
     title: 'Modern Indian Interior Design: How to Blend Heritage with Contemporary Spaces',
-    seoTitle: 'Modern Indian Interior Design Guide (2025) | HomeServe',
+    seoTitle: 'Modern Indian Interior Design Guide (2025) | Renozo',
     metaDescription:
       'Explore the modern Indian design style: combining brass accents, warm wood, jaali screens, and handloom textiles with clean, contemporary layouts.',
     primaryKeyword: 'modern indian interior design',
@@ -389,7 +389,7 @@ Turnkey cost benchmarks:
   {
     slug: 'home-renovation-checklist-delhi-ncr-homeowners',
     title: 'The Ultimate Home Renovation Checklist for Delhi NCR Homeowners',
-    seoTitle: 'Ultimate Home Renovation Checklist for Delhi NCR (2025) | HomeServe',
+    seoTitle: 'Ultimate Home Renovation Checklist for Delhi NCR (2025) | Renozo',
     metaDescription:
       'Step-by-step 25-point home renovation checklist for Delhi NCR. From society approvals and plumbing inspection to material procurement and final snagging.',
     primaryKeyword: 'home renovation checklist',
@@ -406,7 +406,7 @@ Turnkey cost benchmarks:
     updatedAt: '2025-02-16',
     readingTime: '10 min read',
     author: {
-      name: 'HomeServe Project Management Office',
+      name: 'Renozo Project Management Office',
       role: 'Turnkey Renovation Specialists',
     },
     heroImage: {
@@ -453,7 +453,7 @@ Turnkey cost benchmarks:
   {
     slug: 'home-renovation-cost-faridabad-neharpar-builder-floors',
     title: 'Home Renovation Cost in Faridabad: Neharpar, Green Field & Builder Floor Guide (2025)',
-    seoTitle: 'Home Renovation Cost in Faridabad (2025) - Sector & Floor Pricing | HomeServe',
+    seoTitle: 'Home Renovation Cost in Faridabad (2025) - Sector & Floor Pricing | Renozo',
     metaDescription:
       'Complete 2025 renovation cost guide for Faridabad (Greater Faridabad / Neharpar, Sector 14-16, Green Field Colony). Itemised pricing for builder floors and high-rises.',
     primaryKeyword: 'home renovation cost in faridabad',
@@ -521,7 +521,7 @@ Turnkey cost benchmarks:
       },
       {
         heading: 'Itemised Renovation Rates in Faridabad',
-        content: `Component pricing from HomeServe's central Delhi NCR estimation engine for Faridabad:`,
+        content: `Component pricing from Renozo's central Delhi NCR estimation engine for Faridabad:`,
         pricingTable: [
           {
             item: 'Modular Kitchen (BWP Marine Ply + High Gloss Acrylic, 70 sqft)',
@@ -550,19 +550,19 @@ Turnkey cost benchmarks:
         heading: 'Managing Water Hardness & Civil Waterproofing in Faridabad',
         content: `Faridabad has notoriously high TDS ground water in several sectors, causing accelerated scaling on bathroom chrome fittings and efflorescence (shora) on ground-floor masonry walls.
 1. **PVD Brass & Gunmetal CP Fittings:** We recommend PVD-coated finishes over standard chrome plating for long-term corrosion resistance.
-2. **Chemical Damp-Proof Injection:** For older builder floors, HomeServe applies epoxy-based chemical damp-proof courses (DPC) before plastering to permanently arrest rising dampness.`,
+2. **Chemical Damp-Proof Injection:** For older builder floors, Renozo applies epoxy-based chemical damp-proof courses (DPC) before plastering to permanently arrest rising dampness.`,
       },
     ],
     faqs: [
       {
         question: 'Do you manage debris disposal for builder floors in Faridabad?',
         answer:
-          'Yes. HomeServe manages full debris removal via authorized municipal tractor trolleys to designated MCF (Municipal Corporation of Faridabad) processing zones.',
+          'Yes. Renozo manages full debris removal via authorized municipal tractor trolleys to designated MCF (Municipal Corporation of Faridabad) processing zones.',
       },
       {
         question: 'Can I get a site inspection for my home in Neharpar / Greater Faridabad?',
         answer:
-          'Yes. HomeServe provides turnkey renovation services across all sectors of Faridabad with guaranteed site inspection visits within 24–48 hours.',
+          'Yes. Renozo provides turnkey renovation services across all sectors of Faridabad with guaranteed site inspection visits within 24–48 hours.',
       },
     ],
     relatedThemeSlugs: ['contemporary', 'warm-minimalism', 'modern-indian-luxury', 'scandinavian'],
@@ -574,7 +574,7 @@ Turnkey cost benchmarks:
   {
     slug: 'home-renovation-cost-ghaziabad-indirapuram-vaishali-crossings-republik',
     title: 'Home Renovation Cost in Ghaziabad: Indirapuram, Vaishali & Crossings Republik (2025)',
-    seoTitle: 'Home Renovation Cost in Ghaziabad (2025) - Indirapuram & Vaishali Rates | HomeServe',
+    seoTitle: 'Home Renovation Cost in Ghaziabad (2025) - Indirapuram & Vaishali Rates | Renozo',
     metaDescription:
       'Detailed 2025 renovation price guide for Ghaziabad (Indirapuram, Vaishali, Vasundhara, Crossings Republik, Raj Nagar Extension). Itemised civil, kitchen, and bathroom costs.',
     primaryKeyword: 'home renovation cost in ghaziabad',
@@ -644,19 +644,19 @@ Benchmark per sq. ft. rates:
         heading: 'Renovating 10–15 Year Old Apartments in Indirapuram & Vaishali',
         content: `When renovating older apartments in Ghaziabad, specific technical checks must be prioritized:
 1. **GI to CPVC Pipe Transition:** Older flats frequently suffer from internal rust in concealed GI plumbing lines. We convert concealed risers to Astral/Ashirvad multi-layer CPVC.
-2. **Electrical Load Upgrades:** Original 2.5 sq.mm wiring cannot handle modern high-draw appliances (inverter ACs, dishwashers, air fryers). HomeServe conducts comprehensive circuit rewiring using Havells/Polycab FRLS cables.`,
+2. **Electrical Load Upgrades:** Original 2.5 sq.mm wiring cannot handle modern high-draw appliances (inverter ACs, dishwashers, air fryers). Renozo conducts comprehensive circuit rewiring using Havells/Polycab FRLS cables.`,
       },
     ],
     faqs: [
       {
         question: 'Do you provide renovation services in Crossings Republik and Raj Nagar Extension?',
         answer:
-          'Yes. HomeServe provides turnkey renovation services across all parts of Ghaziabad including Indirapuram, Vaishali, Vasundhara, Crossings Republik, and Raj Nagar Extension.',
+          'Yes. Renozo provides turnkey renovation services across all parts of Ghaziabad including Indirapuram, Vaishali, Vasundhara, Crossings Republik, and Raj Nagar Extension.',
       },
       {
         question: 'Can an open kitchen layout be created in older Ghaziabad apartments?',
         answer:
-          'Yes, provided the dividing wall is non-structural partition brickwork. HomeServe inspects structural columns and beams during the site survey before proposing wall removal.',
+          'Yes, provided the dividing wall is non-structural partition brickwork. Renozo inspects structural columns and beams during the site survey before proposing wall removal.',
       },
     ],
     relatedThemeSlugs: ['scandinavian', 'japandi', 'warm-minimalism', 'contemporary-indian'],
@@ -668,7 +668,7 @@ Benchmark per sq. ft. rates:
   {
     slug: 'south-delhi-builder-floor-renovation-guidelines-costs-regulations',
     title: 'South Delhi Builder Floor Renovation: Costs, MCD Guidelines & Structural Rules (2025)',
-    seoTitle: 'South Delhi Builder Floor Renovation Guide (2025) - Costs & MCD Rules | HomeServe',
+    seoTitle: 'South Delhi Builder Floor Renovation Guide (2025) - Costs & MCD Rules | Renozo',
     metaDescription:
       'Essential guide to renovating builder floors in South Delhi (GK, Hauz Khas, Defence Colony, Vasant Vihar, CR Park). MCD guidelines, structural safety, and turnkey pricing.',
     primaryKeyword: 'south delhi builder floor renovation',
@@ -744,7 +744,7 @@ Because each property is unique, renovation costs are dictated by whether struct
       {
         heading: 'Structural Safety & Load-Bearing Wall Restrictions',
         content: `In older South Delhi floors (e.g. CR Park, Green Park, Safdarjung Enclave), many 9-inch internal walls are structural load-bearing elements supporting the floor slab above.
-- **Never Knock Down Walls Blindly:** HomeServe’s structural engineers always inspect brick courses and column framing before permitting any wall demolition.
+- **Never Knock Down Walls Blindly:** Renozo’s structural engineers always inspect brick courses and column framing before permitting any wall demolition.
 - **Steel RSJ Beam Reinforcement:** If an open-plan kitchen or expanded living room is required in an older floor, we install structural steel I-beams (RSJs) to safely transfer the upper floor load.`,
       },
     ],
@@ -757,7 +757,7 @@ Because each property is unique, renovation costs are dictated by whether struct
       {
         question: 'How do you handle noise restrictions and neighbours in South Delhi colonies?',
         answer:
-          'HomeServe adheres to strict RWA working hours (typically 10 AM to 6 PM on weekdays) and installs dust containment barriers to ensure minimal disruption to other floor residents in the building.',
+          'Renozo adheres to strict RWA working hours (typically 10 AM to 6 PM on weekdays) and installs dust containment barriers to ensure minimal disruption to other floor residents in the building.',
       },
     ],
     relatedThemeSlugs: ['modern-indian-luxury', 'heritage-colonial-indian', 'contemporary', 'warm-minimalism'],

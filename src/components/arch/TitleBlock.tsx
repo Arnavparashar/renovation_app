@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 export function TitleBlock({ className }: { className?: string }) {
   const year = new Date().getFullYear()
   const cells: [string, string][] = [
-    ['Project', 'HomeServe · Turnkey renovation'],
+    ['Project', 'Renozo · Turnkey renovation'],
     ['Location', 'Delhi NCR'],
     ['Scale', '1 : 50'],
     ['Sheet', 'A-08 / 08'],

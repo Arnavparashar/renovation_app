@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
+import { findRateLimitRule } from '@/lib/rate-limit-routes'
+import { isCrossOriginMutation } from '@/lib/origin-check'
 
 // Route → required role mapping
 const ROLE_ROUTES: Record<string, string[]> = {
@@ -9,37 +11,18 @@ const ROLE_ROUTES: Record<string, string[]> = {
   '/contractor': ['contractor', 'admin'],
 }
 
-// POST endpoints that create records and are worth throttling per IP — public lead/contact
-// forms get the tightest limits since they need no auth at all; authenticated creation
-// endpoints (bookings, payments, service requests) get more room since a real user may
-// legitimately retry a few times. See lib/rate-limit.ts for what this can and can't protect.
-const RATE_LIMITED_ROUTES: { prefix: string; exact?: boolean; limit: number; windowMs: number }[] = [
-  { prefix: '/api/renovation-requests', limit: 5, windowMs: 10 * 60_000 },
-  { prefix: '/api/support/tickets', limit: 8, windowMs: 10 * 60_000 },
-  { prefix: '/api/contractor-applications', exact: true, limit: 5, windowMs: 10 * 60_000 },
-  { prefix: '/api/site-visits', limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/bookings', limit: 15, windowMs: 10 * 60_000 },
-  // Deliberately NOT '/api/payments' as a prefix — that would also throttle
-  // /api/payments/razorpay/webhook, which Razorpay's own servers call (not a human abuser).
-  // Dropping legitimate webhook deliveries under load would leave payments unsettled.
-  { prefix: '/api/payments', exact: true, limit: 15, windowMs: 10 * 60_000 },
-  { prefix: '/api/payments/milestone', limit: 15, windowMs: 10 * 60_000 },
-  { prefix: '/api/maintenance/requests', limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/maintenance/memberships', limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/warranty-requests', limit: 10, windowMs: 10 * 60_000 },
-  { prefix: '/api/reviews', limit: 10, windowMs: 10 * 60_000 },
-  // Anonymous by design (no login — see the route's own comment), so nothing here stops a
-  // script from spamming fresh device ids to inflate a theme's save count. Low stakes (a
-  // vanity counter, not real data), but cheap to throttle while we're here.
-  { prefix: '/api/themes', limit: 20, windowMs: 10 * 60_000 },
-]
-
 export async function middleware(request: NextRequest) {
+  // Refuse cross-origin state-changing API calls before anything else runs (audit row 33).
+  if (
+    request.nextUrl.pathname.startsWith('/api/') &&
+    isCrossOriginMutation(request.method, request.nextUrl.pathname, request.headers, process.env.NEXT_PUBLIC_APP_URL)
+  ) {
+    return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
+  }
+
   if (request.method === 'POST') {
     const pathname = request.nextUrl.pathname
-    const route = RATE_LIMITED_ROUTES.find((r) =>
-      r.exact ? pathname === r.prefix : pathname === r.prefix || pathname.startsWith(r.prefix + '/'),
-    )
+    const route = findRateLimitRule(pathname)
     if (route) {
       const result = await rateLimit(`${route.prefix}:${clientIp(request)}`, route.limit, route.windowMs)
       if (!result.ok) {

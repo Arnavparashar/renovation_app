@@ -12,7 +12,7 @@ import { GoogleSignInButton, AuthDivider } from '@/components/auth/GoogleSignInB
 import { PrivacyNotice } from '@/components/privacy/PrivacyNotice'
 
 /**
- * Public sign-up creates a homeowner account and nothing else. There is no role choice: HomeServe's
+ * Public sign-up creates a homeowner account and nothing else. There is no role choice: Renozo's
  * own team and contractor accounts are created by an administrator, and the database ignores any role
  * sent from the browser.
  */
@@ -241,7 +241,7 @@ export default function SignupPage() {
         <GoogleSignInButton disabled={!privacyAccepted} />
         {!privacyAccepted && (
           <p className="-mt-3 text-center text-xs text-stone-500">
-            Accept the privacy notice above to continue with Google.
+            Accept the privacy notice above to create your account or continue with Google.
           </p>
         )}
       </div>

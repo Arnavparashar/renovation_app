@@ -73,7 +73,7 @@ export default function AdminProjectMessages({ bookingId }: { bookingId: string 
               >
                 {m.body && <p>{m.body}</p>}
                 <p className={`text-[0.6875rem] mt-1 ${m.sender === 'homeserve' ? 'text-white/90' : 'text-stone-400'}`}>
-                  {m.sender === 'homeserve' ? 'HomeServe' : 'Customer'} ·{' '}
+                  {m.sender === 'homeserve' ? 'Renozo' : 'Customer'} ·{' '}
                   {new Date(m.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>

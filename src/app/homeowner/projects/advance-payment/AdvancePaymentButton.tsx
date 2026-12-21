@@ -41,7 +41,7 @@ export default function AdvancePaymentButton({ bookingId, milestoneNumber, amoun
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
         amount: data.razorpay.amount,
         currency: data.razorpay.currency,
-        name: 'HomeServe',
+        name: 'Renozo',
         description: `${label} — ${projectTitle}`,
         order_id: data.razorpay.order_id,
         handler: async (response: Record<string, string>) => {

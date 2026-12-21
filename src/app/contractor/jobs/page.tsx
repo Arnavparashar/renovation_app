@@ -68,7 +68,7 @@ export default async function ContractorJobsPage() {
           <EmptyState
             icon={<Briefcase size={20} />}
             title="No jobs in hand"
-            description="Jobs HomeServe assigns to you will appear here."
+            description="Jobs Renozo assigns to you will appear here."
           />
         ) : (
           <ul className="panel divide-y divide-ink-900/10">{active.map((j) => row(j))}</ul>

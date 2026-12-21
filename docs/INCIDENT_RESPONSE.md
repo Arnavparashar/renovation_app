@@ -1,14 +1,14 @@
-# HomeServe — Data Breach Incident Response Procedure
+# Renozo — Data Breach Incident Response Procedure
 
 **Document version:** 1.0  
 **Last updated:** (fill in date when reviewed by business/legal)  
-**Owner:** HomeServe Data Fiduciary (Grievance Officer / Founder)
+**Owner:** Renozo Data Fiduciary (Grievance Officer / Founder)
 
 ---
 
 ## 1. Purpose and Scope
 
-This procedure applies to any event that may involve unauthorised access to, disclosure of, loss of, or corruption of HomeServe customer personal data or system credentials. It covers HomeServe's application, infrastructure, third-party integrations (Supabase, Razorpay, Resend, Twilio, Vercel), and any connected services.
+This procedure applies to any event that may involve unauthorised access to, disclosure of, loss of, or corruption of Renozo customer personal data or system credentials. It covers Renozo's application, infrastructure, third-party integrations (Supabase, Razorpay, Resend, Twilio, Vercel), and any connected services.
 
 ---
 
@@ -295,4 +295,4 @@ Within 7 days of resolution:
 
 ---
 
-_This document must be reviewed and approved by HomeServe's Grievance Officer before going live. Legal notification timelines are marked throughout as requiring legal confirmation._
+_This document must be reviewed and approved by Renozo's Grievance Officer before going live. Legal notification timelines are marked throughout as requiring legal confirmation._

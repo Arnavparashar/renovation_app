@@ -122,15 +122,15 @@ export default async function ContractorVisitDetail({ params }: { params: Promis
             </div>
             {visit.notes && (
               <div className="min-[480px]:col-span-2 border-t border-ink-900/10 pt-3">
-                <p className="mb-1 text-xs text-stone-500">Note from HomeServe</p>
+                <p className="mb-1 text-xs text-stone-500">Note from Renozo</p>
                 <p className="text-ink-900">{visit.notes}</p>
               </div>
             )}
           </CardContent>
         </Card>
         <p className="text-sm text-stone-600">
-          To reschedule, mark this visit done, or record what was needed, contact HomeServe — visit status is updated
-          from the office for now.
+          To reschedule, mark this visit done, or record what was needed, contact Renozo — visit status is updated from
+          the office for now.
         </p>
       </div>
     </div>
