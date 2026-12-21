@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { findRateLimitRule } from '@/lib/rate-limit-routes'
+import { isCrossOriginMutation } from '@/lib/origin-check'
 
 // Route → required role mapping
 const ROLE_ROUTES: Record<string, string[]> = {
@@ -11,6 +12,14 @@ const ROLE_ROUTES: Record<string, string[]> = {
 }
 
 export async function middleware(request: NextRequest) {
+  // Refuse cross-origin state-changing API calls before anything else runs (audit row 33).
+  if (
+    request.nextUrl.pathname.startsWith('/api/') &&
+    isCrossOriginMutation(request.method, request.nextUrl.pathname, request.headers, process.env.NEXT_PUBLIC_APP_URL)
+  ) {
+    return NextResponse.json({ error: 'Cross-origin request blocked' }, { status: 403 })
+  }
+
   if (request.method === 'POST') {
     const pathname = request.nextUrl.pathname
     const route = findRateLimitRule(pathname)
