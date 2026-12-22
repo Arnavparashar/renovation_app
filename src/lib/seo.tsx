@@ -16,8 +16,9 @@ export function absoluteUrl(path: string): string {
 
 export const NCR_CITIES = ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurugram', 'Faridabad'] as const
 
-/** E.164, so it's dialable straight from a Google/Maps result. */
-export const BUSINESS_PHONE = '+919205803868'
+import { BUSINESS_PHONE } from '@/lib/contact'
+
+export { BUSINESS_PHONE }
 
 /**
  * The business facts safe to put in structured data: name, what it does, where it operates, and now a

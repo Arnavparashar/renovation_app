@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Phone } from 'lucide-react'
+import { BUSINESS_PHONE } from '@/lib/contact'
 
 /** Mobile-only bottom bar that appears once the hero has scrolled away. */
 export function StickyCTA() {
@@ -33,7 +34,7 @@ export function StickyCTA() {
             Free site visit <ArrowRight size={15} />
           </Link>
           <a
-            href="tel:+911234567890"
+            href={`tel:${BUSINESS_PHONE}`}
             aria-label="Call Renozo"
             className="flex h-12 w-12 items-center justify-center bg-cobalt-400 text-white"
           >

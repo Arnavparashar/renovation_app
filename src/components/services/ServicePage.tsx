@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, CheckCircle, Phone, MapPin } from 'lucide-react'
 import { MarketingNav, Footer } from '@/components/shared/Navigation'
 import { JsonLd, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo'
+import { BUSINESS_PHONE } from '@/lib/contact'
 
 // ── Delhi NCR Service Page Template ──────────────────────────────────────────
 // Used for /services/[slug] — each service gets its own data entry
@@ -78,7 +79,7 @@ export function ServicePage({ service }: Props) {
                 </button>
               </Link>
               <a
-                href="tel:+911234567890"
+                href={`tel:${BUSINESS_PHONE}`}
                 className="flex items-center gap-2 px-5 py-3 text-sm font-medium text-white/80 border border-white/20 hover:border-white/40 transition-colors"
               >
                 <Phone size={15} /> Call Us

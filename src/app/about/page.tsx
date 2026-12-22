@@ -140,9 +140,7 @@ export default function AboutPage() {
                 <h2 className="text-2xl font-semibold text-stone-900 tracking-tight mb-2">
                   Currently serving Delhi NCR
                 </h2>
-                <p className="text-stone-500">
-                  We currently operate across the following areas. More locations coming soon.
-                </p>
+                <p className="text-stone-500">We currently operate across the following areas.</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3">

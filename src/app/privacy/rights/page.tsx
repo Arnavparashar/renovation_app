@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LegalPage } from '@/components/legal/LegalPage'
+import { PRIVACY_EMAIL } from '@/lib/contact'
 
 export const metadata: Metadata = {
   title: 'Your Privacy Rights',
@@ -142,10 +143,10 @@ export default function PrivacyRightsPage() {
         <li>
           Email us directly at{' '}
           <a
-            href="mailto:privacy@homeserve.in"
+            href={`mailto:${PRIVACY_EMAIL}`}
             className="font-medium text-cobalt-600 underline-offset-2 hover:underline"
           >
-            privacy@homeserve.in
+            {PRIVACY_EMAIL}
           </a>{' '}
           (also serves as the Grievance Officer contact).
         </li>
@@ -182,10 +183,10 @@ export default function PrivacyRightsPage() {
         <li>
           <strong>Email:</strong>{' '}
           <a
-            href="mailto:privacy@homeserve.in"
+            href={`mailto:${PRIVACY_EMAIL}`}
             className="font-medium text-cobalt-600 underline-offset-2 hover:underline"
           >
-            privacy@homeserve.in
+            {PRIVACY_EMAIL}
           </a>
         </li>
       </ul>
