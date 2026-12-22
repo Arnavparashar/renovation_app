@@ -13,7 +13,6 @@ const PROJECTS = [
   {
     label: 'Kitchen renovation',
     short: 'Kitchen',
-    area: 'Sector 62, Noida',
     budget: '₹4–6L',
     duration: '3 weeks',
     before: 'https://images.unsplash.com/photo-1633536704679-de310869515b?w=1400&q=75',
@@ -22,7 +21,6 @@ const PROJECTS = [
   {
     label: 'Living room renovation',
     short: 'Living room',
-    area: 'South Delhi',
     budget: '₹6–9L',
     duration: '4 weeks',
     before: 'https://images.unsplash.com/photo-1740989488591-55648f155236?w=1400&q=75',
@@ -57,13 +55,13 @@ export function BeforeAfter() {
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
             index="A-04"
-            eyebrow="Our work"
+            eyebrow="Illustrative examples"
             title={
               <>
                 See the <Hl>difference.</Hl>
               </>
             }
-            body="Drag the handle to compare each space — existing on the left, proposed on the right."
+            body="Stock photos showing the kind of renovation we plan, not completed Renozo projects. Drag the handle to compare existing (left) and proposed (right)."
           />
           <div className="flex border-2 border-ink-900 bg-white">
             {PROJECTS.map((pr, i) => (
@@ -140,7 +138,7 @@ export function BeforeAfter() {
               />
             </div>
             <p className="mt-3 font-mono text-[0.6875rem] uppercase tracking-widest text-ink-900/60">
-              Fig. 2 — {p.label}, {p.area} (sample imagery)
+              Fig. 2 — {p.label} (illustrative, stock photos)
             </p>
           </div>
 
@@ -150,15 +148,17 @@ export function BeforeAfter() {
               <h3 className="mt-2 font-display text-[1.5rem] font-bold leading-tight tracking-[-0.02em] text-ink-900">
                 {p.label}
               </h3>
-              <p className="mt-1 text-sm text-ink-900/60">{p.area}</p>
+              <p className="mt-1 text-sm text-ink-900/60">Illustrative example</p>
             </div>
             <dl className="my-8 grid grid-cols-2 border-y-2 border-ink-900 py-5">
               <div>
-                <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-900/60">Budget</dt>
+                <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-900/60">Typical budget</dt>
                 <dd className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-ink-900">{p.budget}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-900/60">Duration</dt>
+                <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-ink-900/60">
+                  Typical duration
+                </dt>
                 <dd className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-ink-900">{p.duration}</dd>
               </div>
             </dl>
@@ -166,7 +166,7 @@ export function BeforeAfter() {
               href="/projects"
               className="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink-900 hover:text-cobalt-600"
             >
-              See all projects
+              See more examples
               <ArrowUpRight
                 size={15}
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

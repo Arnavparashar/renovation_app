@@ -4,6 +4,8 @@ import { MarketingNav, Footer } from '@/components/shared/Navigation'
 import { SheetTag } from '@/components/arch/SheetTag'
 import { PlanWatermark } from '@/components/arch/PlanWatermark'
 import { TicketForm } from '@/components/support/TicketForm'
+import { BUSINESS_PHONE } from '@/lib/contact'
+import { SUPPORT_EMAIL } from '@/lib/contact'
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -77,7 +79,7 @@ export default function ContactPage() {
               <div className="bg-white border border-ink-900/15 p-5">
                 <p className="panel-title mb-3">Call or WhatsApp</p>
                 <a
-                  href="tel:+919205803868"
+                  href={`tel:${BUSINESS_PHONE}`}
                   className="block text-lg font-semibold text-stone-900 mb-1 hover:text-cobalt-600"
                 >
                   +91 92058 03868
@@ -88,8 +90,8 @@ export default function ContactPage() {
               {/* Email */}
               <div className="bg-white border border-ink-900/15 p-5">
                 <p className="panel-title mb-3">Email</p>
-                <a href="mailto:hello@homeserve.in" className="text-cobalt-600 font-medium hover:underline">
-                  hello@homeserve.in
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="text-cobalt-600 font-medium hover:underline">
+                  {SUPPORT_EMAIL}
                 </a>
               </div>
 

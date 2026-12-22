@@ -93,10 +93,7 @@ export const renovationRequestSchema = z.object({
   estimateHigh: z.number().nonnegative().max(1e9).nullish(),
   // Finish tier chosen in the estimator (column estimate_quality, migration 033). Only the four
   // tiers the DB CHECK allows; anything else is rejected with 400.
-  estimateQuality: z.preprocess(
-    emptyToNull,
-    z.enum(QUALITY_TIERS, { errorMap: () => ({ message: 'Unknown finish tier' }) }).nullish(),
-  ),
+  estimateQuality: z.preprocess(emptyToNull, z.enum(QUALITY_TIERS, { error: 'Unknown finish tier' }).nullish()),
 })
 
 export const milestoneUpdateSchema = z.object({
